@@ -170,13 +170,13 @@ function onMsg(m){
     draw(grew);
     // Animación a pantalla completa solo con bolas nuevas (no al conectarse por primera vez)
     if(grew && gotFirst && called.length && fxPOn() && !editando()) fxShow(called[called.length-1],acc,6500,{quick:true});
-    if(window.Fotos){ const k=m.puz?m.puz.u:""; if(k!==pzU){ pzU=k; if(m.puz&&fxPOn()) Fotos.puzzleStart($("board"),m.puz); else Fotos.puzzleClear(); } }
+    if(window.Fotos){ const k=m.puz?m.puz.u:""; if(k!==pzU){ pzU=k; nPuz=k?1:0; pintaStatus(); if(m.puz&&fxPOn()) Fotos.puzzleStart($("board"),m.puz); else Fotos.puzzleClear(); } }
     if(called.length<lastN) initFlags();                 // partida reiniciada o bola anulada
     lastN=called.length;
     if(grew && gotFirst){ avisoMio(called[called.length-1]); checkCantos(); } else if(!gotFirst) initFlags();
     gotFirst=true;
   } else if(m.t==="foto"){
-    if(!window.Fotos||!fxPOn()) return;
+    if(!window.Fotos||!fxPOn()) return; nFotos++; pintaStatus();
     if(m.k==="pop") Fotos.pop({foto:{u:m.u,fx:m.fx,fy:m.fy},corner:m.corner,ms:m.ms,caption:m.cap});
     else if(m.k==="rain") Fotos.rain(m.list.length,m.ms,m.list);
     else if(m.k==="reveal") Fotos.puzzleReveal(m.ms);
@@ -199,10 +199,12 @@ function avisoMio(n){
   clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("show"),7000);
   try{navigator.vibrate&&navigator.vibrate([120,60,120])}catch(e){}
 }
-function setStatus(ok,txt){ $("status").innerHTML=`<b class="${ok?"ok":"bad"}">${ok?"● En directo":"● Sin conexión"}</b> ${txt||""}${wl?" · 🔆 pantalla encendida":""}`; }
+let stOk=false, stTxt="", nFotos=0, nPuz=0;
+function setStatus(ok,txt){ if(arguments.length){ stOk=ok; stTxt=txt||""; } pintaStatus(); }
+function pintaStatus(){ $("status").innerHTML=`<b class="${stOk?"ok":"bad"}">${stOk?"● En directo":"● Sin conexión"}</b> ${stTxt}${wl?" · 🔆 pantalla encendida":" · 🔅 pantalla puede apagarse"}${(nFotos||nPuz)?` · 📷 ${nFotos} fotos${nPuz?", puzzle":""}`:""}`; }
 // Que la pantalla no se apague mientras juegas
 let wl=null;
-async function pedirWL(){ try{ if("wakeLock" in navigator && !document.hidden && !wl){ wl=await navigator.wakeLock.request("screen"); wl.addEventListener("release",()=>{ wl=null; }); } }catch(e){} }
+async function pedirWL(){ try{ if("wakeLock" in navigator && !document.hidden && !wl){ wl=await navigator.wakeLock.request("screen"); wl.addEventListener("release",()=>{ wl=null; pintaStatus(); }); pintaStatus(); } }catch(e){ pintaStatus(); } }
 pedirWL(); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) pedirWL(); });
 ["touchstart","click"].forEach(ev=>document.addEventListener(ev,()=>{ if(!wl) pedirWL(); },{passive:true}));
 let name=store.get("name","");
