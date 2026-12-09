@@ -39,10 +39,21 @@
   .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
   #cardTabs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
   .ctab{padding:9px 12px;border-radius:10px;border:2px solid #b388ff55;background:#2a1450;color:#e3d4ff;font-weight:800;font-size:14px} .ctab small{opacity:.7} .ctab.act{background:linear-gradient(180deg,#b388ff,#7e57c2);color:#fff;border-color:#e3d4ff} .ctab.add{border-style:dashed}
-  .carton{margin-top:10px;padding:12px;border-radius:14px;background:linear-gradient(180deg,#3b1f6e,#2a1450);border:2px dashed #b388ff}
+  .carton{margin-top:10px;cursor:pointer;padding:12px;border-radius:14px;background:linear-gradient(180deg,#3b1f6e,#2a1450);border:2px dashed #b388ff}
+  .carton.act{border:2px solid #e3d4ff;box-shadow:0 0 14px #b388ff66}
+  .carton .cbtns{margin-top:10px} .carton .cbtns button{font-size:16px;padding:12px 6px}
   .carton h4{margin:0 0 8px;color:#d9c7ff;font-size:14px;letter-spacing:.5px}
-  #chips{display:grid;grid-template-columns:repeat(9,1fr);gap:4px}
-  #chips .chip{min-width:0;padding:9px 0;font-size:clamp(13px,4.2vw,18px);border-radius:8px}
+  .carton .chips{display:grid;grid-template-columns:repeat(9,1fr);gap:4px}
+  #miToast2{position:fixed;left:50%;top:14%;transform:translate(-50%,-250%);z-index:99999;background:linear-gradient(180deg,#ff5c7a,#c2185b);color:#fff;padding:18px 26px;border-radius:20px;text-align:center;box-shadow:0 14px 50px #000b;transition:transform .45s cubic-bezier(.2,1.4,.4,1);max-width:92vw}
+  #miToast2.show{transform:translate(-50%,0)} #miToast2 b{display:block;font-size:clamp(26px,8vw,40px)} #miToast2 small{opacity:.9;font-weight:600}
+  #miToast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,160%);z-index:99999;display:flex;align-items:center;gap:14px;background:linear-gradient(180deg,#ffd24a,#ff9f1c);color:#2b1a00;padding:12px 20px;border-radius:18px;box-shadow:0 10px 40px #000a,0 0 30px #ffd24a99;font-weight:800;transition:transform .45s cubic-bezier(.2,1.4,.4,1);max-width:92vw}
+  #miToast.show{transform:translate(-50%,0);animation:toastPulse 1s ease-in-out 3}
+  #miToast b{font-size:44px;line-height:1} #miToast small{font-weight:600;opacity:.8}
+  @keyframes toastPulse{50%{box-shadow:0 10px 40px #000a,0 0 55px #fff}}
+  .chip.ult{background:linear-gradient(180deg,#ffd24a,#ff9f1c)!important;color:#2b1a00!important;border-color:#fff!important;text-decoration:none!important;opacity:1!important;animation:chipUlt 1s ease-in-out infinite;z-index:1}
+  .chip.ult::after{content:""!important}
+  @keyframes chipUlt{50%{transform:scale(1.18);box-shadow:0 0 16px #ffd24a}}
+  .carton .chip{min-width:0;padding:9px 0;font-size:clamp(13px,4.2vw,18px);border-radius:8px}
   .chip.vac{background:#ffffff0d;border-color:#ffffff14;box-shadow:none;font-size:12px;opacity:.35}
   .chip{position:relative;min-width:46px;text-align:center;padding:10px 8px;border-radius:10px;background:linear-gradient(180deg,#b388ff,#7e57c2);color:#fff;border:2px solid #e3d4ff;font-weight:900;font-size:18px;box-shadow:0 3px 8px #0006;transition:.3s}
   .chip.on{background:#2b2240;color:#ffffff66;border-color:#ffffff22;box-shadow:none;text-decoration:line-through;text-decoration-thickness:3px;text-decoration-color:#ff5c7a}
@@ -71,19 +82,19 @@
     <div id="cardTabs"></div>
     <input type="text" id="mine" inputmode="text" autocapitalize="off" autocomplete="off" autocorrect="off" enterkeyhint="done" placeholder="Fila por fila, de izquierda a derecha: 5 10 44 62 70 16 37…">
     <button class="sec" id="btnTap" type="button" style="margin-top:8px">🔢 Elegir tocando los números</button>
+    <button class="sec" id="btnScan" type="button" style="margin-top:8px">📷 Escanear cartón(es) con la cámara</button>
+    <input type="file" id="scanFile" accept="image/*" style="display:none">
+    <div class="note" id="scanRes"></div>
+    <label class="note" style="display:block;margin-top:8px"><input type="checkbox" id="autoCanto" checked> Cantar línea y bingo automáticamente cuando se complete un cartón</label>
     <button class="sec" id="btnClear" type="button" style="margin-top:8px">🗑️ Quitar este cartón</button>
     <div id="tapGrid" style="display:none"></div>
-    <div class="carton"><h4>🎟️ CARTÓN <span id="cnum">1</span> <span style="font-weight:400">(se tachan solos al salir)</span></h4><div class="chips" id="chips"></div></div>
+    <div id="cardsView"></div>
     <label class="note" style="display:block;margin-top:8px"><input type="checkbox" id="fxP" checked> Animación grande al salir cada bola</label>
+    <div class="note" id="cantoRes"></div>
     <div class="note" id="mineRes">Los números de tu cartón se marcan solos al salir.</div>
   </details>
 </div>
 
-<div class="card cantar">
-  <div class="note" style="margin-bottom:8px">¿Completaste una línea o el cartón? Avísale al anfitrión y saldrá en la pantalla grande con tu nombre.</div>
-  <div class="cbtns"><button class="linea" id="btnCantoLinea">🙋 ¡LÍNEA!</button><button class="bingo" id="btnCantoBingo">🎉 ¡BINGO!</button></div>
-  <div class="note" id="cantoRes"></div>
-</div>
 <div class="card"><div class="board" id="board"></div></div>
 <div id="banner"><div id="bannerTxt"></div></div>
 
@@ -99,13 +110,13 @@ let called=[], acc="ar";
 let cards=store.get("cartones",null); if(!Array.isArray(cards)||!cards.length) cards=[store.get("mine",[])];
 let cur=Math.min(+store.get("cartonActual",0)||0,cards.length-1), mine=cards[cur];
 // Dibuja el cartón en 9 columnas (decenas) x 3 filas. Sin saber las filas reales, reparte los números buscando 5 por fila.
-function cartonHTML(){
+function cartonHTML(mine){
   // Si los números se metieron fila por fila (5 por fila, de izquierda a derecha), se dibuja tal cual
   if(mine.length>0&&mine.length<=15){
     const nf=Math.ceil(mine.length/5), g2=Array.from({length:nf},()=>Array(9).fill(0)); let ok=true;
     mine.forEach((n,i)=>{ const r=Math.floor(i/5), c=n===90?8:Math.floor(n/10); if(g2[r][c]) ok=false; else g2[r][c]=n; });
     if(ok){ const rows=Math.max(3,nf); while(g2.length<rows) g2.push(Array(9).fill(0));
-      return g2.map(row=>row.map(n=>n?`<span class="chip ${called.includes(n)?"on":""}">${n}</span>`:`<span class="chip vac">🎈</span>`).join("")).join(""); }
+      return g2.map(row=>row.map(n=>n?`<span class="chip ${called.includes(n)?"on":""}${n===called[called.length-1]?" ult":""}">${n}</span>`:`<span class="chip vac">🎈</span>`).join("")).join(""); }
   }
   const cols=Array.from({length:9},()=>[]); mine.forEach(n=>cols[n===90?8:Math.floor(n/10)].push(n)); cols.forEach(c=>c.sort((a,b)=>a-b));
   const rows=Math.max(3,...cols.map(c=>c.length)), grid=Array.from({length:rows},()=>Array(9).fill(0)), cnt=Array(rows).fill(0);
@@ -113,13 +124,16 @@ function cartonHTML(){
   cols.forEach((c,i)=>{ if(c.length>=3) c.forEach((n,r)=>put(i,r,n)); });
   cols.forEach((c,i)=>{ if(c.length===2){ let best=null; for(const [x,y] of [[0,1],[0,2],[1,2]]){ const sc=Math.max(cnt[x]+1,cnt[y]+1); if(!best||sc<best.sc||(sc===best.sc&&cnt[x]+cnt[y]<best.t)) best={x,y,sc,t:cnt[x]+cnt[y]}; } put(i,best.x,c[0]); put(i,best.y,c[1]); } });
   cols.forEach((c,i)=>{ if(c.length===1){ let r=0; for(let k=1;k<3;k++) if(cnt[k]<cnt[r]) r=k; put(i,r,c[0]); } });
-  return grid.map(row=>row.map(n=>n?`<span class="chip ${called.includes(n)?"on":""}">${n}</span>`:`<span class="chip vac">🎈</span>`).join("")).join("");
+  return grid.map(row=>row.map(n=>n?`<span class="chip ${called.includes(n)?"on":""}${n===called[called.length-1]?" ult":""}">${n}</span>`:`<span class="chip vac">🎈</span>`).join("")).join("");
 }
-function saveMine(){ cards[cur]=mine; store.set("cartones",cards); store.set("cartonActual",cur); renderTabs(); }
+function saveMine(){ try{initFlags()}catch(e){} cards[cur]=mine; store.set("cartones",cards); store.set("cartonActual",cur); renderTabs(); }
 function selectCard(i){ cur=i; mine=cards[cur]; store.set("cartonActual",cur); $("mine").value=mine.join(" "); renderTabs(); if(window.syncTap) syncTap(); draw(false); }
 function renderTabs(){
-  $("cardTabs").innerHTML=cards.map((c,i)=>`<button type="button" class="ctab ${i===cur?"act":""}" data-i="${i}">Cartón ${i+1} <small>${c.filter(n=>called.includes(n)).length}/${c.length}</small></button>`).join("")+`<button type="button" class="ctab add" data-add="1">➕ Nuevo cartón</button>`;
-  const t=` · cartón ${cur+1}`; $("btnCantoLinea").textContent="🙋 ¡LÍNEA!"+(cards.length>1?t:""); $("btnCantoBingo").textContent="🎉 ¡BINGO!"+(cards.length>1?t:"");
+  $("cardTabs").innerHTML=`<button type="button" class="ctab add" data-add="1">➕ Nuevo cartón</button>`+(cards.length>1?`<span class="note">Editando el cartón ${cur+1} (toca otro para cambiar)</span>`:"");
+  $("cardsView").innerHTML=cards.map((c,i)=>{
+    const hit=c.filter(n=>called.includes(n)).length;
+    return `<div class="carton ${i===cur?"act":""}" data-i="${i}"><h4>🎟️ CARTÓN ${i+1} <span style="font-weight:400">· ${hit}/${c.length} · se tachan solos</span></h4><div class="chips">${cartonHTML(c)}</div><div class="cbtns"><button type="button" class="linea" data-k="linea">🙋 ¡LÍNEA!${cards.length>1?" cartón "+(i+1):""}</button><button type="button" class="bingo" data-k="bingo">🎉 ¡BINGO!${cards.length>1?" cartón "+(i+1):""}</button></div></div>`;
+  }).join("");
 }
 const hostId=(location.hash||"").slice(1);
 
@@ -138,9 +152,8 @@ function draw(pop){
   if(pop){const b=$("ball");b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")}
   HIST.set(called,pop);
   $("count").textContent=`${called.length} / 90 bolas`;
-  $("cnum").textContent=cur+1; renderTabs();
-  $("chips").innerHTML=cartonHTML();
-  if(mine.length){ const hit=mine.filter(n=>called.includes(n)).length; $("mineRes").textContent=hit===mine.length?"🎉 ¡Todos tus números han salido! ¡Canta bingo!":`${hit} de ${mine.length} marcados`; }
+  renderTabs();
+  { const full=cards.map((c,i)=>c.length&&c.every(n=>called.includes(n))?i+1:0).filter(Boolean); $("mineRes").textContent=full.length?`🎉 ¡Todos los números del cartón ${full.join(" y ")} han salido! ¡Canta bingo!`:"Los números de tus cartones se marcan solos al salir."; }
 }
 
 let prevLen=0, gotFirst=false;
@@ -151,6 +164,9 @@ function onMsg(m){
     draw(grew);
     // Animación a pantalla completa solo con bolas nuevas (no al conectarse por primera vez)
     if(grew && gotFirst && called.length && fxPOn() && !editando()) fxShow(called[called.length-1],acc,6500,{quick:true});
+    if(called.length<lastN) initFlags();                 // partida reiniciada o bola anulada
+    lastN=called.length;
+    if(grew && gotFirst){ avisoMio(called[called.length-1]); checkCantos(); } else if(!gotFirst) initFlags();
     gotFirst=true;
   } else if(m.t==="event"){
     $("bannerTxt").textContent=m.kind==="bingo"?"🎉 ¡BINGO! 🎉":"👏 ¡LÍNEA! 👏";
@@ -160,6 +176,17 @@ function onMsg(m){
   }
 }
 
+// Aviso cuando sale un número que tengo en algún cartón (para marcarlo en el de papel)
+let toastT=0, lastN=0;
+function avisoMio(n){
+  const en=cards.map((c,i)=>c.includes(n)?i+1:0).filter(Boolean);
+  if(!en.length) return;
+  let t=$("miToast"); if(!t){ t=document.createElement("div"); t.id="miToast"; document.body.appendChild(t); }
+  t.innerHTML=`<b>${n}</b><span>¡Lo tienes!${cards.length>1?" Cartón "+en.join(" y "):""}<br><small>Márcalo en tu cartón</small></span>`;
+  t.classList.remove("show"); void t.offsetWidth; t.classList.add("show");
+  clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("show"),7000);
+  try{navigator.vibrate&&navigator.vibrate([120,60,120])}catch(e){}
+}
 function setStatus(ok,txt){ $("status").innerHTML=`<b class="${ok?"ok":"bad"}">${ok?"● En directo":"● Sin conexión"}</b> ${txt||""}`; }
 let name=store.get("name","");
 if(!name){ name=(prompt("¿Cómo te llamas? (para que el anfitrión te vea)")||"").trim().slice(0,30); store.set("name",name); }
@@ -224,18 +251,73 @@ $("btnClear").onclick=()=>{
 $("cardTabs").onclick=e=>{ const b=e.target.closest("button"); if(!b) return;
   if(b.dataset.add){ if(cards.length>=8) return; cards.push([]); selectCard(cards.length-1); saveMine(); $("tapGrid").style.display="grid"; $("btnTap").textContent="✔ Listo, cerrar la cuadrícula"; syncTap(); }
   else selectCard(+b.dataset.i); };
+// Escáner: la foto se reduce y se manda al servicio bingo-escaner (Gemini); cada cartón leído se añade con sus filas reales
+const ESCANER="https://bingo-escaner.andrescovidelpi.workers.dev/";
+function fotoReducida(file,max=1600){
+  return new Promise((ok,ko)=>{ const u=URL.createObjectURL(file), im=new Image();
+    im.onload=()=>{ const k=Math.min(1,max/Math.max(im.width,im.height)), c=document.createElement("canvas"); c.width=Math.round(im.width*k); c.height=Math.round(im.height*k);
+      c.getContext("2d").drawImage(im,0,0,c.width,c.height); URL.revokeObjectURL(u); ok(c.toDataURL("image/jpeg",.85)); };
+    im.onerror=()=>ko(new Error("foto")); im.src=u; });
+}
+async function escanear(file){
+  const res=$("scanRes"); res.textContent="⏳ Leyendo el cartón…";
+  try{
+    const image=await fotoReducida(file);
+    const r=await fetch(ESCANER,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({image})});
+    const j=await r.json();
+    if(!r.ok) throw new Error(j.error||"No se pudo leer");
+    if(!j.cartones||!j.cartones.length){ res.textContent="No encontré ningún cartón en la foto. Prueba con más luz y el cartón entero y de frente."; return; }
+    const avisos=[]; let n=0;
+    j.cartones.forEach(c=>{
+      const nums=c.filas.map(f=>f.filter(Boolean)).flat();
+      if(cards.length===1&&!cards[0].length&&n===0){ mine=nums; cards[0]=mine; cur=0; } else if(cards.length<8){ cards.push(nums); cur=cards.length-1; mine=cards[cur]; } else return;
+      n++; (c.avisos||[]).forEach(a=>avisos.push(`Cartón ${cur+1}: ${a}`));
+    });
+    saveMine(); $("mine").value=mine.join(" "); if(window.syncTap) syncTap(); draw(false); initFlags();
+    res.textContent=`✅ ${n} cartón${n>1?"es":""} leído${n>1?"s":""}. Compáralo con el de papel.`+(avisos.length?" ⚠️ "+avisos.join(" · "):"");
+  }catch(e){ res.textContent="⚠️ "+(e.message&&e.message!=="Failed to fetch"?e.message:"No se pudo escanear (hace falta internet). Puedes elegir los números tocando."); }
+}
+$("btnScan").onclick=()=>{ noMolestar(); $("scanFile").click(); };
+$("scanFile").onchange=e=>{ const f=e.target.files[0]; if(f) escanear(f); e.target.value=""; };
+$("autoCanto").checked=store.get("autoCanto",true); $("autoCanto").onchange=e=>store.set("autoCanto",e.target.checked);
+
+// Cantar automático: detecta línea (una fila de 5 completa) y bingo (15) por cartón, una vez por cartón
+let cantados={};   // "i:linea" / "i:bingo"
+function estado(c){ if(c.length!==15) return {linea:false,bingo:false}; const filas=[0,1,2].map(r=>c.slice(r*5,r*5+5)); return {linea:filas.some(f=>f.every(n=>called.includes(n))), bingo:c.every(n=>called.includes(n))}; }
+function initFlags(){ cantados={}; cards.forEach((c,i)=>{ const e=estado(c); if(e.linea) cantados[i+":linea"]=1; if(e.bingo) cantados[i+":bingo"]=1; }); }
+let colaCanto=Promise.resolve();
+function checkCantos(){
+  cards.forEach((c,i)=>{
+    const e=estado(c); let kind=null;
+    if(e.bingo&&!cantados[i+":bingo"]){ kind="bingo"; cantados[i+":bingo"]=1; cantados[i+":linea"]=1; }
+    else if(e.linea&&!cantados[i+":linea"]&&!e.bingo){ kind="linea"; cantados[i+":linea"]=1; }
+    if(!kind) return;
+    const txt=kind==="bingo"?"¡BINGO":"¡LÍNEA", t=cards.length>1?` en el cartón ${i+1}`:"";
+    if($("autoCanto").checked){
+      colaCanto=colaCanto.then(()=>{ cantar(kind,i,true); return new Promise(ok=>setTimeout(ok,4600)); });
+      avisoGrande(`${kind==="bingo"?"🎉":"🙋"} ${txt}!${t}`,"Cantando automáticamente…");
+    } else avisoGrande(`${kind==="bingo"?"🎉":"🙋"} ${txt}!${t}`,"Completaste "+(kind==="bingo"?"el cartón":"una línea")+": pulsa el botón de cantar");
+  });
+}
+function avisoGrande(t,sub){
+  let el=$("miToast2"); if(!el){ el=document.createElement("div"); el.id="miToast2"; document.body.appendChild(el); }
+  el.innerHTML=`<b>${t}</b><small>${sub}</small>`; el.classList.remove("show"); void el.offsetWidth; el.classList.add("show");
+  setTimeout(()=>el.classList.remove("show"),6000); try{navigator.vibrate&&navigator.vibrate([200,100,200,100,300])}catch(e){}
+}
 // Cantar línea / bingo
 let lastCanto=0;
-function cantar(kind){
+function cantar(kind,idx,auto){
+  const mine=cards[idx];
   const txt=kind==="bingo"?"BINGO":"LÍNEA";
-  if(Date.now()-lastCanto<5000){ $("cantoRes").textContent="Espera unos segundos antes de volver a cantar."; return; }
+  if(!auto&&Date.now()-lastCanto<5000){ $("cantoRes").textContent="Espera unos segundos antes de volver a cantar."; return; }
   if(!sendCanto){ $("cantoRes").textContent="⚠️ Todavía no estás conectado."; return; }
   lastCanto=Date.now();
-  sendCanto({t:"canto",kind,name,mine,card:cards.length>1?cur+1:0}).then(()=>{ $("cantoRes").textContent=`✅ ¡${txt} enviado! El anfitrión lo va a comprobar.`; try{navigator.vibrate&&navigator.vibrate(150)}catch(e){} })
+  sendCanto({t:"canto",kind,name,mine,card:cards.length>1?idx+1:0}).then(()=>{ $("cantoRes").textContent=`✅ ¡${txt} enviado! El anfitrión lo va a comprobar.`; try{navigator.vibrate&&navigator.vibrate(150)}catch(e){} })
     .catch(()=>{ $("cantoRes").textContent="⚠️ No se pudo enviar. Revisa la conexión e inténtalo otra vez."; lastCanto=0; });
 }
-$("btnCantoLinea").onclick=()=>cantar("linea"); $("btnCantoBingo").onclick=()=>cantar("bingo");
-draw(false); connect();
+$("cardsView").onclick=e=>{ const blk=e.target.closest(".carton"); if(!blk) return; const i=+blk.dataset.i, k=e.target.closest("button")?.dataset.k;
+  if(k) cantar(k,i); else if(i!==cur) selectCard(i); };
+initFlags(); draw(false); connect();
 </script>
 </body>
 </html>
