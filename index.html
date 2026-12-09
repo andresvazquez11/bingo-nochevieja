@@ -268,7 +268,7 @@ function say(text,key){
   $("say").textContent=text; lastSay=text; broadcast();
   return new Promise(res=>{
     if(S.useAudio && key){
-      const a=new Audio(`audio/${acc}/${key}.mp3`); a.volume=S.vol; curAudio=a;
+      const a=new Audio(key[0]==="@"?`${LOCAL}/audio/${acc}/${key.slice(1)}.mp3`:`audio/${acc}/${key}.mp3`); a.volume=S.vol; curAudio=a;
       let fell=false; const fb=()=>{ if(fell)return; fell=true; tts(text,acc).then(res); };
       a.onended=()=>res(); a.onerror=fb; a.play().catch(fb);
     } else tts(text,acc).then(res);
@@ -283,6 +283,15 @@ function pickAcc(){ if(S.acc!=="mix") return; const n=Math.random()<0.5?"ar":"an
 // Dice una frase al azar de un grupo; la clave del audio es grupo+posición (p. ej. "chat3"), igual que en catalogo().
 function sayPool(pool){ const arr=P[A()][pool], i=Math.floor(Math.random()*arr.length); return say(arr[i],pool+i); }
 const slugN=n=>n.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"").slice(0,24);
+// Nombres con audio ya generado. Si escribes «Pepe» y el audio es de «Abuelo Pepe» (o al revés), se usa ese audio en vez de la voz del sistema.
+const NOMBRES_AUDIO=["andres","tomy","diana","marilo","beni","ale","berta","bea","abuelopepe","lola","oli","david"];
+const LOCAL=location.protocol==="http:"?"":"http://localhost:8000";        // servidor local (iniciar-bingo.command)
+function nombresGen(){ return store.get("nombresGen",[]); }                  // nombres cuyas voces se generaron en este Mac
+function slugAudio(n){ const s=slugN(n), gen=nombresGen(), todos=[...new Set([...NOMBRES_AUDIO,...gen])];
+  let k=s; if(!todos.includes(s)){ const m=todos.filter(x=>s.length>=3&&(x.endsWith(s)||x.startsWith(s)||s.endsWith(x)||s.startsWith(x))); if(m.length===1) k=m[0]; }
+  // publicados en la web → ruta normal; generados aquí → desde el servidor local
+  return (NOMBRES_AUDIO.includes(k)||location.protocol==="http:")?k:(gen.includes(k)?"@"+k:k); }
+function nombreKey(nm,i){ const k=slugAudio(nm); return k[0]==="@"?"@nombres/"+k.slice(1)+"_"+i:"nombres/"+k+"_"+i; }
 function playerNames(){ return S.players.split(",").map(s=>s.trim()).filter(Boolean); }
 
 /* ============ JUEGO ============ */
@@ -322,7 +331,7 @@ async function drawNext(){
   if(p.milestone[c]){ if(plan&&plan.tema==="polaroids"&&(c===30||c===60)&&plan.rest>=3&&photosReady()&&S.fotoOn){ plan.rest-=3; store.set("plan",plan); Fotos.collage(3,5500,A()); mostrarPlan(); } await say(p.milestone[c],"m"+c); }
   else if(Math.random()*100<S.chatty){
     const names=S.bromasOn?playerNames():[];
-    if(names.length && Math.random()<0.4){ const i=Math.floor(Math.random()*p.named.length), nm=pick(names); await say(p.named[i].replace("{n}",nm),"nombres/"+slugN(nm)+"_"+i); }
+    if(names.length && Math.random()<0.4){ const i=Math.floor(Math.random()*p.named.length), nm=pick(names); await say(p.named[i].replace("{n}",nm),nombreKey(nm,i)); }
     else if(S.chistesOn && Math.random()<0.3) await sayPool("chiste");
     else await sayPool("chat");
   }
@@ -621,20 +630,25 @@ $("fotosFile").onchange=async e=>{
 $("btnFotoTest").onclick=()=>{ if(!photosReady()){alert("Primero carga las fotos.");return} Fotos.pop({ms:5000,acc:A()}); };
 $("chistesOn").checked=S.chistesOn; $("chistesOn").onchange=e=>{S.chistesOn=e.target.checked;store.set("chistesOn",S.chistesOn)};
 $("bromasOn").checked=S.bromasOn; $("bromasOn").onchange=e=>{S.bromasOn=e.target.checked;store.set("bromasOn",S.bromasOn)};
-$("btnVocesNombres").onclick=async()=>{
-  const names=playerNames(), out=$("vocesInfo");
-  if(!names.length){ out.textContent="Escribe primero los nombres de los jugadores."; return; }
-  const base=location.protocol==="http:"?"":"http://localhost:8000";
+async function prepararVoces(auto){
+  const out=$("vocesInfo"), todos=new Set([...NOMBRES_AUDIO,...nombresGen()]);
+  const faltan=playerNames().filter(n=>{ const s=slugN(n); return s&&!todos.has(s)&&slugAudio(n)===s; });
+  if(!playerNames().length){ if(!auto) out.textContent="Escribe primero los nombres de los jugadores."; return; }
+  if(!faltan.length){ out.textContent="✅ Todos los nombres ya tienen su voz de ElevenLabs."; return; }
   try{
-    const r=await fetch(base+"/nombres",{method:"POST",body:JSON.stringify({names})}); if(!r.ok) throw 0;
-    out.textContent="Generando voces…";
+    const r=await fetch(LOCAL+"/nombres",{method:"POST",body:JSON.stringify({names:faltan})}); if(!r.ok) throw 0;
+    out.textContent=`Generando voces de: ${faltan.join(", ")}…`;
     const iv=setInterval(async()=>{ try{
-      const e=await (await fetch(base+"/nombres-estado")).json();
-      if(e.activo) out.textContent=`Generando voces… ${e.hechos}/${e.total}`;
-      else{ clearInterval(iv); out.textContent=e.msg?("⚠️ "+e.msg):`✅ Voces listas (${e.hechos} frases nuevas${e.total?"":", ya estaban todas"}). Las bromas con estos nombres sonarán con Tomás e Ismael.`; }
+      const e=await (await fetch(LOCAL+"/nombres-estado")).json();
+      if(e.activo) out.textContent=`Generando voces de ${faltan.join(", ")}… ${e.hechos}/${e.total}`;
+      else{ clearInterval(iv);
+        if(e.msg||e.errores){ out.textContent="⚠️ "+(e.msg||"Algunas frases fallaron")+" Mientras tanto esos nombres usan la voz del Mac."; }
+        else{ store.set("nombresGen",[...new Set([...nombresGen(),...faltan.map(slugN)])]); out.textContent=`✅ Voces listas para ${faltan.join(", ")}. El resto de frases siguen con sus voces de siempre.`; } }
     }catch(_){ clearInterval(iv); out.textContent="Se perdió la conexión con el servidor local."; } },1500);
-  }catch(_){ out.textContent="No encuentro el servidor local. Cierra esto y ábrelo con iniciar-bingo.command (o la app «Bingo Nochevieja» del escritorio)."; }
-};
+  }catch(_){ out.textContent=`Sin servidor local: ${faltan.join(", ")} sonará con la voz del Mac. Para tener su voz de ElevenLabs abre el bingo con iniciar-bingo.command y pulsa el botón.`; }
+}
+$("btnVocesNombres").onclick=()=>prepararVoces(false);
+$("players").addEventListener("change",()=>prepararVoces(true));
 $("btnExp").onclick=()=>{
   const o={}; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k.startsWith("bingo.")&&!["bingo.called","bingo.liveId","bingo.fotosUsadas","bingo.plan","bingo.puzzleU"].includes(k)) o[k]=localStorage.getItem(k); }
   const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([JSON.stringify({bingo:1,datos:o},null,1)],{type:"application/json"})); a.download="mis-elecciones-bingo.json"; a.click();
