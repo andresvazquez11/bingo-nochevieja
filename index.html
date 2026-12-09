@@ -54,6 +54,8 @@
   .acc button.act{opacity:1}
   .checker-res{margin-top:8px;font-size:15px}
   .ok{color:var(--ok)} .bad{color:var(--bad)}
+  .chk{display:inline-block;padding:6px 10px;margin:3px;border-radius:10px;font-weight:800;font-size:17px;background:var(--panel2);border:2px solid #ffffff22;color:var(--text)}
+  .chk.ok{border-color:var(--ok)} .chk.bad{border-color:var(--bad);color:var(--bad)}
   #confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
   .note{font-size:12px;color:var(--muted)}
 </style>
@@ -97,6 +99,14 @@
       <div class="row">
         <label>Animación: <b id="chatVal">40</b>%</label>
         <input type="range" id="chatty" min="0" max="100" value="40">
+      </div>
+      <div class="row">
+        <label><input type="checkbox" id="fxOn" checked> Animación a pantalla completa al salir una bola</label>
+      </div>
+      <div class="row">
+        <label>Duración de la animación: <b id="fxVal">4.5</b> s</label>
+        <input type="range" id="fxMs" min="2000" max="9000" step="500" value="4500">
+        <button class="sec" id="btnFx">🎆 Probar animación</button>
       </div>
       <div class="row">
         <label>Velocidad de voz: <b id="rateVal">1.0</b></label>
@@ -153,7 +163,7 @@
     <details>
       <summary>Comprobar cartón</summary>
       <div class="row">
-        <input type="text" id="cardNums" size="40" placeholder="Números del cartón o de la línea: 4, 17, 33, 52, 71">
+        <input type="text" id="cardNums" size="40" placeholder="Números separados por espacio (o coma, o lo que quieras): 4 17 33 52 71">
         <button class="sec" id="btnCheck">Comprobar</button>
       </div>
       <div class="checker-res" id="checkRes"></div>
@@ -164,6 +174,7 @@
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="qrcode.js"></script>
 <script src="datos.js"></script>
+<script src="efectos.js"></script>
 <script>
 "use strict";
 /* ============ ESTADO ============ */
@@ -173,6 +184,7 @@ const store={get(k,d){try{const v=localStorage.getItem("bingo."+k);return v===nu
 let S={
   acc:store.get("acc","ar"), called:store.get("called",[]),
   interval:store.get("interval",12), chatty:store.get("chatty",40), rate:store.get("rate",1), vol:store.get("vol",1),
+  fxOn:store.get("fxOn",true), fxMs:store.get("fxMs",4500),
   useAudio:store.get("useAudio",true), players:store.get("players",""),
   voiceAr:store.get("voiceAr",""), voiceAn:store.get("voiceAn","")
 };
@@ -249,6 +261,7 @@ async function drawNext(){
   const first=S.called.length===0;
   if(first){ await sayPool("start"); if(!busy) return; }
   S.called.push(n); render(true);
+  if(S.fxOn) fxShow(n,S.acc,S.fxMs);
   await say(ballText(S.acc,n),"n"+n);
   const c=S.called.length, p=P[S.acc];
   if(p.milestone[c]) await say(p.milestone[c],"m"+c);
@@ -291,15 +304,24 @@ $("btnReset").onclick=async()=>{ if(!confirm("¿Empezar una partida nueva? Se bo
 $("btnTest").onclick=()=>{ stopVoice(); say(ballText(S.acc,22),"n22"); };
 document.querySelectorAll("#accSel button").forEach(b=>b.onclick=()=>{ S.acc=b.dataset.acc; store.set("acc",S.acc); render(); });
 $("btnCheck").onclick=()=>{
-  const nums=[...new Set(($("cardNums").value.match(/\d+/g)||[]).map(Number).filter(n=>n>=1&&n<=90))];
-  if(!nums.length){$("checkRes").textContent="Escribe los números.";return}
+  const raw=($("cardNums").value.match(/\d+/g)||[]).map(Number);
+  const nums=[...new Set(raw.filter(n=>n>=1&&n<=90))], ign=raw.filter(n=>n<1||n>90);
+  if(!nums.length){$("checkRes").textContent="Escribe los números separados por espacio.";return}
   const miss=nums.filter(n=>!S.called.includes(n)), hit=nums.length-miss.length;
-  $("checkRes").innerHTML= miss.length? `<span class="bad">Faltan ${miss.length}:</span> ${miss.join(", ")} <span class="note">(${hit}/${nums.length} cantados)</span>`
-    : `<span class="ok">✔ ¡Todos cantados (${nums.length})! Correcto.</span>`;
+  const resumen=miss.length
+    ? `<div class="bad" style="font-size:18px;font-weight:800">❌ NO es correcto: faltan ${miss.length} (${hit}/${nums.length} cantados)</div>`
+    : `<div class="ok" style="font-size:18px;font-weight:800">✅ ¡CORRECTO! Los ${nums.length} números han salido</div>`;
+  const chips=nums.map(n=>S.called.includes(n)?`<span class="chk ok">✅ ${n}</span>`:`<span class="chk bad">❌ ${n}</span>`).join("")
+    +ign.map(n=>`<span class="chk">⚠️ ${n} (fuera de 1-90)</span>`).join("");
+  $("checkRes").innerHTML=resumen+`<div style="margin-top:6px">${chips}</div>`;
 };
 function bind(id,key,fmt,type){ const e=$(id); e.value=S[key]; if(fmt)$(fmt).textContent=S[key];
   e.oninput=()=>{ S[key]=type==="num"?+e.value:e.value; if(fmt)$(fmt).textContent=type==="num"&&key==="rate"?(+e.value).toFixed(1):e.value; store.set(key,S[key]); }; }
 bind("interval","interval","intVal","num"); bind("chatty","chatty","chatVal","num"); bind("rate","rate","rateVal","num"); bind("vol","vol",null,"num");
+$("fxOn").checked=S.fxOn; $("fxOn").onchange=e=>{S.fxOn=e.target.checked;store.set("fxOn",S.fxOn)};
+$("fxMs").value=S.fxMs; $("fxVal").textContent=(S.fxMs/1000).toFixed(1);
+$("fxMs").oninput=e=>{S.fxMs=+e.target.value;store.set("fxMs",S.fxMs);$("fxVal").textContent=(S.fxMs/1000).toFixed(1)};
+$("btnFx").onclick=()=>{ const specials=[13,22,31,90,11,7,20,69]; const n=Math.random()<0.5?pick(specials):1+Math.floor(Math.random()*90); fxShow(n,S.acc,S.fxMs); };
 bind("players","players"); $("useAudio").checked=S.useAudio; $("useAudio").onchange=e=>{S.useAudio=e.target.checked;store.set("useAudio",S.useAudio)};
 $("voiceAr").onchange=e=>{S.voiceAr=e.target.value;store.set("voiceAr",S.voiceAr)};
 $("voiceAn").onchange=e=>{S.voiceAn=e.target.value;store.set("voiceAn",S.voiceAn)};
