@@ -160,6 +160,15 @@
 #fx .peek.l{left:2vmin;transform:translateX(-120%) rotate(-25deg) scale(.4)} #fx .peek.r{right:2vmin;transform:translateX(120%) rotate(25deg) scale(.4)}
 #fx .peek.l.in{opacity:1;animation:peekL .9s cubic-bezier(.2,1.4,.4,1) forwards,peekWob 1.6s ease-in-out .9s infinite alternate}
 #fx .peek.r.in{opacity:1;animation:peekR .9s cubic-bezier(.2,1.4,.4,1) forwards,peekWob 1.4s ease-in-out .9s infinite alternate-reverse}
+@media (max-aspect-ratio:1/1){   /* pantalla vertical (móvil): las caras van arriba y abajo, nunca encima del número del centro */
+  #fx .peek{top:auto;margin-top:0}
+  #fx .peek.l{top:7vh;left:50%;margin-left:-13vmin;transform:translateY(-140%) rotate(-12deg) scale(.4)}
+  #fx .peek.r{bottom:11vh;right:auto;left:50%;margin-left:-13vmin;transform:translateY(140%) rotate(12deg) scale(.4)}
+  #fx .peek.l.in{animation:peekLP .9s cubic-bezier(.2,1.4,.4,1) forwards,peekWobP 1.6s ease-in-out .9s infinite alternate}
+  #fx .peek.r.in{animation:peekRP .9s cubic-bezier(.2,1.4,.4,1) forwards,peekWobP 1.4s ease-in-out .9s infinite alternate-reverse}
+  #fx .peek.big.in,#fx .peek.r.big.in{animation-name:peekLP,peekWobP}
+  #fx .peek.l.gone{transform:translateY(-140%) rotate(-12deg) scale(.4)!important} #fx .peek.r.gone{transform:translateY(140%) rotate(12deg) scale(.4)!important}
+}
 #fx .peek.gone{animation:none!important;opacity:0!important;transition:opacity .35s,transform .45s}
 #fx .peek.l.gone{transform:translateX(-130%) rotate(-25deg) scale(.4)!important} #fx .peek.r.gone{transform:translateX(130%) rotate(25deg) scale(.4)!important}
 #fx .peek.big{width:40vmin;height:40vmin;margin-top:-20vmin}
@@ -168,6 +177,7 @@
 #fx .peek.big.in{animation-name:peekL,peekWobB} #fx .peek.r.big.in{animation-name:peekR,peekWobB}
 @keyframes peekWobB{from{margin-top:-22vmin}to{margin-top:-17.5vmin}}
 @keyframes peekL{to{transform:translateX(0) rotate(-8deg) scale(1)}} @keyframes peekR{to{transform:translateX(0) rotate(8deg) scale(1)}}
+@keyframes peekLP{to{transform:translateY(0) rotate(-8deg) scale(1)}} @keyframes peekRP{to{transform:translateY(0) rotate(8deg) scale(1)}} @keyframes peekWobP{from{margin-top:0}to{margin-top:2vmin}}
 @keyframes peekWob{from{margin-top:-14.5vmin}to{margin-top:-11.5vmin}}
 @media (prefers-reduced-motion:reduce){#fx .fx-ball.alive .ch,#fx .arm,#fx .hat{animation:none}}`;
 
