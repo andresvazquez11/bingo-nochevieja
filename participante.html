@@ -21,21 +21,32 @@
   .nick{min-height:1.4em;font-size:20px;color:var(--gold);text-align:center}
   .say{min-height:2.4em;text-align:center;color:var(--muted);font-style:italic;font-size:15px}
   .hist{display:block;width:100%;max-width:520px;height:180px;margin:0 auto}
-  #tapGrid{display:grid;grid-template-columns:repeat(9,1fr);gap:5px;margin-top:8px}
-  #tapGrid span{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:8px;background:var(--panel2);border:1px solid #ffffff22;font-weight:800;font-size:15px;user-select:none}
+  #tapGrid{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-top:8px}
+  #tapGrid span.vacio{background:none;border:0}
+  #tapGrid span{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:8px;background:var(--panel2);border:1px solid #ffffff22;font-weight:800;font-size:clamp(11px,3.4vw,15px);user-select:none}
   #tapGrid span.on{background:linear-gradient(180deg,var(--gold),var(--gold2));color:#2b1a00}
+  .cbtns button.linea{background:linear-gradient(180deg,#3ddc97,#1b9e6a);color:#04210f} .cbtns button.bingo{background:linear-gradient(180deg,#ff5c7a,#c2185b);color:#fff}
   .cbtns{display:flex;gap:10px} .cbtns button{flex:1;font-size:20px;padding:16px 8px;border-radius:14px;font-weight:800;border:0}
   .last{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;min-height:40px}
   .last span{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--panel2);border:2px solid var(--gold2);font-weight:800}
   .board{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
   .cell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:6px;background:#ffffff0d;color:#ffffff55;font-weight:800;font-size:clamp(10px,3vw,15px)}
   .cell.on{background:linear-gradient(180deg,var(--gold),var(--gold2));color:#2b1a00}
-  .cell.mine{outline:2px solid #6ee7ff}
+  .cell.mine{background:linear-gradient(180deg,#b388ff,#7e57c2);color:#fff;outline:2px solid #e3d4ff}
+  .cell.mine.on{background:linear-gradient(180deg,var(--gold),var(--gold2));color:#2b1a00;outline:3px solid #b388ff;box-shadow:0 0 10px #b388ffaa}
   input[type=text]{width:100%;background:var(--panel2);color:var(--text);border:1px solid #ffffff22;border-radius:10px;padding:10px;font:inherit}
   button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:8px 14px;background:linear-gradient(180deg,var(--gold),var(--gold2));color:#1d1300;margin-top:6px}
   .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-  .chip{min-width:40px;text-align:center;padding:8px;border-radius:10px;background:var(--panel2);border:2px solid #ffffff22;font-weight:800}
-  .chip.on{background:var(--ok);color:#04210f;border-color:var(--ok)}
+  #cardTabs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+  .ctab{padding:9px 12px;border-radius:10px;border:2px solid #b388ff55;background:#2a1450;color:#e3d4ff;font-weight:800;font-size:14px} .ctab small{opacity:.7} .ctab.act{background:linear-gradient(180deg,#b388ff,#7e57c2);color:#fff;border-color:#e3d4ff} .ctab.add{border-style:dashed}
+  .carton{margin-top:10px;padding:12px;border-radius:14px;background:linear-gradient(180deg,#3b1f6e,#2a1450);border:2px dashed #b388ff}
+  .carton h4{margin:0 0 8px;color:#d9c7ff;font-size:14px;letter-spacing:.5px}
+  #chips{display:grid;grid-template-columns:repeat(9,1fr);gap:4px}
+  #chips .chip{min-width:0;padding:9px 0;font-size:clamp(13px,4.2vw,18px);border-radius:8px}
+  .chip.vac{background:#ffffff0d;border-color:#ffffff14;box-shadow:none;font-size:12px;opacity:.35}
+  .chip{position:relative;min-width:46px;text-align:center;padding:10px 8px;border-radius:10px;background:linear-gradient(180deg,#b388ff,#7e57c2);color:#fff;border:2px solid #e3d4ff;font-weight:900;font-size:18px;box-shadow:0 3px 8px #0006;transition:.3s}
+  .chip.on{background:#2b2240;color:#ffffff66;border-color:#ffffff22;box-shadow:none;text-decoration:line-through;text-decoration-thickness:3px;text-decoration-color:#ff5c7a}
+  .chip.on::after{content:"✕";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#ff5c7a;font-size:30px;font-weight:900;text-decoration:none;opacity:.85}
   .note{color:var(--muted);font-size:12px;margin-top:6px}
   #banner{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#000a;z-index:20;text-align:center}
   #banner div{font-size:min(18vw,90px);font-weight:900;color:var(--gold);text-shadow:0 0 30px #ff9f1c;animation:pop .6s}
@@ -57,10 +68,13 @@
 <div class="card">
   <details open>
     <summary>Mi cartón</summary>
-    <input type="text" id="mine" inputmode="text" autocapitalize="off" autocomplete="off" autocorrect="off" enterkeyhint="done" placeholder="Mis números: 4 17 33 52 71 (con espacio o coma)">
+    <div id="cardTabs"></div>
+    <input type="text" id="mine" inputmode="text" autocapitalize="off" autocomplete="off" autocorrect="off" enterkeyhint="done" placeholder="Fila por fila, de izquierda a derecha: 5 10 44 62 70 16 37…">
     <button class="sec" id="btnTap" type="button" style="margin-top:8px">🔢 Elegir tocando los números</button>
+    <button class="sec" id="btnClear" type="button" style="margin-top:8px">🗑️ Quitar este cartón</button>
     <div id="tapGrid" style="display:none"></div>
-    <div class="chips" id="chips"></div>
+    <div class="carton"><h4>🎟️ CARTÓN <span id="cnum">1</span> <span style="font-weight:400">(se tachan solos al salir)</span></h4><div class="chips" id="chips"></div></div>
+    <label class="note" style="display:block;margin-top:8px"><input type="checkbox" id="fxP" checked> Animación grande al salir cada bola</label>
     <div class="note" id="mineRes">Los números de tu cartón se marcan solos al salir.</div>
   </details>
 </div>
@@ -80,12 +94,38 @@
 "use strict";
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=localStorage.getItem("bingop."+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("bingop."+k,JSON.stringify(v))}catch(e){}}};
-let called=[], acc="ar", mine=store.get("mine",[]);
+let called=[], acc="ar";
+// Varios cartones por persona: cards = [[nums],[nums]…]; «mine» es siempre el del cartón activo
+let cards=store.get("cartones",null); if(!Array.isArray(cards)||!cards.length) cards=[store.get("mine",[])];
+let cur=Math.min(+store.get("cartonActual",0)||0,cards.length-1), mine=cards[cur];
+// Dibuja el cartón en 9 columnas (decenas) x 3 filas. Sin saber las filas reales, reparte los números buscando 5 por fila.
+function cartonHTML(){
+  // Si los números se metieron fila por fila (5 por fila, de izquierda a derecha), se dibuja tal cual
+  if(mine.length>0&&mine.length<=15){
+    const nf=Math.ceil(mine.length/5), g2=Array.from({length:nf},()=>Array(9).fill(0)); let ok=true;
+    mine.forEach((n,i)=>{ const r=Math.floor(i/5), c=n===90?8:Math.floor(n/10); if(g2[r][c]) ok=false; else g2[r][c]=n; });
+    if(ok){ const rows=Math.max(3,nf); while(g2.length<rows) g2.push(Array(9).fill(0));
+      return g2.map(row=>row.map(n=>n?`<span class="chip ${called.includes(n)?"on":""}">${n}</span>`:`<span class="chip vac">🎈</span>`).join("")).join(""); }
+  }
+  const cols=Array.from({length:9},()=>[]); mine.forEach(n=>cols[n===90?8:Math.floor(n/10)].push(n)); cols.forEach(c=>c.sort((a,b)=>a-b));
+  const rows=Math.max(3,...cols.map(c=>c.length)), grid=Array.from({length:rows},()=>Array(9).fill(0)), cnt=Array(rows).fill(0);
+  const put=(c,r,n)=>{ grid[r][c]=n; cnt[r]++; };
+  cols.forEach((c,i)=>{ if(c.length>=3) c.forEach((n,r)=>put(i,r,n)); });
+  cols.forEach((c,i)=>{ if(c.length===2){ let best=null; for(const [x,y] of [[0,1],[0,2],[1,2]]){ const sc=Math.max(cnt[x]+1,cnt[y]+1); if(!best||sc<best.sc||(sc===best.sc&&cnt[x]+cnt[y]<best.t)) best={x,y,sc,t:cnt[x]+cnt[y]}; } put(i,best.x,c[0]); put(i,best.y,c[1]); } });
+  cols.forEach((c,i)=>{ if(c.length===1){ let r=0; for(let k=1;k<3;k++) if(cnt[k]<cnt[r]) r=k; put(i,r,c[0]); } });
+  return grid.map(row=>row.map(n=>n?`<span class="chip ${called.includes(n)?"on":""}">${n}</span>`:`<span class="chip vac">🎈</span>`).join("")).join("");
+}
+function saveMine(){ cards[cur]=mine; store.set("cartones",cards); store.set("cartonActual",cur); renderTabs(); }
+function selectCard(i){ cur=i; mine=cards[cur]; store.set("cartonActual",cur); $("mine").value=mine.join(" "); renderTabs(); if(window.syncTap) syncTap(); draw(false); }
+function renderTabs(){
+  $("cardTabs").innerHTML=cards.map((c,i)=>`<button type="button" class="ctab ${i===cur?"act":""}" data-i="${i}">Cartón ${i+1} <small>${c.filter(n=>called.includes(n)).length}/${c.length}</small></button>`).join("")+`<button type="button" class="ctab add" data-add="1">➕ Nuevo cartón</button>`;
+  const t=` · cartón ${cur+1}`; $("btnCantoLinea").textContent="🙋 ¡LÍNEA!"+(cards.length>1?t:""); $("btnCantoBingo").textContent="🎉 ¡BINGO!"+(cards.length>1?t:"");
+}
 const hostId=(location.hash||"").slice(1);
 
 for(let n=1;n<=90;n++){const d=document.createElement("div");d.className="cell";d.id="c"+n;d.textContent=n;$("board").appendChild(d)}
 $("mine").value=mine.join(", ");
-$("mine").oninput=()=>{ mine=[...new Set(($("mine").value.match(/\d+/g)||[]).map(Number).filter(n=>n>=1&&n<=90))]; store.set("mine",mine); draw(false); };
+$("mine").oninput=()=>{ mine=[...new Set(($("mine").value.match(/\d+/g)||[]).map(Number).filter(n=>n>=1&&n<=90))]; saveMine(); draw(false); };
 
 let HIST={set(){}}; try{ HIST=Bolillero.history($("hist")); }catch(e){}
 function draw(pop){
@@ -98,7 +138,8 @@ function draw(pop){
   if(pop){const b=$("ball");b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")}
   HIST.set(called,pop);
   $("count").textContent=`${called.length} / 90 bolas`;
-  $("chips").innerHTML=mine.map(n=>`<span class="chip ${called.includes(n)?"on":""}">${n}</span>`).join("");
+  $("cnum").textContent=cur+1; renderTabs();
+  $("chips").innerHTML=cartonHTML();
   if(mine.length){ const hit=mine.filter(n=>called.includes(n)).length; $("mineRes").textContent=hit===mine.length?"🎉 ¡Todos tus números han salido! ¡Canta bingo!":`${hit} de ${mine.length} marcados`; }
 }
 
@@ -109,7 +150,7 @@ function onMsg(m){
     called=m.called; acc=m.acc; $("say").textContent=m.say||"";
     draw(grew);
     // Animación a pantalla completa solo con bolas nuevas (no al conectarse por primera vez)
-    if(grew && gotFirst && called.length) fxShow(called[called.length-1],acc,6500,{quick:true});
+    if(grew && gotFirst && called.length && fxPOn() && !editando()) fxShow(called[called.length-1],acc,6500,{quick:true});
     gotFirst=true;
   } else if(m.t==="event"){
     $("bannerTxt").textContent=m.kind==="bingo"?"🎉 ¡BINGO! 🎉":"👏 ¡LÍNEA! 👏";
@@ -125,6 +166,10 @@ if(!name){ name=(prompt("¿Cómo te llamas? (para que el anfitrión te vea)")||"
 
 // Modo wifi local: la página la sirve el servidor del anfitrión (sin código en la dirección) y recibe eventos por SSE.
 let sendCanto=null;
+const fxPOn=()=>store.get("fxP",true);
+// Mientras eliges tus números (teclado abierto o cuadrícula visible) no sale la animación grande: no te deja tocar
+const editando=()=>document.activeElement===$("mine")||$("tapGrid").style.display==="grid";
+function noMolestar(){ try{ window.fxHide&&fxHide(); }catch(e){} }
 function connectLocal(){
   sendCanto=d=>fetch("cantar",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(d)}).then(r=>{ if(!r.ok) throw 0 });
   const es=new EventSource("eventos?name="+encodeURIComponent(name));
@@ -160,22 +205,33 @@ function connect(){
 // Elegir los números tocando (por si el teclado del móvil no tiene espacio ni coma)
 (function(){
   const g=$("tapGrid");
-  for(let n=1;n<=90;n++){ const s=document.createElement("span"); s.textContent=n; s.dataset.n=n;
-    s.onclick=()=>{ mine=mine.includes(n)?mine.filter(x=>x!==n):[...mine,n].sort((a,b)=>a-b); store.set("mine",mine); $("mine").value=mine.join(" "); syncTap(); draw(false); };
+  // Cuadrícula en orden de lectura: 1 2 3 … 10 / 11 … 20 (de izquierda a derecha, como el tablero)
+  for(let n=1;n<=90;n++){
+    const s=document.createElement("span"); s.textContent=n; s.dataset.n=n;
+    s.onclick=()=>{ mine=mine.includes(n)?mine.filter(x=>x!==n):[...mine,n]; saveMine(); $("mine").value=mine.join(" "); syncTap(); draw(false); };
     g.appendChild(s); }
-  window.syncTap=()=>g.querySelectorAll("span").forEach(s=>s.classList.toggle("on",mine.includes(+s.dataset.n)));
-  $("btnTap").onclick=()=>{ g.style.display=g.style.display==="none"?"grid":"none"; syncTap(); };
+  window.syncTap=()=>g.querySelectorAll("span[data-n]").forEach(s=>s.classList.toggle("on",mine.includes(+s.dataset.n)));
+  $("btnTap").onclick=()=>{ g.style.display=g.style.display==="none"?"grid":"none"; $("btnTap").textContent=g.style.display==="grid"?"✔ Listo, cerrar la cuadrícula":"🔢 Elegir tocando los números"; noMolestar(); syncTap(); };
+  $("mine").addEventListener("focus",noMolestar);
+  $("fxP").checked=fxPOn(); $("fxP").onchange=e=>{ store.set("fxP",e.target.checked); if(!e.target.checked) noMolestar(); };
   $("mine").addEventListener("input",()=>syncTap()); syncTap();
 })();
+$("btnClear").onclick=()=>{
+  if(cards.length>1){ cards.splice(cur,1); cur=Math.max(0,cur-1); mine=cards[cur]; saveMine(); $("mine").value=mine.join(" "); }
+  else { mine=[]; saveMine(); $("mine").value=""; }
+  syncTap(); draw(false);
+};
+$("cardTabs").onclick=e=>{ const b=e.target.closest("button"); if(!b) return;
+  if(b.dataset.add){ if(cards.length>=8) return; cards.push([]); selectCard(cards.length-1); saveMine(); $("tapGrid").style.display="grid"; $("btnTap").textContent="✔ Listo, cerrar la cuadrícula"; syncTap(); }
+  else selectCard(+b.dataset.i); };
 // Cantar línea / bingo
 let lastCanto=0;
 function cantar(kind){
   const txt=kind==="bingo"?"BINGO":"LÍNEA";
   if(Date.now()-lastCanto<5000){ $("cantoRes").textContent="Espera unos segundos antes de volver a cantar."; return; }
-  if(!confirm(`¿Cantar ${txt} como ${name||"participante"}?`)) return;
   if(!sendCanto){ $("cantoRes").textContent="⚠️ Todavía no estás conectado."; return; }
   lastCanto=Date.now();
-  sendCanto({t:"canto",kind,name,mine}).then(()=>{ $("cantoRes").textContent=`✅ ¡${txt} enviado! El anfitrión lo va a comprobar.`; try{navigator.vibrate&&navigator.vibrate(150)}catch(e){} })
+  sendCanto({t:"canto",kind,name,mine,card:cards.length>1?cur+1:0}).then(()=>{ $("cantoRes").textContent=`✅ ¡${txt} enviado! El anfitrión lo va a comprobar.`; try{navigator.vibrate&&navigator.vibrate(150)}catch(e){} })
     .catch(()=>{ $("cantoRes").textContent="⚠️ No se pudo enviar. Revisa la conexión e inténtalo otra vez."; lastCanto=0; });
 }
 $("btnCantoLinea").onclick=()=>cantar("linea"); $("btnCantoBingo").onclick=()=>cantar("bingo");

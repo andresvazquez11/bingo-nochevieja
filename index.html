@@ -446,7 +446,7 @@ let cantoAbierto=null;
 function mostrarCanto(d){
   if(!d||(d.kind!=="linea"&&d.kind!=="bingo")) return;
   if(cantoAbierto) cantoAbierto.remove();
-  const nombre=String(d.name||"Alguien").slice(0,30), esBingo=d.kind==="bingo", etiqueta=esBingo?"BINGO":"LÍNEA";
+  const nombre=String(d.name||"Alguien").slice(0,30)+(d.card>0?` (cartón ${d.card})`:""), esBingo=d.kind==="bingo", etiqueta=esBingo?"BINGO":"LÍNEA";
   const mine=[...new Set((d.mine||[]).map(Number).filter(n=>n>=1&&n<=90))], hit=mine.filter(n=>S.called.includes(n));
   const wasRunning=running; if(running) pauseLoop();
   try{ stopVoice(); }catch(e){}
