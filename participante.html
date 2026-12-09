@@ -61,7 +61,6 @@
 <div class="card"><div class="board" id="board"></div></div>
 <div id="banner"><div id="bannerTxt"></div></div>
 
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="datos.js"></script>
 <script>
 "use strict";
@@ -105,9 +104,24 @@ function setStatus(ok,txt){ $("status").innerHTML=`<b class="${ok?"ok":"bad"}">$
 let name=store.get("name","");
 if(!name){ name=(prompt("¿Cómo te llamas? (para que el anfitrión te vea)")||"").trim().slice(0,30); store.set("name",name); }
 
+// Modo wifi local: la página la sirve el servidor del anfitrión (sin código en la dirección) y recibe eventos por SSE.
+function connectLocal(){
+  const es=new EventSource("eventos?name="+encodeURIComponent(name));
+  es.onopen=()=>setStatus(true,"(wifi local)"+(name?" como "+name:""));
+  es.onmessage=e=>{ try{onMsg(JSON.parse(e.data))}catch(err){} };
+  es.onerror=()=>setStatus(false,"reconectando…");
+}
 function connect(){
-  if(!hostId){ $("status").textContent="Falta el código de la partida: abre el enlace o el QR que te dé el anfitrión."; return; }
-  if(!window.Peer){ $("status").textContent="No se pudo cargar la conexión (¿sin internet?)."; return; }
+  if(!hostId){
+    if(location.protocol==="http:") return connectLocal();
+    $("status").textContent="Falta el código de la partida: abre el enlace o el QR que te dé el anfitrión."; return;
+  }
+  // Modo internet: PeerJS se carga solo cuando hace falta
+  if(!window.Peer){
+    const s=document.createElement("script"); s.src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js";
+    s.onload=connect; s.onerror=()=>{ $("status").textContent="No se pudo cargar la conexión (¿sin internet?)."; };
+    document.head.appendChild(s); return;
+  }
   const peer=new Peer();
   let conn=null, retry=null;
   const again=()=>{ setStatus(false,"reconectando…"); clearTimeout(retry); retry=setTimeout(()=>{ try{peer.destroyed?location.reload():open()}catch(e){location.reload()} },3000); };

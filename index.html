@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bingo de Nochevieja</title>
+<style>
+  :root{
+    --bg:#0e0a1f; --panel:#1a1336; --panel2:#251b4d; --gold:#ffd24a; --gold2:#ff9f1c;
+    --text:#f6f2ff; --muted:#a79fcf; --ok:#3ddc97; --bad:#ff5c7a;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(1200px 700px at 50% -10%,#2b1a66 0%,var(--bg) 60%);color:var(--text);
+    font-family:ui-rounded,"Segoe UI",system-ui,sans-serif;min-height:100vh}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px;flex-wrap:wrap}
+  h1{margin:0;font-size:clamp(20px,3vw,34px);letter-spacing:1px;color:var(--gold);text-shadow:0 0 18px #ff9f1c66}
+  .count{color:var(--muted);font-size:clamp(14px,1.6vw,20px)}
+  main{display:grid;grid-template-columns:minmax(320px,1fr) minmax(360px,1.4fr);gap:16px;padding:0 20px 20px}
+  @media(max-width:900px){main{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid #ffffff14;border-radius:18px;padding:16px}
+  .ballwrap{display:flex;flex-direction:column;align-items:center;gap:10px}
+  .ball{width:min(46vw,300px);aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(circle at 32% 28%,#fff 0%,#ffe9a3 18%,var(--gold) 45%,var(--gold2) 100%);
+    color:#2b1a00;font-weight:900;font-size:min(22vw,150px);box-shadow:0 12px 40px #ff9f1c55, inset -10px -14px 30px #0003}
+  .ball.pop{animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes pop{0%{transform:scale(.2) rotate(-200deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
+  .nick{min-height:1.6em;font-size:clamp(18px,2.4vw,28px);color:var(--gold);text-align:center}
+  .say{min-height:2.6em;text-align:center;color:var(--muted);font-size:clamp(14px,1.6vw,20px);font-style:italic}
+  .last{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;min-height:46px}
+  .last span{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    background:var(--panel2);border:2px solid var(--gold2);font-weight:800}
+  .btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+  button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:10px 16px;cursor:pointer;color:#1d1300;
+    background:linear-gradient(180deg,var(--gold),var(--gold2))}
+  button.sec{background:var(--panel2);color:var(--text);border:1px solid #ffffff22}
+  button.big{font-size:20px;padding:14px 26px}
+  button.bingo{background:linear-gradient(180deg,#ff5c7a,#c2185b);color:#fff}
+  button.linea{background:linear-gradient(180deg,#3ddc97,#1b9e6a);color:#04210f}
+  button:disabled{opacity:.4;cursor:not-allowed}
+  .board{display:grid;grid-template-columns:repeat(10,1fr);gap:6px}
+  .cell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:10px;background:#ffffff0d;color:#ffffff55;
+    font-weight:800;font-size:clamp(12px,1.9vw,24px);transition:.3s}
+  .cell.on{background:linear-gradient(180deg,var(--gold),var(--gold2));color:#2b1a00;box-shadow:0 0 14px #ff9f1c88}
+  .cell.now{outline:3px solid #fff;animation:pulse 1s infinite}
+  @keyframes pulse{50%{transform:scale(1.12)}}
+  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:8px 0}
+  label{color:var(--muted);font-size:14px}
+  select,input[type=text],input[type=number]{background:var(--panel2);color:var(--text);border:1px solid #ffffff22;border-radius:10px;padding:8px 10px;font:inherit}
+  input[type=range]{accent-color:var(--gold2)}
+  details{margin-top:12px}
+  summary{cursor:pointer;color:var(--gold);font-weight:700}
+  .acc{display:flex;gap:8px}
+  .acc button{opacity:.55}
+  .acc button.act{opacity:1}
+  .checker-res{margin-top:8px;font-size:15px}
+  .ok{color:var(--ok)} .bad{color:var(--bad)}
+  #confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+  .note{font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<header>
+  <h1>🎆 Bingo de Nochevieja 🎆</h1>
+  <div class="acc" id="accSel">
+    <button class="sec" data-acc="ar">🇦🇷 Argentino</button>
+    <button class="sec" data-acc="an">💃 Andaluz</button>
+  </div>
+  <div class="count" id="count">0 / 90 bolas</div>
+</header>
+
+<main>
+  <section class="card">
+    <div class="ballwrap">
+      <div class="ball" id="ball">?</div>
+      <div class="nick" id="nick">Pulsa «Empezar»</div>
+      <div class="say" id="say"></div>
+      <div class="last" id="last"></div>
+      <div class="btns">
+        <button class="big" id="btnStart">▶ Empezar</button>
+        <button class="sec big" id="btnNext">Siguiente bola</button>
+      </div>
+      <div class="btns">
+        <button class="sec" id="btnRepeat">🔁 Repetir</button>
+        <button class="sec" id="btnUndo">↩ Anular última</button>
+        <button class="linea" id="btnLinea">¡LÍNEA!</button>
+        <button class="bingo" id="btnBingo">¡BINGO!</button>
+      </div>
+    </div>
+
+    <details open>
+      <summary>Ajustes</summary>
+      <div class="row">
+        <label>Pausa entre bolas: <b id="intVal">12</b> s</label>
+        <input type="range" id="interval" min="4" max="30" value="12">
+      </div>
+      <div class="row">
+        <label>Animación: <b id="chatVal">40</b>%</label>
+        <input type="range" id="chatty" min="0" max="100" value="40">
+      </div>
+      <div class="row">
+        <label>Velocidad de voz: <b id="rateVal">1.0</b></label>
+        <input type="range" id="rate" min="0.7" max="1.4" step="0.05" value="1">
+      </div>
+      <div class="row">
+        <label>Volumen</label>
+        <input type="range" id="vol" min="0" max="1" step="0.05" value="1">
+      </div>
+      <div class="row">
+        <label>Voz del sistema (Argentino)</label><select id="voiceAr"></select>
+      </div>
+      <div class="row">
+        <label>Voz del sistema (Andaluz)</label><select id="voiceAn"></select>
+      </div>
+      <div class="row">
+        <label><input type="checkbox" id="useAudio" checked> Usar audios pregenerados (carpeta <code>audio/</code>) si existen</label>
+      </div>
+      <div class="row">
+        <label>Jugadores (separados por comas, para las bromas)</label>
+        <input type="text" id="players" size="40" placeholder="Ana, Luis, Marta…">
+      </div>
+      <details open>
+        <summary>📡 Participantes en vivo (por internet y/o por wifi local)</summary>
+        <p class="note">Puedes activar los dos a la vez: cada móvil usa el enlace que le funcione. <b>Internet</b>: cualquiera, estén donde estén. <b>Wifi local</b>: sin internet, solo en tu casa (abre la página con <code>iniciar-bingo.command</code>).</p>
+        <div class="row">
+          <label>Dirección de <code>participante.html</code></label>
+          <input type="text" id="liveBase" size="44" placeholder="https://…/participante.html">
+        </div>
+        <div class="row">
+          <button class="sec" id="btnLive">Activar por internet</button>
+          <span id="liveInfo" class="note"></span>
+        </div>
+        <div class="note" id="liveLink" style="word-break:break-all"></div>
+        <div id="liveQR" style="background:#fff;display:inline-block;padding:6px;border-radius:8px;margin-top:6px;display:none"></div>
+        <div class="note" id="liveWho"></div>
+        <div class="row" style="margin-top:12px">
+          <button class="sec" id="btnLocal">Activar wifi local (sin internet)</button>
+          <span id="localInfo" class="note"></span>
+        </div>
+        <div class="note" id="localLink" style="word-break:break-all"></div>
+        <div id="localQR" style="background:#fff;padding:6px;border-radius:8px;margin-top:6px;display:none"></div>
+      </details>
+      <div class="row">
+        <button class="sec" id="btnReset">🗑 Nueva partida</button>
+        <button class="sec" id="btnTest">🔊 Probar voz</button>
+      </div>
+      <p class="note">Espacio = siguiente bola / pausa. Tras una voz del sistema se puede cambiar a audios de IA sin tocar nada más.</p>
+    </details>
+  </section>
+
+  <section class="card">
+    <div class="board" id="board"></div>
+    <details>
+      <summary>Comprobar cartón</summary>
+      <div class="row">
+        <input type="text" id="cardNums" size="40" placeholder="Números del cartón o de la línea: 4, 17, 33, 52, 71">
+        <button class="sec" id="btnCheck">Comprobar</button>
+      </div>
+      <div class="checker-res" id="checkRes"></div>
+    </details>
+  </section>
+</main>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="qrcode.js"></script>
+<script src="datos.js"></script>
+<script>
+"use strict";
+/* ============ ESTADO ============ */
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem("bingo."+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
+              set(k,v){try{localStorage.setItem("bingo."+k,JSON.stringify(v))}catch(e){}}};
+let S={
+  acc:store.get("acc","ar"), called:store.get("called",[]),
+  interval:store.get("interval",12), chatty:store.get("chatty",40), rate:store.get("rate",1), vol:store.get("vol",1),
+  useAudio:store.get("useAudio",true), players:store.get("players",""),
+  voiceAr:store.get("voiceAr",""), voiceAn:store.get("voiceAn","")
+};
+let running=false, busy=false, loopTok=0, waitTimer=null, waitResolve=null, curAudio=null, wake=null, lastSay="";
+
+/* ============ VOZ ============ */
+
+let voices=[];
+function loadVoices(){
+  voices=speechSynthesis.getVoices().filter(v=>/^es/i.test(v.lang));
+  for(const [id,key,prefs] of [["voiceAr","voiceAr",["es-AR","es-MX","es-US","es-419","es"]],["voiceAn","voiceAn",["es-ES","es"]]]){
+    const sel=$(id); const cur=S[key]; sel.innerHTML="";
+    voices.forEach(v=>{const o=document.createElement("option");o.value=v.voiceURI;o.textContent=`${v.name} (${v.lang})`;sel.appendChild(o)});
+    let pick=voices.find(v=>v.voiceURI===cur);
+    if(!pick) for(const p of prefs){pick=voices.find(v=>v.lang.replace("_","-").toLowerCase().startsWith(p.toLowerCase())); if(pick)break;}
+    if(pick) sel.value=pick.voiceURI;
+  }
+}
+if("speechSynthesis" in window){ speechSynthesis.onvoiceschanged=loadVoices; loadVoices(); }
+
+function tts(text,acc){
+  return new Promise(res=>{
+    if(!("speechSynthesis" in window)){res();return}
+    const u=new SpeechSynthesisUtterance(spokenText(acc,text));
+    const v=voices.find(v=>v.voiceURI===$(acc==="ar"?"voiceAr":"voiceAn").value);
+    if(v){u.voice=v;u.lang=v.lang}else u.lang=acc==="ar"?"es-AR":"es-ES";
+    u.rate=S.rate; u.volume=S.vol; u.pitch=acc==="ar"?1:1.05;
+    u.onend=u.onerror=()=>res();
+    speechSynthesis.speak(u);
+  });
+}
+// key: nombre del audio pregenerado (audio/<acento>/<key>.mp3). Si no existe, se usa la voz del sistema.
+function say(text,key){
+  const acc=S.acc;
+  $("say").textContent=text; lastSay=text; broadcast();
+  return new Promise(res=>{
+    if(S.useAudio && key){
+      const a=new Audio(`audio/${acc}/${key}.mp3`); a.volume=S.vol; curAudio=a;
+      let fell=false; const fb=()=>{ if(fell)return; fell=true; tts(text,acc).then(res); };
+      a.onended=()=>res(); a.onerror=fb; a.play().catch(fb);
+    } else tts(text,acc).then(res);
+  });
+}
+function stopVoice(){ try{speechSynthesis.cancel()}catch(e){} if(curAudio){curAudio.pause();curAudio=null} }
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+// Dice una frase al azar de un grupo; la clave del audio es grupo+posición (p. ej. "chat3"), igual que en catalogo().
+function sayPool(pool){ const arr=P[S.acc][pool], i=Math.floor(Math.random()*arr.length); return say(arr[i],pool+i); }
+function playerNames(){ return S.players.split(",").map(s=>s.trim()).filter(Boolean); }
+
+/* ============ JUEGO ============ */
+function buildBoard(){
+  const b=$("board"); b.innerHTML="";
+  for(let n=1;n<=90;n++){const d=document.createElement("div");d.className="cell";d.id="c"+n;d.textContent=n;b.appendChild(d)}
+}
+function render(highlight){
+  document.querySelectorAll(".cell").forEach(c=>c.classList.remove("on","now"));
+  S.called.forEach(n=>$("c"+n).classList.add("on"));
+  const last=S.called[S.called.length-1];
+  if(last){ $("c"+last).classList.add("now"); $("ball").textContent=last; $("nick").textContent=cap(nick(S.acc,last)); }
+  else { $("ball").textContent="?"; $("nick").textContent="Pulsa «Empezar»"; }
+  if(highlight){const b=$("ball");b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")}
+  $("last").innerHTML=S.called.slice(-6,-1).reverse().map(n=>`<span>${n}</span>`).join("");
+  $("count").textContent=`${S.called.length} / 90 bolas`;
+  $("btnStart").textContent=running?"⏸ Pausa":"▶ "+(S.called.length?"Seguir":"Empezar");
+  $("btnNext").disabled=busy||S.called.length>=90;
+  document.querySelectorAll("#accSel button").forEach(b=>b.classList.toggle("act",b.dataset.acc===S.acc));
+  store.set("called",S.called); broadcast();
+}
+async function drawNext(){
+  if(busy||S.called.length>=90) return;
+  busy=true; render();
+  const rest=[]; for(let n=1;n<=90;n++) if(!S.called.includes(n)) rest.push(n);
+  const n=pick(rest);
+  const first=S.called.length===0;
+  if(first){ await sayPool("start"); if(!busy) return; }
+  S.called.push(n); render(true);
+  await say(ballText(S.acc,n),"n"+n);
+  const c=S.called.length, p=P[S.acc];
+  if(p.milestone[c]) await say(p.milestone[c],"m"+c);
+  else if(Math.random()*100<S.chatty){
+    const names=playerNames();
+    if(names.length && Math.random()<0.4) await say(pick(p.named).replace("{n}",pick(names)));
+    else await sayPool("chat");
+  }
+  if(S.called.length>=90){ running=false; await sayPool("end"); }
+  busy=false; render();
+}
+function wait(ms){ return new Promise(r=>{ waitResolve=r; waitTimer=setTimeout(()=>{waitTimer=null;waitResolve=null;r()},ms)}); }
+function cancelWait(){ if(waitTimer){clearTimeout(waitTimer);waitTimer=null} if(waitResolve){waitResolve();waitResolve=null} }
+
+async function startLoop(){
+  if(running) return;
+  running=true; const tok=++loopTok; render();
+  try{ wake=await navigator.wakeLock?.request("screen"); }catch(e){}
+  if(S.called.length) await sayPool("resume");
+  while(running && tok===loopTok && S.called.length<90){
+    await drawNext();
+    if(!running||tok!==loopTok) break;
+    await wait(S.interval*1000);
+  }
+  if(tok===loopTok){ running=false; render(); }
+}
+async function pauseLoop(){
+  running=false; loopTok++; cancelWait(); render();
+  try{wake?.release()}catch(e){}
+}
+
+/* ============ EVENTOS ============ */
+$("btnStart").onclick=()=>running?pauseLoop():startLoop();
+$("btnNext").onclick=async()=>{ if(running) await pauseLoop(); drawNext(); };
+$("btnRepeat").onclick=()=>{ const l=S.called[S.called.length-1]; if(!l)return; stopVoice(); say(ballText(S.acc,l),"n"+l); };
+$("btnUndo").onclick=()=>{ if(!S.called.length)return; if(!confirm("¿Anular la última bola ("+S.called[S.called.length-1]+")?"))return; stopVoice(); S.called.pop(); busy=false; render(); };
+$("btnLinea").onclick=async()=>{ await pauseLoop(); stopVoice(); sayPool("linea"); confetti(80); broadcastEvent("linea"); };
+$("btnBingo").onclick=async()=>{ await pauseLoop(); stopVoice(); sayPool("bingo"); confetti(300); broadcastEvent("bingo"); };
+$("btnReset").onclick=async()=>{ if(!confirm("¿Empezar una partida nueva? Se borran las bolas.")) return; await pauseLoop(); stopVoice(); busy=false; S.called=[]; $("say").textContent=""; render(); };
+$("btnTest").onclick=()=>{ stopVoice(); say(ballText(S.acc,22),"n22"); };
+document.querySelectorAll("#accSel button").forEach(b=>b.onclick=()=>{ S.acc=b.dataset.acc; store.set("acc",S.acc); render(); });
+$("btnCheck").onclick=()=>{
+  const nums=[...new Set(($("cardNums").value.match(/\d+/g)||[]).map(Number).filter(n=>n>=1&&n<=90))];
+  if(!nums.length){$("checkRes").textContent="Escribe los números.";return}
+  const miss=nums.filter(n=>!S.called.includes(n)), hit=nums.length-miss.length;
+  $("checkRes").innerHTML= miss.length? `<span class="bad">Faltan ${miss.length}:</span> ${miss.join(", ")} <span class="note">(${hit}/${nums.length} cantados)</span>`
+    : `<span class="ok">✔ ¡Todos cantados (${nums.length})! Correcto.</span>`;
+};
+function bind(id,key,fmt,type){ const e=$(id); e.value=S[key]; if(fmt)$(fmt).textContent=S[key];
+  e.oninput=()=>{ S[key]=type==="num"?+e.value:e.value; if(fmt)$(fmt).textContent=type==="num"&&key==="rate"?(+e.value).toFixed(1):e.value; store.set(key,S[key]); }; }
+bind("interval","interval","intVal","num"); bind("chatty","chatty","chatVal","num"); bind("rate","rate","rateVal","num"); bind("vol","vol",null,"num");
+bind("players","players"); $("useAudio").checked=S.useAudio; $("useAudio").onchange=e=>{S.useAudio=e.target.checked;store.set("useAudio",S.useAudio)};
+$("voiceAr").onchange=e=>{S.voiceAr=e.target.value;store.set("voiceAr",S.voiceAr)};
+$("voiceAn").onchange=e=>{S.voiceAn=e.target.value;store.set("voiceAn",S.voiceAn)};
+document.addEventListener("keydown",e=>{ if(e.code==="Space"&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();$("btnStart").click()} });
+
+/* ============ EN VIVO (conexión directa entre móviles con PeerJS) ============ */
+let peer=null; const conns=new Map(); // peerId -> {c, name}
+function stateMsg(){ return {t:"state",called:S.called,acc:S.acc,say:lastSay,running}; }
+function broadcast(){ conns.forEach(({c})=>{ try{ c.open&&c.send(stateMsg()) }catch(e){} }); pushLocal(stateMsg()); }
+function broadcastEvent(kind){ conns.forEach(({c})=>{ try{ c.open&&c.send({t:"event",kind}) }catch(e){} }); pushLocal({t:"event",kind}); }
+
+/* --- Modo wifi local: servidor-local.mjs reparte el estado por la red de casa, sin internet --- */
+let localOn=false, localBase="";
+function pushLocal(obj){
+  if(!localOn) return;
+  fetch(localBase+"/publicar",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(obj)}).catch(()=>{});
+}
+async function refreshLocal(){
+  try{
+    const r=await (await fetch(localBase+"/info")).json();
+    const u=(r.urls&&r.urls[0])?r.urls[0]+"/participante.html":"";
+    $("localLink").textContent=u?("Enlace wifi local: "+u+(r.urls.length>1?"  (otras: "+r.urls.slice(1).join(", ")+")":"")):"El servidor no ve ninguna red wifi.";
+    if(u&&window.qrcode){ const q=qrcode(0,"M"); q.addData(u); q.make(); $("localQR").innerHTML=q.createImgTag(5); $("localQR").style.display="inline-block"; }
+    $("localInfo").textContent=r.clientes.length?`📶 ${r.clientes.length} por wifi: ${r.clientes.join(", ")}`:"📶 Wifi local activo. Esperando participantes…";
+  }catch(e){ $("localInfo").textContent="Se perdió el servidor local."; }
+}
+async function startLocal(){
+  localBase=location.protocol==="http:"?location.origin:"http://localhost:8000";
+  try{
+    await fetch(localBase+"/info"); localOn=true;
+    $("btnLocal").textContent="📶 Wifi local (activo)";
+    await refreshLocal(); pushLocal(stateMsg());
+    setInterval(refreshLocal,4000);
+  }catch(e){
+    $("localInfo").textContent="No encuentro el servidor. En un terminal: cd ~/Desktop/bingo-31-dic && node servidor-local.mjs";
+  }
+}
+function liveBase(){
+  const v=$("liveBase").value.trim(); if(v) return v;
+  return /^https?:/.test(location.href)? location.href.replace(/[^/]*$/,"participante.html") : "";
+}
+function showLiveLink(){
+  const id=store.get("liveId",""); if(!peer||!id) return;
+  const base=liveBase();
+  if(!base){ $("liveLink").textContent="Escribe arriba la dirección donde publiques participante.html."; $("liveQR").style.display="none"; return; }
+  const url=base+"#"+id;
+  $("liveLink").textContent="Enlace para los participantes: "+url;
+  if(window.qrcode){ const q=qrcode(0,"M"); q.addData(url); q.make(); $("liveQR").innerHTML=q.createImgTag(5); $("liveQR").style.display="inline-block"; }
+}
+function showWho(){
+  const names=[...conns.values()].map(x=>x.name||"(sin nombre)");
+  $("liveInfo").textContent=conns.size?`${conns.size} conectado${conns.size>1?"s":""}`:"Esperando participantes…";
+  $("liveWho").textContent=names.length?"Conectados: "+names.join(", "):"";
+}
+function startLive(auto){
+  if(peer) return;
+  if(!window.Peer){
+    const msg="Sin internet: el modo internet no está disponible (el bingo y el wifi local siguen funcionando).";
+    if(auto===true) $("liveInfo").textContent=msg; else alert(msg);
+    return;
+  }
+  let id=store.get("liveId",""); if(!id){ id="bingo-"+Math.random().toString(36).slice(2,8); store.set("liveId",id); }
+  peer=new Peer(id);
+  store.set("liveOn",true);
+  peer.on("open",()=>{ $("btnLive").textContent="📡 Internet (activo)"; showWho(); showLiveLink(); });
+  peer.on("connection",c=>{
+    c.on("open",()=>{ conns.set(c.peer,{c,name:""}); c.send(stateMsg()); showWho(); });
+    c.on("data",d=>{ if(d&&d.t==="hello"){ const x=conns.get(c.peer); if(x){x.name=String(d.name||"").slice(0,30);showWho()} } });
+    c.on("close",()=>{ conns.delete(c.peer); showWho(); });
+    c.on("error",()=>{ conns.delete(c.peer); showWho(); });
+  });
+  peer.on("disconnected",()=>{ try{peer.reconnect()}catch(e){} });
+  peer.on("error",e=>{
+    if(e.type==="unavailable-id"){ store.set("liveId",""); peer=null; startLive(); }
+    else $("liveInfo").textContent="Error de conexión: "+e.type;
+  });
+}
+$("liveBase").value=store.get("liveBase","https://andresvazquez11.github.io/bingo-nochevieja/participante.html");
+$("liveBase").oninput=e=>{ store.set("liveBase",e.target.value.trim()); showLiveLink(); };
+$("btnLive").onclick=()=>startLive(false);
+$("btnLocal").onclick=startLocal;
+
+/* ============ CONFETI ============ */
+const cv=$("confetti"), cx=cv.getContext("2d"); let parts=[], raf=null;
+function size(){cv.width=innerWidth;cv.height=innerHeight} addEventListener("resize",size); size();
+function confetti(n){
+  for(let i=0;i<n;i++) parts.push({x:Math.random()*cv.width,y:-20,vx:(Math.random()-.5)*6,vy:2+Math.random()*5,r:4+Math.random()*6,c:`hsl(${Math.random()*360} 90% 60%)`,life:200+Math.random()*100});
+  if(!raf) raf=requestAnimationFrame(tick);
+}
+function tick(){
+  cx.clearRect(0,0,cv.width,cv.height);
+  parts=parts.filter(p=>p.life-->0&&p.y<cv.height+20);
+  parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.04;cx.fillStyle=p.c;cx.fillRect(p.x,p.y,p.r,p.r*1.6)});
+  raf=parts.length?requestAnimationFrame(tick):null;
+}
+
+buildBoard(); render();
+// Auto-activación: el modo internet si ya se usó antes; el modo wifi si la página la sirve el servidor local.
+if(store.get("liveOn",false)) startLive(true);
+if(location.protocol==="http:") startLocal();
+</script>
+</body>
+</html>
