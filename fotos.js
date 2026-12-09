@@ -97,6 +97,7 @@
     const corner = o.corner || pick(["bl", "br", "tl", "tr"]);
     const d = mkPol(f, o.caption !== undefined ? o.caption : pick(CAP[o.acc] || CAP.ar), "c-" + corner + " in");
     const ms = o.ms || 5000, side = corner[1];                 // l | r: lado de la pantalla que ocupa
+    if (window.fotosHook) window.fotosHook({ k: "pop", u: f.u, fx: f.fx, fy: f.fy, corner, ms, cap: d.querySelector(".cap").textContent });
     ocupa(side, 1);
     setTimeout(() => { d.classList.remove("in"); d.classList.add("out"); ocupa(side, -1); setTimeout(() => d.remove(), 600); }, ms);
     return d;
@@ -107,10 +108,12 @@
     for (let i = 0; i < Math.min(n || 3, 4); i++) setTimeout(() => pop({ corner: cs[i], ms: (ms || 5000) - i * 250, acc }), i * 280);
   }
   // Lluvia de fotos por toda la pantalla (línea / bingo).
-  function rain(n, ms) {
-    if (!fotos.length) return; estilos(); n = n || 16; ms = ms || 7000;
+  function rain(n, ms, list) {
+    if (!fotos.length && !list) return; estilos(); n = n || 16; ms = ms || 7000;
+    if (!list) { list = []; for (let i = 0; i < n; i++) { const f = next(); if (f) list.push(f); } if (window.fotosHook) window.fotosHook({ k: "rain", list: list.map(f => ({ u: f.u, fx: f.fx, fy: f.fy })), ms }); }
+    n = list.length;
     for (let i = 0; i < n; i++) setTimeout(() => {
-      const f = next(); if (!f) return;
+      const f = list[i]; if (!f) return;
       const d = mkPol(f, "", "rain"), dur = rnd(3.8, 6.5);
       d.style.setProperty("--w", rnd(15, 24).toFixed(1) + "vmin"); d.style.setProperty("--d", dur.toFixed(2) + "s");
       d.style.setProperty("--r0", rnd(-25, 25).toFixed(0) + "deg"); d.style.setProperty("--r1", rnd(-60, 60).toFixed(0) + "deg");
@@ -138,7 +141,7 @@
     return foto;
   }
   function puzzleClear() { if (pz) { pz.board.classList.remove("puzzle", "reveal"); pz = null; } }
-  function puzzleReveal(ms) { if (!pz) return; pz.board.classList.add("reveal"); setTimeout(() => { if (pz) pz.board.classList.remove("reveal"); }, ms || 9000); }
+  function puzzleReveal(ms) { if (!pz) return; if (window.fotosHook) window.fotosHook({ k: "reveal", ms }); pz.board.classList.add("reveal"); setTimeout(() => { if (pz) pz.board.classList.remove("reveal"); }, ms || 9000); }
   function puzzleFoto() { return pz ? pz.foto : null; }
   function puzzleRestore(board, u) { const f = fotos.find(x => x.u === u); return f ? puzzleStart(board, f) : null; }
   addEventListener("resize", layout);

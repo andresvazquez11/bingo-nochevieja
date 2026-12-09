@@ -106,6 +106,7 @@
 <script src="datos.js"></script>
 <script src="bolillero.js"></script>
 <script src="efectos.js"></script>
+<script src="fotos.js"></script>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
@@ -169,10 +170,16 @@ function onMsg(m){
     draw(grew);
     // Animación a pantalla completa solo con bolas nuevas (no al conectarse por primera vez)
     if(grew && gotFirst && called.length && fxPOn() && !editando()) fxShow(called[called.length-1],acc,6500,{quick:true});
+    if(window.Fotos){ const k=m.puz?m.puz.u:""; if(k!==pzU){ pzU=k; if(m.puz&&fxPOn()) Fotos.puzzleStart($("board"),m.puz); else Fotos.puzzleClear(); } }
     if(called.length<lastN) initFlags();                 // partida reiniciada o bola anulada
     lastN=called.length;
     if(grew && gotFirst){ avisoMio(called[called.length-1]); checkCantos(); } else if(!gotFirst) initFlags();
     gotFirst=true;
+  } else if(m.t==="foto"){
+    if(!window.Fotos||!fxPOn()) return;
+    if(m.k==="pop") Fotos.pop({foto:{u:m.u,fx:m.fx,fy:m.fy},corner:m.corner,ms:m.ms,caption:m.cap});
+    else if(m.k==="rain") Fotos.rain(m.list.length,m.ms,m.list);
+    else if(m.k==="reveal") Fotos.puzzleReveal(m.ms);
   } else if(m.t==="event"){
     $("bannerTxt").textContent=m.kind==="bingo"?"🎉 ¡BINGO! 🎉":"👏 ¡LÍNEA! 👏";
     if(m.name) $("bannerTxt").textContent=(m.kind==="bingo"?"🎉 ¡BINGO de ":"👏 ¡LÍNEA de ")+m.name+"! "+(m.kind==="bingo"?"🎉":"👏");
@@ -182,7 +189,7 @@ function onMsg(m){
 }
 
 // Aviso cuando sale un número que tengo en algún cartón (para marcarlo en el de papel)
-let toastT=0, lastN=0;
+let toastT=0, lastN=0, pzU="";
 function avisoMio(n){
   const en=cards.map((c,i)=>c.includes(n)?i+1:0).filter(Boolean);
   if(!en.length) return;
@@ -192,7 +199,12 @@ function avisoMio(n){
   clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("show"),7000);
   try{navigator.vibrate&&navigator.vibrate([120,60,120])}catch(e){}
 }
-function setStatus(ok,txt){ $("status").innerHTML=`<b class="${ok?"ok":"bad"}">${ok?"● En directo":"● Sin conexión"}</b> ${txt||""}`; }
+function setStatus(ok,txt){ $("status").innerHTML=`<b class="${ok?"ok":"bad"}">${ok?"● En directo":"● Sin conexión"}</b> ${txt||""}${wl?" · 🔆 pantalla encendida":""}`; }
+// Que la pantalla no se apague mientras juegas
+let wl=null;
+async function pedirWL(){ try{ if("wakeLock" in navigator && !document.hidden && !wl){ wl=await navigator.wakeLock.request("screen"); wl.addEventListener("release",()=>{ wl=null; }); } }catch(e){} }
+pedirWL(); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) pedirWL(); });
+["touchstart","click"].forEach(ev=>document.addEventListener(ev,()=>{ if(!wl) pedirWL(); },{passive:true}));
 let name=store.get("name","");
 if(!name){ name=(prompt("¿Cómo te llamas? (para que el anfitrión te vea)")||"").trim().slice(0,30); store.set("name",name); }
 

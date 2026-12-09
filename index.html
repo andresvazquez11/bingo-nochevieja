@@ -406,7 +406,9 @@ document.addEventListener("keydown",e=>{ if(e.code==="Space"&&!/INPUT|SELECT|TEX
 
 /* ============ EN VIVO (conexión directa entre móviles con PeerJS) ============ */
 let peer=null; const conns=new Map(); // peerId -> {c, name}
-function stateMsg(){ return {t:"state",called:S.called,acc:A(),say:lastSay,running}; }
+function stateMsg(){ const pf=(window.Fotos&&S.fotoOn&&S.fotoPuzzle)?Fotos.puzzleFoto():null; return {t:"state",called:S.called,acc:A(),say:lastSay,running,puz:pf?{u:pf.u,fx:pf.fx,fy:pf.fy}:null}; }
+// Las fotos que salen aquí (polaroids, lluvia, revelado) se repiten en los móviles conectados
+window.fotosHook=m=>{ const msg=Object.assign({t:"foto"},m); conns.forEach(({c})=>{ try{ c.open&&c.send(msg) }catch(e){} }); pushLocal(msg); };
 function broadcast(){ conns.forEach(({c})=>{ try{ c.open&&c.send(stateMsg()) }catch(e){} }); pushLocal(stateMsg()); }
 function broadcastEvent(kind,name){ const m={t:"event",kind,name:name||""}; conns.forEach(({c})=>{ try{ c.open&&c.send(m) }catch(e){} }); pushLocal(m); }
 
@@ -610,8 +612,8 @@ function fotosInfo(){
 // Foto-puzzle: una foto distinta por partida escondida bajo el tablero; cada bola da la vuelta a su trozo.
 function newPuzzle(){
   if(!photosReady()) return;
-  if(!S.fotoOn||!S.fotoPuzzle){ Fotos.puzzleClear(); return; }
-  const f=Fotos.puzzleStart($("board")); if(f) store.set("puzzleU",f.u);
+  if(!S.fotoOn||!S.fotoPuzzle){ Fotos.puzzleClear(); broadcast(); return; }
+  const f=Fotos.puzzleStart($("board")); if(f){ store.set("puzzleU",f.u); broadcast(); }
 }
 function restorePuzzle(){
   if(!photosReady()||!S.fotoOn||!S.fotoPuzzle) return;
