@@ -196,6 +196,7 @@
     if (carasImgs || !carasOn()) return;
     carasImgs = window.CARAS.map(c => { const im = new Image(); im.src = c.u; return im; });
   }
+  const mixCara = () => (window.FX_MIX && typeof window.FX_MIX.cara === "number") ? window.FX_MIX.cara : 1;
   function cara() {                       // siguiente cara sin repetir hasta agotar la bolsa
     if (!carasOn()) return null; cargaCaras();
     const ok = i => carasImgs[i].complete && carasImgs[i].naturalWidth;
@@ -207,7 +208,7 @@
   /* ---- partículas ---- */
   function add(p) { p.l = p.max = p.l || 120; p.rot = p.rot || 0; p.vr = p.vr || 0; parts.push(p); }
   function emojiP(x, y, vx, vy, g, s, life) {
-    const f = Math.random() < 0.42 ? cara() : null;
+    const f = Math.random() < 0.42 * mixCara() ? cara() : null;
     add(f ? { x, y, vx, vy, g, s: s * 1.7, img: f.im, l: life, vr: rnd(-0.04, 0.04) } : { x, y, vx, vy, g, s, ch: pickEmo(), l: life, vr: rnd(-0.05, 0.05) });
   }
   function dotP(x, y, vx, vy, g, life, c, s) { add({ x, y, vx, vy, g, s: s || rnd(3, 7), c, l: life }); }
@@ -330,7 +331,8 @@
   let favLast = "";
   function clearFav() { if (root) root.querySelectorAll(".favbg,.favbig,.favcap").forEach(e => e.remove()); favSide = ""; }
   function peekers() {
-    if (!root) return; root.querySelectorAll(".peek").forEach(e => e.remove());
+    if (!root) return;
+    if (Math.random() >= Math.min(1, 0.5 * mixCara())) return;     // no sale una cara en todas las bolas: depende del tema de la partida root.querySelectorAll(".peek").forEach(e => e.remove());
     for (const side of (Math.random() < 0.5 ? ["l", "r"] : ["r", "l"])) {            // solo UNA cara por bola
       if (root.querySelector(".peek")) break;
       if (window.fxLados && window.fxLados[side]) continue;

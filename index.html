@@ -108,13 +108,15 @@
           <label><input type="checkbox" id="fotoPuzzle" checked> Foto-puzzle en el tablero</label>
         </div>
         <div class="row">
-          <label>Fotos entre bolas: <b id="fotoProbVal">35</b>% de las bolas</label>
-          <input type="range" id="fotoProb" min="0" max="100" step="5" value="35">
+          <label>Fotos por partida: <b id="fotoBudVal">8</b> (polaroids, favoritas y lluvia de línea/bingo)</label>
+          <input type="range" id="fotoBud" min="0" max="25" step="1" value="8">
         </div>
         <div class="row">
-          <label>Favoritas protagonistas: <b id="favProbVal">30</b>% de las bolas</label>
-          <input type="range" id="favProb" min="0" max="100" step="5" value="30">
+          <label>Tema de las partidas:
+            <select id="tema"><option value="auto">🎲 Automático (cambia en cada partida)</option><option value="mixto">Mixto</option><option value="caras">Solo caras</option><option value="polaroids">Polaroids</option><option value="favoritas">Favoritas</option><option value="tranqui">Tranquila (casi sin fotos)</option></select>
+          </label>
         </div>
+        <div class="note" id="temaInfo"></div>
         <div class="row">
           <button class="sec" id="btnFotos">📂 Cargar fotos…</button>
           <input type="file" id="fotosFile" accept="image/*" multiple style="display:none">
@@ -123,6 +125,12 @@
           <button class="sec" id="btnCaras">👥 Elegir y nombrar caras</button>
           <button class="sec" id="btnFavs">⭐ Elegir fotos favoritas</button>
         </div>
+        <div class="row">
+          <button class="sec" id="btnExp">💾 Guardar mis elecciones en un archivo</button>
+          <button class="sec" id="btnImp">📥 Cargar mis elecciones desde un archivo</button>
+          <input type="file" id="impFile" accept=".json,application/json" style="display:none">
+        </div>
+        <div class="note">Caras marcadas, nombres, favoritas, pies de foto, jugadores y ajustes se guardan <b>en el navegador donde los eliges</b>. Para llevarlos a otro navegador o a la web pública: «Guardar» aquí y «Cargar» allí.</div>
         <div class="note" id="fotosInfo"></div>
         <p class="note">Las fotos no salen de tu equipo: se leen del navegador y nunca se suben a internet. En el Mac del bingo ya vienen en la carpeta <code>fotos/</code>.
         Desde otro dispositivo o desde el enlace público, pulsa «Cargar fotos…» y elige las imágenes de esa carpeta.</p>
@@ -221,7 +229,7 @@ const store={get(k,d){try{const v=localStorage.getItem("bingo."+k);return v===nu
 let S={
   acc:store.get("acc","ar"), called:store.get("called",[]),
   interval:store.get("interval",12), chatty:store.get("chatty",40), rate:store.get("rate",1), vol:store.get("vol",1),
-  bromasOn:store.get("bromasOn",true), chistesOn:store.get("chistesOn",false), favProb:store.get("favProb",30), fotoOn:store.get("fotoOn",true), fotoProb:store.get("fotoProb",35), fotoPuzzle:store.get("fotoPuzzle",true),
+  bromasOn:store.get("bromasOn",true), chistesOn:store.get("chistesOn",false), fotoBud:store.get("fotoBud",8), tema:store.get("tema","auto"), fotoOn:store.get("fotoOn",true), fotoPuzzle:store.get("fotoPuzzle",true),
   fxOn:store.get("fxOn",true), fxMs:store.get("fxMs2",7000),
   useAudio:store.get("useAudio",true), players:store.get("players",""),
   voiceAr:store.get("voiceAr",""), voiceAn:store.get("voiceAn","")
@@ -304,12 +312,14 @@ async function drawNext(){
   const first=S.called.length===0;
   if(first){ await sayPool("start"); if(!busy) return; }
   // Con animación: gira el bombo y la bola aparece; el número se anota y se canta justo en ese momento.
+  const ev=planBall();
   if(S.fxOn){ await fxShow(n,A(),S.fxMs); }
+  window.FX_FAV_PROB=0;
   S.called.push(n); render(true);
-  maybePhoto();
+  if(ev==="pol") popPhoto();
   await say(ballText(A(),n),"n"+n);
   const c=S.called.length, p=P[A()];
-  if(p.milestone[c]){ if(photosReady()&&S.fotoOn) Fotos.collage(3,5500,A()); await say(p.milestone[c],"m"+c); }
+  if(p.milestone[c]){ if(plan&&plan.tema==="polaroids"&&(c===30||c===60)&&plan.rest>=3&&photosReady()&&S.fotoOn){ plan.rest-=3; store.set("plan",plan); Fotos.collage(3,5500,A()); mostrarPlan(); } await say(p.milestone[c],"m"+c); }
   else if(Math.random()*100<S.chatty){
     const names=S.bromasOn?playerNames():[];
     if(names.length && Math.random()<0.4){ const i=Math.floor(Math.random()*p.named.length), nm=pick(names); await say(p.named[i].replace("{n}",nm),"nombres/"+slugN(nm)+"_"+i); }
@@ -344,9 +354,9 @@ $("btnStart").onclick=()=>running?pauseLoop():startLoop();
 $("btnNext").onclick=async()=>{ if(running) await pauseLoop(); drawNext(); };
 $("btnRepeat").onclick=()=>{ const l=S.called[S.called.length-1]; if(!l)return; stopVoice(); say(ballText(A(),l),"n"+l); };
 $("btnUndo").onclick=()=>{ if(!S.called.length)return; if(!confirm("¿Anular la última bola ("+S.called[S.called.length-1]+")?"))return; stopVoice(); S.called.pop(); busy=false; render(); };
-$("btnLinea").onclick=async()=>{ await pauseLoop(); stopVoice(); pickAcc(); sayPool("linea"); confetti(80); broadcastEvent("linea"); if(photosReady()&&S.fotoOn) Fotos.rain(10,5500); };
-$("btnBingo").onclick=async()=>{ await pauseLoop(); stopVoice(); pickAcc(); sayPool("bingo"); confetti(300); broadcastEvent("bingo"); if(photosReady()&&S.fotoOn){ Fotos.rain(22,8500); Fotos.puzzleReveal(10000); } };
-$("btnReset").onclick=async()=>{ if(!confirm("¿Empezar una partida nueva? Se borran las bolas.")) return; await pauseLoop(); stopVoice(); busy=false; S.called=[]; $("say").textContent=""; render(); newPuzzle(); };
+$("btnLinea").onclick=async()=>{ await pauseLoop(); stopVoice(); pickAcc(); sayPool("linea"); confetti(80); broadcastEvent("linea"); const a=rainTake(false); if(a) Fotos.rain(a,5500); };
+$("btnBingo").onclick=async()=>{ await pauseLoop(); stopVoice(); pickAcc(); sayPool("bingo"); confetti(300); broadcastEvent("bingo"); if(photosReady()&&S.fotoOn){ const a=rainTake(true); if(a) Fotos.rain(a,8500); Fotos.puzzleReveal(10000); } };
+$("btnReset").onclick=async()=>{ if(!confirm("¿Empezar una partida nueva? Se borran las bolas.")) return; await pauseLoop(); stopVoice(); busy=false; S.called=[]; $("say").textContent=""; render(); newPuzzle(); planPartida(); };
 $("btnTest").onclick=()=>{ stopVoice(); say(ballText(A(),22),"n22"); };
 document.querySelectorAll("#accSel button").forEach(b=>b.onclick=()=>{ S.acc=b.dataset.acc; store.set("acc",S.acc); render(); });
 $("btnCheck").onclick=()=>{
@@ -475,7 +485,7 @@ function syncCaras(){
   const cf=store.get("carasFav",[]); window.CARAS_FAVS=window.CARAS.filter(c=>cf.includes(c.u)).map(c=>c.u);
   const fs=store.get("favSel",[]), ft=store.get("favTxt",{});
   window.FX_FAVS=(window.FOTOS||[]).filter(f=>fs.includes(f.u)).map(f=>Object.assign({},f,{t:ft[f.u]||""}));
-  window.FX_FAV_PROB=S.favProb;
+  window.FX_FAV_PROB=0;   // las favoritas las dispara cada partida según su plan
   if(window.fxCarasReset) fxCarasReset();
 }
 /* Selector de caras: marca quién juega hoy y ponle nombre */
@@ -555,16 +565,52 @@ function restorePuzzle(){
   if(!photosReady()||!S.fotoOn||!S.fotoPuzzle) return;
   if(!(S.called.length && Fotos.puzzleRestore($("board"),store.get("puzzleU","")))) newPuzzle();
 }
-// Polaroid entre bolas, al azar y sincronizada con la animación de la bola.
-function maybePhoto(){
-  if(!photosReady()||!S.fotoOn||Math.random()*100>=S.fotoProb) return;
+// Plan de cada partida: un tema y un presupuesto de fotos, para repartir las 88 fotos a lo largo de muchas partidas sin repetir pronto.
+const TEMAS={mixto:"Mixto",caras:"Solo caras",polaroids:"Polaroids",favoritas:"Favoritas",tranqui:"Tranquila"};
+let plan=store.get("plan",null);
+function hayFavs(){ return (window.FX_FAVS||[]).length>0; }
+function planPartida(){
+  let t=S.tema;
+  if(t==="auto"){
+    const w={mixto:35,polaroids:20,favoritas:hayFavs()?20:0,caras:15,tranqui:10};
+    if(plan&&w[plan.tema]!=null) w[plan.tema]=Math.floor(w[plan.tema]/4);          // no repetir tema seguido
+    let r=Math.random()*Object.values(w).reduce((a,b)=>a+b,0); t="mixto";
+    for(const k in w){ if((r-=w[k])<0){t=k;break} }
+  }
+  if(t==="favoritas"&&!hayFavs()) t="polaroids";
+  const B=Math.round(S.fotoBud*({caras:.5,tranqui:.4}[t]||1)), R=B<=0?0:Math.min(B,Math.max(2,Math.ceil(B*.4)));
+  plan={tema:t,rest:Math.max(0,B-R),rain:R,cara:{caras:2,tranqui:.5}[t]||1};
+  store.set("plan",plan); mostrarPlan();
+}
+function mostrarPlan(){
+  if(!plan) return; window.FX_MIX={cara:plan.cara};
+  const e=$("temaInfo"); if(e) e.textContent=`🎬 Tema de esta partida: ${TEMAS[plan.tema]} · fotos que aún pueden salir: ${plan.rest+plan.rain}`;
+}
+// Antes de cada bola: ¿toca foto? Reparte lo que queda del presupuesto entre las bolas que faltan.
+function planBall(){
+  window.FX_FAV_PROB=0;
+  if(!plan||!photosReady()||!S.fotoOn||plan.rest<=0) return null;
+  if(Math.random()>=plan.rest/Math.max(8,88-S.called.length)) return null;
+  const fav=(plan.tema==="favoritas"||(plan.tema==="mixto"&&Math.random()<.4))&&S.fxOn&&hayFavs();
+  plan.rest--; store.set("plan",plan); mostrarPlan();
+  if(fav){ window.FX_FAV_PROB=100; return "fav"; }
+  return "pol";
+}
+function rainTake(bingo){
+  if(!plan||!photosReady()||!S.fotoOn||plan.rain<=0) return 0;
+  const a=bingo?plan.rain:Math.max(1,Math.round(plan.rain/3));
+  plan.rain-=a; store.set("plan",plan); mostrarPlan(); return a;
+}
+function popPhoto(){
   const delay=S.fxOn?800:0, dur=S.fxOn?Math.max(3500,S.fxMs-1500-delay-300):5500;
   setTimeout(()=>Fotos.pop({ms:dur,acc:A()}),delay);
 }
-$("fotoOn").checked=S.fotoOn; $("fotoPuzzle").checked=S.fotoPuzzle; $("fotoProb").value=S.fotoProb; $("fotoProbVal").textContent=S.fotoProb;
+$("fotoOn").checked=S.fotoOn; $("fotoPuzzle").checked=S.fotoPuzzle; $("fotoBud").value=S.fotoBud; $("fotoBudVal").textContent=S.fotoBud; $("tema").value=S.tema;
 $("fotoOn").onchange=e=>{S.fotoOn=e.target.checked;syncCaras();store.set("fotoOn",S.fotoOn);newPuzzle()};
 $("fotoPuzzle").onchange=e=>{S.fotoPuzzle=e.target.checked;store.set("fotoPuzzle",S.fotoPuzzle);newPuzzle()};
-$("fotoProb").oninput=e=>{S.fotoProb=+e.target.value;store.set("fotoProb",S.fotoProb);$("fotoProbVal").textContent=S.fotoProb};
+$("fotoBud").oninput=e=>{S.fotoBud=+e.target.value;store.set("fotoBud",S.fotoBud);$("fotoBudVal").textContent=S.fotoBud};
+$("fotoBud").onchange=()=>planPartida();
+$("tema").onchange=e=>{S.tema=e.target.value;store.set("tema",S.tema);planPartida()};
 $("btnFotos").onclick=()=>$("fotosFile").click();
 $("fotosFile").onchange=async e=>{
   if(!window.Fotos||!e.target.files.length) return;
@@ -589,11 +635,17 @@ $("btnVocesNombres").onclick=async()=>{
     }catch(_){ clearInterval(iv); out.textContent="Se perdió la conexión con el servidor local."; } },1500);
   }catch(_){ out.textContent="No encuentro el servidor local. Cierra esto y ábrelo con iniciar-bingo.command (o la app «Bingo Nochevieja» del escritorio)."; }
 };
+$("btnExp").onclick=()=>{
+  const o={}; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k.startsWith("bingo.")&&!["bingo.called","bingo.liveId","bingo.fotosUsadas","bingo.plan","bingo.puzzleU"].includes(k)) o[k]=localStorage.getItem(k); }
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([JSON.stringify({bingo:1,datos:o},null,1)],{type:"application/json"})); a.download="mis-elecciones-bingo.json"; a.click();
+};
+$("btnImp").onclick=()=>$("impFile").click();
+$("impFile").onchange=async e=>{ const f=e.target.files[0]; if(!f) return;
+  try{ const j=JSON.parse(await f.text()); if(!j.bingo||!j.datos) throw 0; Object.entries(j.datos).forEach(([k,v])=>localStorage.setItem(k,v)); alert("✅ Elecciones cargadas. Se recarga la página."); location.reload(); }
+  catch(_){ alert("Ese archivo no es de elecciones del bingo."); } e.target.value=""; };
 $("btnCaras").onclick=abrirCaras; $("btnFavs").onclick=abrirFavs;
-$("favProb").value=S.favProb; $("favProbVal").textContent=S.favProb;
-$("favProb").oninput=e=>{S.favProb=+e.target.value;store.set("favProb",S.favProb);$("favProbVal").textContent=S.favProb;window.FX_FAV_PROB=S.favProb};
 $("btnPuzzle").onclick=()=>{ if(!photosReady()){alert("Primero carga las fotos.");return} S.fotoOn=true;S.fotoPuzzle=true;$("fotoOn").checked=true;$("fotoPuzzle").checked=true; newPuzzle(); };
-syncCaras(); fotosInfo(); restorePuzzle();
+syncCaras(); fotosInfo(); restorePuzzle(); if(plan) mostrarPlan(); else planPartida();
 // Auto-activación: el modo internet si ya se usó antes; el modo wifi si la página la sirve el servidor local.
 if(store.get("liveOn",false)) startLive(true);
 if(location.protocol==="http:") startLocal();
