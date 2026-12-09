@@ -44,6 +44,11 @@
   .carton .cbtns{margin-top:10px} .carton .cbtns button{font-size:16px;padding:12px 6px}
   .carton h4{margin:0 0 8px;color:#d9c7ff;font-size:14px;letter-spacing:.5px}
   .carton .chips{display:grid;grid-template-columns:repeat(9,1fr);gap:4px}
+  #camOv{position:fixed;inset:0;z-index:100000;background:#000} #camOv video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  #camGuia{position:absolute;border:3px dashed #ffd24a;border-radius:12px;box-shadow:0 0 0 100vmax #000a;pointer-events:none}
+  #camTxt{position:absolute;top:14px;left:0;right:0;text-align:center;color:#fff;font-weight:800;text-shadow:0 2px 6px #000}
+  #camBtns{position:absolute;left:0;right:0;bottom:18px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:0 10px}
+  #camBtns button{padding:12px 14px;border-radius:12px;border:0;font-weight:800;font-size:15px;background:#ffffffdd;color:#222} #camBtns .cap{background:linear-gradient(180deg,#ffd24a,#ff9f1c);font-size:18px;padding:14px 22px}
   #miToast2{position:fixed;left:50%;top:14%;transform:translate(-50%,-250%);z-index:99999;background:linear-gradient(180deg,#ff5c7a,#c2185b);color:#fff;padding:18px 26px;border-radius:20px;text-align:center;box-shadow:0 14px 50px #000b;transition:transform .45s cubic-bezier(.2,1.4,.4,1);max-width:92vw}
   #miToast2.show{transform:translate(-50%,0)} #miToast2 b{display:block;font-size:clamp(26px,8vw,40px)} #miToast2 small{opacity:.9;font-weight:600}
   #miToast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,160%);z-index:99999;display:flex;align-items:center;gap:14px;background:linear-gradient(180deg,#ffd24a,#ff9f1c);color:#2b1a00;padding:12px 20px;border-radius:18px;box-shadow:0 10px 40px #000a,0 0 30px #ffd24a99;font-weight:800;transition:transform .45s cubic-bezier(.2,1.4,.4,1);max-width:92vw}
@@ -83,7 +88,7 @@
     <input type="text" id="mine" inputmode="text" autocapitalize="off" autocomplete="off" autocorrect="off" enterkeyhint="done" placeholder="Fila por fila, de izquierda a derecha: 5 10 44 62 70 16 37…">
     <button class="sec" id="btnTap" type="button" style="margin-top:8px">🔢 Elegir tocando los números</button>
     <button class="sec" id="btnScan" type="button" style="margin-top:8px">📷 Escanear cartón(es) con la cámara</button>
-    <input type="file" id="scanFile" accept="image/*" style="display:none">
+    <input type="file" id="scanFile" accept="image/*" capture="environment" style="display:none">
     <div class="note" id="scanRes"></div>
     <label class="note" style="display:block;margin-top:8px"><input type="checkbox" id="autoCanto" checked> Cantar línea y bingo automáticamente cuando se complete un cartón</label>
     <button class="sec" id="btnClear" type="button" style="margin-top:8px">🗑️ Quitar este cartón</button>
@@ -259,14 +264,16 @@ function fotoReducida(file,max=1600){
       c.getContext("2d").drawImage(im,0,0,c.width,c.height); URL.revokeObjectURL(u); ok(c.toDataURL("image/jpeg",.85)); };
     im.onerror=()=>ko(new Error("foto")); im.src=u; });
 }
-async function escanear(file){
-  const res=$("scanRes"); res.textContent="⏳ Leyendo el cartón…";
+async function escanear(file){ try{ await procesarFoto(await fotoReducida(file)); }catch(e){ $("scanRes").textContent="⚠️ No pude abrir la foto."; } }
+async function procesarFoto(image){
+  const res=$("scanRes"); let seg=0; res.textContent="⏳ Leyendo el cartón… 0 s";
+  const tk=setInterval(()=>{ seg++; res.textContent=`⏳ Leyendo el cartón… ${seg} s`; },1000);
+  const ctl=new AbortController(), to=setTimeout(()=>ctl.abort(),35000);
   try{
-    const image=await fotoReducida(file);
-    const r=await fetch(ESCANER,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({image})});
+    const r=await fetch(ESCANER,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({image}),signal:ctl.signal});
     const j=await r.json();
     if(!r.ok) throw new Error(j.error||"No se pudo leer");
-    if(!j.cartones||!j.cartones.length){ res.textContent="No encontré ningún cartón en la foto. Prueba con más luz y el cartón entero y de frente."; return; }
+    if(!j.cartones||!j.cartones.length){ res.textContent="No encontré ningún cartón. Prueba con más luz y el cartón entero dentro del rectángulo."; return; }
     const avisos=[]; let n=0;
     j.cartones.forEach(c=>{
       const nums=c.filas.map(f=>f.filter(Boolean)).flat();
@@ -275,9 +282,37 @@ async function escanear(file){
     });
     saveMine(); $("mine").value=mine.join(" "); if(window.syncTap) syncTap(); draw(false); initFlags();
     res.textContent=`✅ ${n} cartón${n>1?"es":""} leído${n>1?"s":""}. Compáralo con el de papel.`+(avisos.length?" ⚠️ "+avisos.join(" · "):"");
-  }catch(e){ res.textContent="⚠️ "+(e.message&&e.message!=="Failed to fetch"?e.message:"No se pudo escanear (hace falta internet). Puedes elegir los números tocando."); }
+  }catch(e){
+    res.textContent=e.name==="AbortError"?"⚠️ Tardó demasiado. Inténtalo otra vez (o elige los números tocando).":"⚠️ "+(e.message&&e.message!=="Failed to fetch"?e.message:"No se pudo escanear (hace falta internet). Puedes elegir los números tocando.");
+  }finally{ clearInterval(tk); clearTimeout(to); }
 }
-$("btnScan").onclick=()=>{ noMolestar(); $("scanFile").click(); };
+// Cámara en vivo con un rectángulo: encajas el cartón y pulsas «Capturar» (sin ir a la galería)
+let camStream=null, camVert=false;
+function cerrarCamara(){ if(camStream){ camStream.getTracks().forEach(t=>t.stop()); camStream=null; } const o=$("camOv"); if(o) o.remove(); }
+async function abrirCamara(){
+  if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.isSecureContext)){ $("scanFile").click(); return; }
+  try{ camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1920},height:{ideal:1080}},audio:false}); }
+  catch(e){ $("scanRes").textContent="No pude abrir la cámara; elige una foto."; $("scanFile").click(); return; }
+  const o=document.createElement("div"); o.id="camOv";
+  o.innerHTML=`<video playsinline muted autoplay></video><div id="camGuia"></div><div id="camTxt">Encaja el cartón dentro del rectángulo</div><div id="camBtns"><button type="button" data-a="x">✖ Cerrar</button><button type="button" data-a="rot">🔄 Girar rectángulo</button><button type="button" data-a="g">🖼️ Galería</button><button type="button" class="cap" data-a="cap">📸 Capturar</button></div>`;
+  document.body.appendChild(o); const v=o.querySelector("video"); v.srcObject=camStream; v.play().catch(()=>{});
+  const guia=o.querySelector("#camGuia");
+  const ponGuia=()=>{ const W=o.clientWidth,H=o.clientHeight; let w=Math.min(W*.94,(H*.7)*(camVert?.62:1.6)), h=w/(camVert?.62:1.6); if(h>H*.7){ h=H*.7; w=h*(camVert?.62:1.6); } Object.assign(guia.style,{width:w+"px",height:h+"px",left:(W-w)/2+"px",top:(H-h)/2-20+"px"}); };
+  ponGuia(); addEventListener("resize",ponGuia);
+  o.onclick=e=>{ const a=e.target.dataset&&e.target.dataset.a; if(!a) return;
+    if(a==="x") cerrarCamara();
+    else if(a==="rot"){ camVert=!camVert; ponGuia(); }
+    else if(a==="g"){ cerrarCamara(); $("scanFile").click(); }
+    else if(a==="cap"){
+      const W=o.clientWidth,H=o.clientHeight,vw=v.videoWidth,vh=v.videoHeight; if(!vw) return;
+      const k=Math.max(W/vw,H/vh), ox=(vw*k-W)/2, oy=(vh*k-H)/2, g=guia.getBoundingClientRect();
+      const sx=Math.max(0,(g.left+ox)/k), sy=Math.max(0,(g.top+oy)/k), sw=Math.min(vw-sx,g.width/k), sh=Math.min(vh-sy,g.height/k);
+      const m=Math.min(1,1600/Math.max(sw,sh)), c=document.createElement("canvas"); c.width=Math.round(sw*m); c.height=Math.round(sh*m);
+      c.getContext("2d").drawImage(v,sx,sy,sw,sh,0,0,c.width,c.height); const url=c.toDataURL("image/jpeg",.85);
+      cerrarCamara(); procesarFoto(url); }
+  };
+}
+$("btnScan").onclick=()=>{ noMolestar(); abrirCamara(); };
 $("scanFile").onchange=e=>{ const f=e.target.files[0]; if(f) escanear(f); e.target.value=""; };
 $("autoCanto").checked=store.get("autoCanto",true); $("autoCanto").onchange=e=>store.set("autoCanto",e.target.checked);
 
