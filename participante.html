@@ -94,7 +94,9 @@
     <button class="sec" id="btnClear" type="button" style="margin-top:8px">🗑️ Quitar este cartón</button>
     <div id="tapGrid" style="display:none"></div>
     <div id="cardsView"></div>
-    <label class="note" style="display:block;margin-top:8px"><input type="checkbox" id="fxP" checked> Animación grande al salir cada bola</label>
+    <label class="note" style="display:block;margin-top:8px"><input type="checkbox" id="fxP" checked> Animación grande al salir cada bola (con las caras)</label>
+    <label class="note" style="display:block;margin-top:4px"><input type="checkbox" id="fotoP" checked> Polaroids y lluvia de fotos</label>
+    <label class="note" style="display:block;margin-top:4px"><input type="checkbox" id="pzP" checked> Foto de fondo en el tablero (puzzle)</label>
     <div class="note" id="cantoRes"></div>
     <div class="note" id="mineRes">Los números de tu cartón se marcan solos al salir.</div>
   </details>
@@ -170,13 +172,15 @@ function onMsg(m){
     draw(grew);
     // Animación a pantalla completa solo con bolas nuevas (no al conectarse por primera vez)
     if(grew && gotFirst && called.length && fxPOn() && !editando()) fxShow(called[called.length-1],acc,6500,{quick:true});
-    if(window.Fotos){ const k=m.puz?m.puz.u:""; if(k!==pzU){ pzU=k; nPuz=k?1:0; pintaStatus(); if(m.puz&&fxPOn()) Fotos.puzzleStart($("board"),m.puz); else Fotos.puzzleClear(); } }
+    if(m.cfg){ const key=JSON.stringify(m.cfg); if(key!==cfgKey){ cfgKey=key; const g=m.cfg;
+      window.CARAS=g.caras.map(u=>({u})); window.CARAS_NOMBRES=g.nom; window.CARAS_FAVS=g.favs; window.FX_FAVS=[]; window.FX_MIX={cara:g.mix}; window.FX_CARAS=!!g.on&&fxPOn(); if(window.fxCarasReset) fxCarasReset(); g.caras.forEach(u=>{ const i=new Image(); i.src=u; }); } }   // se precargan para que salgan desde la primera bola
+    if(window.Fotos){ const k=m.puz?m.puz.u:""; if(k!==pzU){ pzU=k; nPuz=k?1:0; pintaStatus(); lastPuz=m.puz||null; if(m.puz&&pzPOn()) Fotos.puzzleStart($("board"),m.puz); else Fotos.puzzleClear(); } }
     if(called.length<lastN) initFlags();                 // partida reiniciada o bola anulada
     lastN=called.length;
     if(grew && gotFirst){ avisoMio(called[called.length-1]); checkCantos(); } else if(!gotFirst) initFlags();
     gotFirst=true;
   } else if(m.t==="foto"){
-    if(!window.Fotos||!fxPOn()) return; nFotos++; pintaStatus();
+    if(!window.Fotos||!fotoPOn()) return; nFotos++; pintaStatus();
     if(m.k==="pop") Fotos.pop({foto:{u:m.u,fx:m.fx,fy:m.fy},corner:m.corner,ms:m.ms,caption:m.cap});
     else if(m.k==="rain") Fotos.rain(m.list.length,m.ms,m.list);
     else if(m.k==="reveal") Fotos.puzzleReveal(m.ms);
@@ -212,7 +216,8 @@ if(!name){ name=(prompt("¿Cómo te llamas? (para que el anfitrión te vea)")||"
 
 // Modo wifi local: la página la sirve el servidor del anfitrión (sin código en la dirección) y recibe eventos por SSE.
 let sendCanto=null;
-const fxPOn=()=>store.get("fxP",true);
+const fxPOn=()=>store.get("fxP",true), fotoPOn=()=>store.get("fotoP",true), pzPOn=()=>store.get("pzP",true);
+let lastPuz=null, cfgKey="";
 // Mientras eliges tus números (teclado abierto o cuadrícula visible) no sale la animación grande: no te deja tocar
 const editando=()=>document.activeElement===$("mine")||$("tapGrid").style.display==="grid";
 function noMolestar(){ try{ window.fxHide&&fxHide(); }catch(e){} }
@@ -259,7 +264,9 @@ function connect(){
   window.syncTap=()=>g.querySelectorAll("span[data-n]").forEach(s=>s.classList.toggle("on",mine.includes(+s.dataset.n)));
   $("btnTap").onclick=()=>{ g.style.display=g.style.display==="none"?"grid":"none"; $("btnTap").textContent=g.style.display==="grid"?"✔ Listo, cerrar la cuadrícula":"🔢 Elegir tocando los números"; noMolestar(); syncTap(); };
   $("mine").addEventListener("focus",noMolestar);
-  $("fxP").checked=fxPOn(); $("fxP").onchange=e=>{ store.set("fxP",e.target.checked); if(!e.target.checked) noMolestar(); };
+  $("fxP").checked=fxPOn(); $("fxP").onchange=e=>{ store.set("fxP",e.target.checked); window.FX_CARAS=e.target.checked&&!!(cfgKey&&JSON.parse(cfgKey).on); if(!e.target.checked) noMolestar(); };
+  $("fotoP").checked=fotoPOn(); $("fotoP").onchange=e=>store.set("fotoP",e.target.checked);
+  $("pzP").checked=pzPOn(); $("pzP").onchange=e=>{ store.set("pzP",e.target.checked); if(!window.Fotos) return; if(e.target.checked&&lastPuz) Fotos.puzzleStart($("board"),lastPuz); else Fotos.puzzleClear(); };
   $("mine").addEventListener("input",()=>syncTap()); syncTap();
 })();
 $("btnClear").onclick=()=>{
