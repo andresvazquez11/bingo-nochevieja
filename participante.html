@@ -95,7 +95,7 @@ function onMsg(m){
     called=m.called; acc=m.acc; $("say").textContent=m.say||"";
     draw(grew);
     // Animación a pantalla completa solo con bolas nuevas (no al conectarse por primera vez)
-    if(grew && gotFirst && called.length) fxShow(called[called.length-1],acc,4000);
+    if(grew && gotFirst && called.length) fxShow(called[called.length-1],acc,6500,{quick:true});
     gotFirst=true;
   } else if(m.t==="event"){
     $("bannerTxt").textContent=m.kind==="bingo"?"🎉 ¡BINGO! 🎉":"👏 ¡LÍNEA! 👏";
