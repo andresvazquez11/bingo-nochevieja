@@ -225,12 +225,12 @@
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="qrcode.js"></script>
 <script src="datos.js"></script>
-<script src="bolillero.js"></script>
-<script src="efectos.js"></script>
+<script src="bolillero.js?v=20261209c"></script>
+<script src="efectos.js?v=20261209c"></script>
 <script src="fotos/lista.js"></script>
 <script src="fotos/caras.js"></script>
 <script>window.CARAS_ALL=(window.CARAS||[]).slice();</script>
-<script src="fotos.js"></script>
+<script src="fotos.js?v=20261209c"></script>
 <script>
 "use strict";
 /* ============ ESTADO ============ */
@@ -409,6 +409,7 @@ let peer=null; const conns=new Map(); // peerId -> {c, name}
 function carasCfg(){ return { on:!!window.FX_CARAS, caras:(window.CARAS||[]).map(c=>c.u), nom:window.CARAS_NOMBRES||{}, favs:window.CARAS_FAVS||[], mix:(window.FX_MIX&&typeof window.FX_MIX.cara==="number")?window.FX_MIX.cara:1 }; }
 function stateMsg(){ const pf=(window.Fotos&&S.fotoOn&&S.fotoPuzzle)?Fotos.puzzleFoto():null; return {t:"state",called:S.called,acc:A(),say:lastSay,running,puz:pf?{u:pf.u,fx:pf.fx,fy:pf.fy}:null,cfg:carasCfg()}; }
 // Las fotos que salen aquí (polaroids, lluvia, revelado) se repiten en los móviles conectados
+window.fxHook=m=>window.fotosHook(m);
 window.fotosHook=m=>{ const msg=Object.assign({t:"foto"},m); conns.forEach(({c})=>{ try{ c.open&&c.send(msg) }catch(e){} }); pushLocal(msg); };
 function broadcast(){ conns.forEach(({c})=>{ try{ c.open&&c.send(stateMsg()) }catch(e){} }); pushLocal(stateMsg()); }
 function broadcastEvent(kind,name){ const m={t:"event",kind,name:name||""}; conns.forEach(({c})=>{ try{ c.open&&c.send(m) }catch(e){} }); pushLocal(m); }

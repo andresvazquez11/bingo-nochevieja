@@ -160,14 +160,6 @@
 #fx .peek.l{left:2vmin;transform:translateX(-120%) rotate(-25deg) scale(.4)} #fx .peek.r{right:2vmin;transform:translateX(120%) rotate(25deg) scale(.4)}
 #fx .peek.l.in{opacity:1;animation:peekL .9s cubic-bezier(.2,1.4,.4,1) forwards,peekWob 1.6s ease-in-out .9s infinite alternate}
 #fx .peek.r.in{opacity:1;animation:peekR .9s cubic-bezier(.2,1.4,.4,1) forwards,peekWob 1.4s ease-in-out .9s infinite alternate-reverse}
-@media (max-aspect-ratio:1/1){   /* pantalla vertical (móvil): las caras van arriba y abajo, nunca encima del número del centro */
-  #fx .peek{top:auto;margin-top:0}
-  #fx .peek.l{top:7vh;left:50%;margin-left:-13vmin;transform:translateY(-140%) rotate(-12deg) scale(.4)}
-  #fx .peek.r{bottom:11vh;right:auto;left:50%;margin-left:-13vmin;transform:translateY(140%) rotate(12deg) scale(.4)}
-  #fx .peek.l.in{animation:peekLP .9s cubic-bezier(.2,1.4,.4,1) forwards,peekWobP 1.6s ease-in-out .9s infinite alternate}
-  #fx .peek.r.in{animation:peekRP .9s cubic-bezier(.2,1.4,.4,1) forwards,peekWobP 1.4s ease-in-out .9s infinite alternate-reverse}
-  #fx .peek.big.in,#fx .peek.r.big.in{animation-name:peekLP,peekWobP}
-  #fx .peek.l.gone{transform:translateY(-140%) rotate(-12deg) scale(.4)!important} #fx .peek.r.gone{transform:translateY(140%) rotate(12deg) scale(.4)!important}
 }
 #fx .peek.gone{animation:none!important;opacity:0!important;transition:opacity .35s,transform .45s}
 #fx .peek.l.gone{transform:translateX(-130%) rotate(-25deg) scale(.4)!important} #fx .peek.r.gone{transform:translateX(130%) rotate(25deg) scale(.4)!important}
@@ -177,8 +169,21 @@
 #fx .peek.big.in{animation-name:peekL,peekWobB} #fx .peek.r.big.in{animation-name:peekR,peekWobB}
 @keyframes peekWobB{from{margin-top:-22vmin}to{margin-top:-17.5vmin}}
 @keyframes peekL{to{transform:translateX(0) rotate(-8deg) scale(1)}} @keyframes peekR{to{transform:translateX(0) rotate(8deg) scale(1)}}
-@keyframes peekLP{to{transform:translateY(0) rotate(-8deg) scale(1)}} @keyframes peekRP{to{transform:translateY(0) rotate(8deg) scale(1)}} @keyframes peekWobP{from{margin-top:0}to{margin-top:2vmin}}
+@keyframes peekLP{to{transform:translateY(0) rotate(-8deg) scale(1)}} @keyframes peekRP{to{transform:translateY(0) rotate(8deg) scale(1)}} @keyframes peekWobP{from{margin-top:0}to{margin-top:2vmin}} @keyframes favLP{to{transform:translateY(0) rotate(-6deg) scale(1)}} @keyframes favRP{to{transform:translateY(0) rotate(6deg) scale(1)}}
 @keyframes peekWob{from{margin-top:-14.5vmin}to{margin-top:-11.5vmin}}
+@media (max-aspect-ratio:1/1){   /* pantalla vertical (móvil): caras y fotos grandes arriba y abajo, nunca encima del número del centro */
+  #fx .peek,#fx .peek.big{top:auto;margin-top:0;width:24vmin;height:24vmin}
+  #fx .peek.l{top:6vh;left:50%;right:auto;margin-left:-12vmin;transform:translateY(-160%) rotate(-12deg) scale(.4)}
+  #fx .peek.r{bottom:12vh;right:auto;left:50%;margin-left:-12vmin;transform:translateY(160%) rotate(12deg) scale(.4)}
+  #fx .peek.l.in,#fx .peek.l.big.in{animation:peekLP .9s cubic-bezier(.2,1.4,.4,1) forwards,peekWobP 1.6s ease-in-out .9s infinite alternate}
+  #fx .peek.r.in,#fx .peek.r.big.in{animation:peekRP .9s cubic-bezier(.2,1.4,.4,1) forwards,peekWobP 1.4s ease-in-out .9s infinite alternate-reverse}
+  #fx .peek.l.gone{transform:translateY(-160%) rotate(-12deg) scale(.4)!important} #fx .peek.r.gone{transform:translateY(160%) rotate(12deg) scale(.4)!important}
+  #fx .favbig{width:26vmin;top:auto}
+  #fx .favbig.l{top:3vh;left:50%;right:auto;margin-left:-13vmin;transform:translateY(-140%) rotate(-10deg) scale(.5)}
+  #fx .favbig.r{bottom:3vh;right:auto;left:50%;margin-left:-13vmin;transform:translateY(140%) rotate(10deg) scale(.5)}
+  #fx .favbig.l.in{animation:favLP .9s cubic-bezier(.2,1.3,.4,1) forwards,peekWobP 1.8s ease-in-out .9s infinite alternate}
+  #fx .favbig.r.in{animation:favRP .9s cubic-bezier(.2,1.3,.4,1) forwards,peekWobP 1.6s ease-in-out .9s infinite alternate-reverse}
+}
 @media (prefers-reduced-motion:reduce){#fx .fx-ball.alive .ch,#fx .arm,#fx .hat{animation:none}}`;
 
   function build() {
@@ -341,20 +346,27 @@
     const L = window.FX_FAVS; favSide = "";
     if (quick || window.FX_CARAS === false || !Array.isArray(L) || !L.length || Math.random() * 100 >= (window.FX_FAV_PROB == null ? 30 : window.FX_FAV_PROB)) return;
     let f; for (let t = 0; t < 5; t++) { f = L[Math.floor(Math.random() * L.length)]; if (f.u !== favLast || L.length === 1) break; } favLast = f.u;
+    const modo = Math.random() < 0.5 ? "bg" : "big", lado = Math.random() < 0.5 ? "l" : "r";
+    renderFav(f, modo, lado);
+    if (window.fxHook) window.fxHook({ k: "fav", u: f.u, fx: f.fx, fy: f.fy, cap: f.t || "", mode: modo, side: lado });
+  }
+  function renderFav(f, modo, lado) {
     const pos = `${(f.fx * 100).toFixed(0)}% ${(f.fy * 100).toFixed(0)}%`;
-    if (Math.random() < 0.5) {                                   // modo fondo
+    if (modo === "bg") {                                         // modo fondo
       const d = document.createElement("div"); d.className = "favbg";
       d.style.backgroundImage = `url("${f.u}")`; d.style.backgroundPosition = pos;
       root.insertBefore(d, root.firstChild); requestAnimationFrame(() => d.classList.add("in"));
       if (f.t) { const c = document.createElement("div"); c.className = "favcap"; c.textContent = f.t; root.appendChild(c); requestAnimationFrame(() => c.classList.add("in")); }
     } else {                                                     // modo gigante
-      favSide = Math.random() < 0.5 ? "l" : "r";
+      favSide = lado;
       const d = document.createElement("div"); d.className = "favbig " + favSide;
       d.innerHTML = '<i class="tape"></i><img alt=""><span></span>';
       const im = d.querySelector("img"); im.src = f.u; im.style.objectPosition = pos; d.querySelector("span").textContent = f.t || "";
       root.appendChild(d); requestAnimationFrame(() => d.classList.add("in"));
     }
   }
+  // En los móviles: la foto favorita que el Mac sacó en esta bola, mostrada en su animación
+  window.fxFavRemote = function (m, tries) { tries = tries || 0; if (!m || !m.u) return; if (!root || !root.classList.contains("on")) { if (tries < 15) setTimeout(() => window.fxFavRemote(m, tries + 1), 150); return; } clearFav(); renderFav({ u: m.u, fx: m.fx, fy: m.fy, t: m.cap || "" }, m.mode === "bg" ? "bg" : "big", m.side === "r" ? "r" : "l"); };
   let favLast = "";
   function clearFav() { if (root) root.querySelectorAll(".favbg,.favbig,.favcap").forEach(e => e.remove()); favSide = ""; }
   function peekers() {

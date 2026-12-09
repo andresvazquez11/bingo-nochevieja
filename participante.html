@@ -106,9 +106,9 @@
 <div id="banner"><div id="bannerTxt"></div></div>
 
 <script src="datos.js"></script>
-<script src="bolillero.js"></script>
-<script src="efectos.js"></script>
-<script src="fotos.js"></script>
+<script src="bolillero.js?v=20261209c"></script>
+<script src="efectos.js?v=20261209c"></script>
+<script src="fotos.js?v=20261209c"></script>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
@@ -171,7 +171,8 @@ function onMsg(m){
     called=m.called; acc=m.acc; $("say").textContent=m.say||"";
     draw(grew);
     // Animación a pantalla completa solo con bolas nuevas (no al conectarse por primera vez)
-    if(grew && gotFirst && called.length && fxPOn() && !editando()) fxShow(called[called.length-1],acc,6500,{quick:true});
+    if(grew && gotFirst && called.length && fxPOn() && !editando()){ fxShow(called[called.length-1],acc,6500,{quick:true}); const pf=pendingFav; if(pf&&Date.now()-pf.at<25000&&window.fxFavRemote) setTimeout(()=>fxFavRemote(pf),450); }
+    pendingFav=null;
     if(m.cfg){ const key=JSON.stringify(m.cfg); if(key!==cfgKey){ cfgKey=key; const g=m.cfg;
       window.CARAS=g.caras.map(u=>({u})); window.CARAS_NOMBRES=g.nom; window.CARAS_FAVS=g.favs; window.FX_FAVS=[]; window.FX_MIX={cara:g.mix}; window.FX_CARAS=!!g.on&&fxPOn(); if(window.fxCarasReset) fxCarasReset(); g.caras.forEach(u=>{ const i=new Image(); i.src=u; }); } }   // se precargan para que salgan desde la primera bola
     if(window.Fotos){ const k=m.puz?m.puz.u:""; if(k!==pzU){ pzU=k; nPuz=k?1:0; pintaStatus(); lastPuz=m.puz||null; if(m.puz&&pzPOn()) Fotos.puzzleStart($("board"),m.puz); else Fotos.puzzleClear(); } }
@@ -184,6 +185,7 @@ function onMsg(m){
     if(m.k==="pop") Fotos.pop({foto:{u:m.u,fx:m.fx,fy:m.fy},corner:m.corner,ms:m.ms,caption:m.cap});
     else if(m.k==="rain") Fotos.rain(m.list.length,m.ms,m.list);
     else if(m.k==="reveal") Fotos.puzzleReveal(m.ms);
+    else if(m.k==="fav"){ pendingFav=Object.assign({at:Date.now()},m); }
   } else if(m.t==="event"){
     $("bannerTxt").textContent=m.kind==="bingo"?"🎉 ¡BINGO! 🎉":"👏 ¡LÍNEA! 👏";
     if(m.name) $("bannerTxt").textContent=(m.kind==="bingo"?"🎉 ¡BINGO de ":"👏 ¡LÍNEA de ")+m.name+"! "+(m.kind==="bingo"?"🎉":"👏");
@@ -217,7 +219,7 @@ if(!name){ name=(prompt("¿Cómo te llamas? (para que el anfitrión te vea)")||"
 // Modo wifi local: la página la sirve el servidor del anfitrión (sin código en la dirección) y recibe eventos por SSE.
 let sendCanto=null;
 const fxPOn=()=>store.get("fxP",true), fotoPOn=()=>store.get("fotoP",true), pzPOn=()=>store.get("pzP",true);
-let lastPuz=null, cfgKey="";
+let lastPuz=null, cfgKey="", pendingFav=null;
 // Mientras eliges tus números (teclado abierto o cuadrícula visible) no sale la animación grande: no te deja tocar
 const editando=()=>document.activeElement===$("mine")||$("tapGrid").style.display==="grid";
 function noMolestar(){ try{ window.fxHide&&fxHide(); }catch(e){} }
