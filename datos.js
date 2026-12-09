@@ -1,0 +1,72 @@
+"use strict";
+/* Datos del bingo: números, apodos de bola y frases por acento.
+   Lo usan index.html (navegador) y generar-audios.mjs (Node) para que el texto sea siempre el mismo. */
+const UNITS=["cero","uno","dos","tres","cuatro","cinco","seis","siete","ocho","nueve","diez","once","doce","trece","catorce","quince","dieciséis","diecisiete","dieciocho","diecinueve","veinte","veintiuno","veintidós","veintitrés","veinticuatro","veinticinco","veintiséis","veintisiete","veintiocho","veintinueve"];
+const TENS={30:"treinta",40:"cuarenta",50:"cincuenta",60:"sesenta",70:"setenta",80:"ochenta",90:"noventa"};
+function words(n){ if(n<30) return UNITS[n]; const t=Math.floor(n/10)*10, u=n%10; return u?`${TENS[t]} y ${UNITS[u]}`:TENS[t]; }
+
+// Apodos de bola (cábalas). Se pueden ampliar o cambiar por los vuestros.
+const NICK_BASE={1:"el primero",7:"la suerte",11:"las piernas",12:"la docena",13:"la mala suerte",15:"la niña bonita",18:"la mayoría de edad",
+  20:"los veinte",21:"el blackjack",22:"los dos patitos",24:"las horas del día",25:"las bodas de plata",31:"la última noche del año",33:"la edad de Cristo",
+  42:"el sentido de la vida",45:"la mitad del bingo",50:"el medio siglo",69:"lo que estás pensando",77:"las dos hachas",88:"las dos bolitas",90:"el abuelo"};
+const NICK_ACC={
+  ar:{13:"la mufa",15:"la quinceañera",22:"los dos cisnes"},
+  an:{15:"la niña bonita, ozú",22:"los dos patitos, miarma"}
+};
+const nick=(acc,n)=>NICK_ACC[acc][n]||NICK_BASE[n]||"";
+const cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
+
+function ballText(acc,n){
+  const w=words(n), nk=nick(acc,n);
+  const d=String(n).split("");
+  if(n<10) return nk?`${cap(nk)}, el ${w}.`:`El número ${w}.`;
+  return `${nk?cap(nk)+", ":""}el ${words(+d[0])} y el ${words(+d[1])}, ${w}.`;
+}
+
+// Andaluz (seseo y algún rasgo). Se aplica a la voz del sistema y también al texto que se manda a la IA.
+function andaluz(t){
+  return t.replace(/c([eiéí])/gi,(m,v)=>(m[0]==="C"?"S":"s")+v)
+          .replace(/z([aouáóú])/gi,(m,v)=>(m[0]==="Z"?"S":"s")+v)
+          .replace(/z\b/gi,"s").replace(/ado\b/gi,"ao").replace(/ad\b/gi,"á");
+}
+const spokenText=(acc,t)=>acc==="an"?andaluz(t):t;
+
+// Frases (por acento). Las que llevan {n} se sustituyen por el nombre de un jugador (esas no se pregeneran).
+const P={
+ ar:{
+  start:["¡Muy buenas noches, muchachos! ¡Arranca el bingo de fin de año! ¡Cartones listos, che!","¡Bienvenidos al bingo de Nochevieja! ¡Que ruede el bolillero!"],
+  chat:["¡Dale que va!","¡Mirá vos, qué bolita!","¡Atentos, che, que se pone bueno!","¡Los cartones, muchachos, los cartones!","¿Quién lo tiene? ¡Que levante la mano!","¡Eso sí que es una bola de campeonato!","¡Uy, qué cerca estamos de gritar bingo!","¡No se me duerman, eh!","¡Ahí va otra, y no me miren así!","¡Qué bárbaro, esta noche hay bolitas de oro!",
+    "¡Esto es una fiesta, loco, una fiesta!","¡Y que no se les enfríe el fernet, eh!","¡Dale, campeones, que se viene el bingo!","¡Qué quilombo van a armar cuando alguien cante bingo!","¡Se viene, se viene, se viene!","¡Pibes, a no dormirse, que esto recién empieza!","¡Esto es mejor que el mate con facturas!","¡Ojo con las uvas a medianoche, que acá son doce y hay que tragarlas rápido!","¡Cada bolita que sale me da más ganas de brindar!","¡Atentos al cartón, que la suerte hoy anda suelta!","¡Qué lindo es estar todos juntos para despedir el año!","¡Mirá que si ganás y no te das cuenta, che!"],
+  named:["{n}, ¿vos tenés este número o te hacés el distraído?","¡Atenti, {n}, que te la estás perdiendo!","{n}, ¡mirá bien el cartón, che!","¡Ojo con {n}, que está calladito y seguro que va ganando!"],
+  milestone:{10:"¡Ya van diez bolas, y recién empezamos!",30:"¡Treinta bolas! ¡Esto se está poniendo picante!",45:"¡Mitad del bolillero! ¡Ahora sí, que empiece lo bueno!",60:"¡Sesenta bolas! ¡Alguien está por cantar, lo siento en los huesos!",75:"¡Setenta y cinco! ¡Quedan pocas bolitas, muchachos!",85:"¡Último tramo! ¡Quedan cinco bolas nomás!"},
+  pause:["Bueno, hacemos una pausita. ¡Aprovechen para brindar, che!"],
+  resume:["¡Vamos de nuevo, que no se enfríe el bolillero!"],
+  linea:["¡LÍNEA! ¡Tenemos línea, muchachos! ¡Que alguien la verifique!","¡Línea cantada! ¡Qué manera de jugar, por favor!"],
+  bingo:["¡BINGO! ¡BINGOOO! ¡Tenemos ganador, che! ¡Un fuerte aplauso!","¡Bingo, bingo, bingo! ¡Esto es una locura, qué noche!"],
+  end:["¡Se acabaron las bolas! ¡Feliz año nuevo, muchachos!"]
+ },
+ an:{
+  start:["¡Mu buenas noches, miarma! ¡Arranca el bingo de Nochevieja! ¡Esos cartones, que nos vamos!","¡Ea, pues a jugar! ¡Que gire el bombo, quillo!"],
+  chat:["¡Ozú, qué bola más güena!","¡Atentos, que esto se pone mu bonito!","¡Venga, a ver quién canta línea!","¡Ea, otra más pa la saca!","¡Qué arte tiene este bombo, ejcohe!","¡Venga, que no se duerma nadie, hombre!","¡Ay, quillo, qué nerviosa me tienes!","¡Esa bola traía arte, eh!","¡Ni un despiste, que aquí hay mucha trampa!","¡Pa mí que esta noche hay premio gordo!",
+    "¡Ozú, qué grasia tiene esta bola, por Dió!","¡Illo, que me da un jamacuco con tanta emoción!","¡Mi arma, qué nerviosa me tenéis a to el mundo!","¡Ay, que me quedo sin uñas, quillo!","¡Que no se os olviden las uvas, que son doce y no cabe ni una más!","¡Ojo con el atragantón de las uvas, que luego viene el disgusto!","¡Esto va a acabar en fiesta flamenca, ya lo veréis!","¡Ea, ea, ea, esto se calienta!","¡Venga, ánimo, que la suerte es de quien la busca!","¡Anda que no, miarma, anda que no!","¡Qué arte tenéis todos, de verdad, qué arte!","¡Se va a liar la parda como salga la que yo me sé!","¡Mira tú qué cosa más bonita, otra bolita pa la colección!","¡Tó pa ti, bonita, tó pa ti, a ver si hay suerte!","¡Ay, mi madre, qué agobio más bonito!","¡Esto está más claro que el agua, aquí gana el que menos se lo espera!","¡Ole, ole y ole, qué noche más güena!","¡Que se acaba el año, quillo, y nosotros aquí de fiesta!","¡Hasta el moño estoy de cantar números, pero qué bien me lo paso!","¡Más contentos que unas castañuelas, así estamos!"],
+  named:["{n}, ¿tú tienes este número o te has quedao mirando al techo?","¡Ojo con {n}, que está mu callao y seguro que va ganando!","¡{n}, mira bien el cartón, miarma!","¡Atento, {n}, que te la estás perdiendo!"],
+  milestone:{10:"¡Ya van diez bolas, y esto acaba de empezar, quillo!",30:"¡Treinta bolas! ¡Esto se está poniendo calentito!",45:"¡Mitad del bombo! ¡Ahora viene lo güeno!",60:"¡Sesenta bolas! ¡Aquí alguien va a cantar, lo noto!",75:"¡Setenta y cinco! ¡Ya quedan pocas, ojo!",85:"¡Último tramo! ¡Quedan cinco bolas nada más!"},
+  pause:["Venga, una pausita. ¡Aprovechad pa brindar, que es Nochevieja!"],
+  resume:["¡Ea, seguimos, que se enfría el bombo!"],
+  linea:["¡LÍNEA! ¡Tenemos línea, miarma! ¡Que la comprueben!","¡Línea cantada! ¡Qué arte, por Dió!"],
+  bingo:["¡BINGO! ¡BINGOOO! ¡Tenemos ganador, ozú! ¡Un aplauso pa esa persona!","¡Bingo, bingo, bingo! ¡Qué locura de noche, quillo!"],
+  end:["¡Se acabaron las bolas! ¡Feliz año nuevo, miarma!"]
+ }
+};
+
+// Catálogo completo de audios pregenerables: [{key, text}]. La clave es el nombre del MP3 (audio/<acento>/<key>.mp3).
+function catalogo(acc){
+  const out=[];
+  for(let n=1;n<=90;n++) out.push({key:"n"+n,text:ballText(acc,n)});
+  for(const pool of ["start","chat","pause","resume","linea","bingo","end"])
+    P[acc][pool].forEach((t,i)=>out.push({key:pool+i,text:t}));
+  for(const [c,t] of Object.entries(P[acc].milestone)) out.push({key:"m"+c,text:t});
+  return out;
+}
+
+if(typeof module!=="undefined") module.exports={words,nick,ballText,andaluz,spokenText,P,catalogo};

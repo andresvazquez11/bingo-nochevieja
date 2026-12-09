@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bingo de Nochevieja · Participante</title>
+<style>
+  :root{--bg:#0e0a1f;--panel:#1a1336;--panel2:#251b4d;--gold:#ffd24a;--gold2:#ff9f1c;--text:#f6f2ff;--muted:#a79fcf;--ok:#3ddc97;--bad:#ff5c7a}
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(900px 600px at 50% -10%,#2b1a66 0%,var(--bg) 60%);color:var(--text);font-family:ui-rounded,"Segoe UI",system-ui,sans-serif;min-height:100vh;padding:12px}
+  h1{margin:4px 0 8px;font-size:20px;color:var(--gold);text-align:center}
+  .status{text-align:center;font-size:13px;color:var(--muted);margin-bottom:8px}
+  .status b.ok{color:var(--ok)} .status b.bad{color:var(--bad)}
+  .card{background:var(--panel);border:1px solid #ffffff14;border-radius:16px;padding:14px;margin-bottom:12px}
+  .ballwrap{display:flex;flex-direction:column;align-items:center;gap:8px}
+  .ball{width:min(55vw,230px);aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(circle at 32% 28%,#fff 0%,#ffe9a3 18%,var(--gold) 45%,var(--gold2) 100%);color:#2b1a00;font-weight:900;font-size:min(26vw,110px);
+    box-shadow:0 10px 30px #ff9f1c55, inset -8px -10px 24px #0003}
+  .ball.pop{animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes pop{0%{transform:scale(.2) rotate(-200deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
+  .nick{min-height:1.4em;font-size:20px;color:var(--gold);text-align:center}
+  .say{min-height:2.4em;text-align:center;color:var(--muted);font-style:italic;font-size:15px}
+  .last{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;min-height:40px}
+  .last span{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--panel2);border:2px solid var(--gold2);font-weight:800}
+  .board{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+  .cell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:6px;background:#ffffff0d;color:#ffffff55;font-weight:800;font-size:clamp(10px,3vw,15px)}
+  .cell.on{background:linear-gradient(180deg,var(--gold),var(--gold2));color:#2b1a00}
+  .cell.mine{outline:2px solid #6ee7ff}
+  input[type=text]{width:100%;background:var(--panel2);color:var(--text);border:1px solid #ffffff22;border-radius:10px;padding:10px;font:inherit}
+  button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:8px 14px;background:linear-gradient(180deg,var(--gold),var(--gold2));color:#1d1300;margin-top:6px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .chip{min-width:40px;text-align:center;padding:8px;border-radius:10px;background:var(--panel2);border:2px solid #ffffff22;font-weight:800}
+  .chip.on{background:var(--ok);color:#04210f;border-color:var(--ok)}
+  .note{color:var(--muted);font-size:12px;margin-top:6px}
+  #banner{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#000a;z-index:20;text-align:center}
+  #banner div{font-size:min(18vw,90px);font-weight:900;color:var(--gold);text-shadow:0 0 30px #ff9f1c;animation:pop .6s}
+  summary{cursor:pointer;color:var(--gold);font-weight:700}
+</style>
+</head>
+<body>
+<h1>🎆 Bingo de Nochevieja 🎆</h1>
+<div class="status" id="status">Conectando…</div>
+
+<div class="card ballwrap">
+  <div class="ball" id="ball">?</div>
+  <div class="nick" id="nick"></div>
+  <div class="say" id="say"></div>
+  <div class="last" id="last"></div>
+  <div class="note" id="count">0 / 90 bolas</div>
+</div>
+
+<div class="card">
+  <details open>
+    <summary>Mi cartón</summary>
+    <input type="text" id="mine" inputmode="numeric" placeholder="Mis números: 4, 17, 33, 52, 71…">
+    <div class="chips" id="chips"></div>
+    <div class="note" id="mineRes">Los números de tu cartón se marcan solos al salir.</div>
+  </details>
+</div>
+
+<div class="card"><div class="board" id="board"></div></div>
+<div id="banner"><div id="bannerTxt"></div></div>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="datos.js"></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem("bingop."+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("bingop."+k,JSON.stringify(v))}catch(e){}}};
+let called=[], acc="ar", mine=store.get("mine",[]);
+const hostId=(location.hash||"").slice(1);
+
+for(let n=1;n<=90;n++){const d=document.createElement("div");d.className="cell";d.id="c"+n;d.textContent=n;$("board").appendChild(d)}
+$("mine").value=mine.join(", ");
+$("mine").oninput=()=>{ mine=[...new Set(($("mine").value.match(/\d+/g)||[]).map(Number).filter(n=>n>=1&&n<=90))]; store.set("mine",mine); draw(false); };
+
+function draw(pop){
+  document.querySelectorAll(".cell").forEach(c=>c.classList.remove("on","mine"));
+  called.forEach(n=>$("c"+n).classList.add("on"));
+  mine.forEach(n=>$("c"+n).classList.add("mine"));
+  const last=called[called.length-1];
+  $("ball").textContent=last||"?";
+  $("nick").textContent=last?cap(nick(acc,last)):"";
+  if(pop){const b=$("ball");b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")}
+  $("last").innerHTML=called.slice(-6,-1).reverse().map(n=>`<span>${n}</span>`).join("");
+  $("count").textContent=`${called.length} / 90 bolas`;
+  $("chips").innerHTML=mine.map(n=>`<span class="chip ${called.includes(n)?"on":""}">${n}</span>`).join("");
+  if(mine.length){ const hit=mine.filter(n=>called.includes(n)).length; $("mineRes").textContent=hit===mine.length?"🎉 ¡Todos tus números han salido! ¡Canta bingo!":`${hit} de ${mine.length} marcados`; }
+}
+
+let prevLen=0;
+function onMsg(m){
+  if(m.t==="state"){
+    const grew=m.called.length>prevLen; prevLen=m.called.length;
+    called=m.called; acc=m.acc; $("say").textContent=m.say||"";
+    draw(grew);
+  } else if(m.t==="event"){
+    $("bannerTxt").textContent=m.kind==="bingo"?"🎉 ¡BINGO! 🎉":"👏 ¡LÍNEA! 👏";
+    $("banner").style.display="flex"; setTimeout(()=>$("banner").style.display="none",3500);
+    try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}
+  }
+}
+
+function setStatus(ok,txt){ $("status").innerHTML=`<b class="${ok?"ok":"bad"}">${ok?"● En directo":"● Sin conexión"}</b> ${txt||""}`; }
+let name=store.get("name","");
+if(!name){ name=(prompt("¿Cómo te llamas? (para que el anfitrión te vea)")||"").trim().slice(0,30); store.set("name",name); }
+
+function connect(){
+  if(!hostId){ $("status").textContent="Falta el código de la partida: abre el enlace o el QR que te dé el anfitrión."; return; }
+  if(!window.Peer){ $("status").textContent="No se pudo cargar la conexión (¿sin internet?)."; return; }
+  const peer=new Peer();
+  let conn=null, retry=null;
+  const again=()=>{ setStatus(false,"reconectando…"); clearTimeout(retry); retry=setTimeout(()=>{ try{peer.destroyed?location.reload():open()}catch(e){location.reload()} },3000); };
+  const open=()=>{
+    conn=peer.connect(hostId,{reliable:true});
+    conn.on("open",()=>{ setStatus(true,name?("como "+name):""); conn.send({t:"hello",name}); });
+    conn.on("data",onMsg);
+    conn.on("close",again); conn.on("error",again);
+  };
+  peer.on("open",open);
+  peer.on("error",e=>{ if(e.type==="peer-unavailable"||e.type==="network"||e.type==="disconnected") again(); else setStatus(false,e.type); });
+  peer.on("disconnected",()=>{ try{peer.reconnect()}catch(e){} });
+  document.addEventListener("visibilitychange",()=>{ if(!document.hidden && !(conn&&conn.open)) again(); });
+}
+draw(false); connect();
+</script>
+</body>
+</html>
