@@ -20,6 +20,11 @@
   @keyframes pop{0%{transform:scale(.2) rotate(-200deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
   .nick{min-height:1.4em;font-size:20px;color:var(--gold);text-align:center}
   .say{min-height:2.4em;text-align:center;color:var(--muted);font-style:italic;font-size:15px}
+  .hist{display:block;width:100%;max-width:520px;height:180px;margin:0 auto}
+  #tapGrid{display:grid;grid-template-columns:repeat(9,1fr);gap:5px;margin-top:8px}
+  #tapGrid span{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:8px;background:var(--panel2);border:1px solid #ffffff22;font-weight:800;font-size:15px;user-select:none}
+  #tapGrid span.on{background:linear-gradient(180deg,var(--gold),var(--gold2));color:#2b1a00}
+  .cbtns{display:flex;gap:10px} .cbtns button{flex:1;font-size:20px;padding:16px 8px;border-radius:14px;font-weight:800;border:0}
   .last{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;min-height:40px}
   .last span{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--panel2);border:2px solid var(--gold2);font-weight:800}
   .board{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
@@ -45,23 +50,31 @@
   <div class="ball" id="ball">?</div>
   <div class="nick" id="nick"></div>
   <div class="say" id="say"></div>
-  <div class="last" id="last"></div>
+  <canvas id="hist" class="hist"></canvas>
   <div class="note" id="count">0 / 90 bolas</div>
 </div>
 
 <div class="card">
   <details open>
     <summary>Mi cartón</summary>
-    <input type="text" id="mine" inputmode="numeric" placeholder="Mis números separados por espacio: 4 17 33 52 71">
+    <input type="text" id="mine" inputmode="text" autocapitalize="off" autocomplete="off" autocorrect="off" enterkeyhint="done" placeholder="Mis números: 4 17 33 52 71 (con espacio o coma)">
+    <button class="sec" id="btnTap" type="button" style="margin-top:8px">🔢 Elegir tocando los números</button>
+    <div id="tapGrid" style="display:none"></div>
     <div class="chips" id="chips"></div>
     <div class="note" id="mineRes">Los números de tu cartón se marcan solos al salir.</div>
   </details>
 </div>
 
+<div class="card cantar">
+  <div class="note" style="margin-bottom:8px">¿Completaste una línea o el cartón? Avísale al anfitrión y saldrá en la pantalla grande con tu nombre.</div>
+  <div class="cbtns"><button class="linea" id="btnCantoLinea">🙋 ¡LÍNEA!</button><button class="bingo" id="btnCantoBingo">🎉 ¡BINGO!</button></div>
+  <div class="note" id="cantoRes"></div>
+</div>
 <div class="card"><div class="board" id="board"></div></div>
 <div id="banner"><div id="bannerTxt"></div></div>
 
 <script src="datos.js"></script>
+<script src="bolillero.js"></script>
 <script src="efectos.js"></script>
 <script>
 "use strict";
@@ -74,6 +87,7 @@ for(let n=1;n<=90;n++){const d=document.createElement("div");d.className="cell";
 $("mine").value=mine.join(", ");
 $("mine").oninput=()=>{ mine=[...new Set(($("mine").value.match(/\d+/g)||[]).map(Number).filter(n=>n>=1&&n<=90))]; store.set("mine",mine); draw(false); };
 
+let HIST={set(){}}; try{ HIST=Bolillero.history($("hist")); }catch(e){}
 function draw(pop){
   document.querySelectorAll(".cell").forEach(c=>c.classList.remove("on","mine"));
   called.forEach(n=>$("c"+n).classList.add("on"));
@@ -82,7 +96,7 @@ function draw(pop){
   $("ball").textContent=last||"?";
   $("nick").textContent=last?cap(nick(acc,last)):"";
   if(pop){const b=$("ball");b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")}
-  $("last").innerHTML=called.slice(-6,-1).reverse().map(n=>`<span>${n}</span>`).join("");
+  HIST.set(called,pop);
   $("count").textContent=`${called.length} / 90 bolas`;
   $("chips").innerHTML=mine.map(n=>`<span class="chip ${called.includes(n)?"on":""}">${n}</span>`).join("");
   if(mine.length){ const hit=mine.filter(n=>called.includes(n)).length; $("mineRes").textContent=hit===mine.length?"🎉 ¡Todos tus números han salido! ¡Canta bingo!":`${hit} de ${mine.length} marcados`; }
@@ -99,7 +113,8 @@ function onMsg(m){
     gotFirst=true;
   } else if(m.t==="event"){
     $("bannerTxt").textContent=m.kind==="bingo"?"🎉 ¡BINGO! 🎉":"👏 ¡LÍNEA! 👏";
-    $("banner").style.display="flex"; setTimeout(()=>$("banner").style.display="none",3500);
+    if(m.name) $("bannerTxt").textContent=(m.kind==="bingo"?"🎉 ¡BINGO de ":"👏 ¡LÍNEA de ")+m.name+"! "+(m.kind==="bingo"?"🎉":"👏");
+    $("banner").style.display="flex"; setTimeout(()=>$("banner").style.display="none",4500);
     try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}
   }
 }
@@ -109,7 +124,9 @@ let name=store.get("name","");
 if(!name){ name=(prompt("¿Cómo te llamas? (para que el anfitrión te vea)")||"").trim().slice(0,30); store.set("name",name); }
 
 // Modo wifi local: la página la sirve el servidor del anfitrión (sin código en la dirección) y recibe eventos por SSE.
+let sendCanto=null;
 function connectLocal(){
+  sendCanto=d=>fetch("cantar",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(d)}).then(r=>{ if(!r.ok) throw 0 });
   const es=new EventSource("eventos?name="+encodeURIComponent(name));
   es.onopen=()=>setStatus(true,"(wifi local)"+(name?" como "+name:""));
   es.onmessage=e=>{ try{onMsg(JSON.parse(e.data))}catch(err){} };
@@ -131,7 +148,7 @@ function connect(){
   const again=()=>{ setStatus(false,"reconectando…"); clearTimeout(retry); retry=setTimeout(()=>{ try{peer.destroyed?location.reload():open()}catch(e){location.reload()} },3000); };
   const open=()=>{
     conn=peer.connect(hostId,{reliable:true});
-    conn.on("open",()=>{ setStatus(true,name?("como "+name):""); conn.send({t:"hello",name}); });
+    conn.on("open",()=>{ setStatus(true,name?("como "+name):""); conn.send({t:"hello",name}); sendCanto=async d=>{ if(!(conn&&conn.open)) throw 0; conn.send(d); }; });
     conn.on("data",onMsg);
     conn.on("close",again); conn.on("error",again);
   };
@@ -140,6 +157,28 @@ function connect(){
   peer.on("disconnected",()=>{ try{peer.reconnect()}catch(e){} });
   document.addEventListener("visibilitychange",()=>{ if(!document.hidden && !(conn&&conn.open)) again(); });
 }
+// Elegir los números tocando (por si el teclado del móvil no tiene espacio ni coma)
+(function(){
+  const g=$("tapGrid");
+  for(let n=1;n<=90;n++){ const s=document.createElement("span"); s.textContent=n; s.dataset.n=n;
+    s.onclick=()=>{ mine=mine.includes(n)?mine.filter(x=>x!==n):[...mine,n].sort((a,b)=>a-b); store.set("mine",mine); $("mine").value=mine.join(" "); syncTap(); draw(false); };
+    g.appendChild(s); }
+  window.syncTap=()=>g.querySelectorAll("span").forEach(s=>s.classList.toggle("on",mine.includes(+s.dataset.n)));
+  $("btnTap").onclick=()=>{ g.style.display=g.style.display==="none"?"grid":"none"; syncTap(); };
+  $("mine").addEventListener("input",()=>syncTap()); syncTap();
+})();
+// Cantar línea / bingo
+let lastCanto=0;
+function cantar(kind){
+  const txt=kind==="bingo"?"BINGO":"LÍNEA";
+  if(Date.now()-lastCanto<5000){ $("cantoRes").textContent="Espera unos segundos antes de volver a cantar."; return; }
+  if(!confirm(`¿Cantar ${txt} como ${name||"participante"}?`)) return;
+  if(!sendCanto){ $("cantoRes").textContent="⚠️ Todavía no estás conectado."; return; }
+  lastCanto=Date.now();
+  sendCanto({t:"canto",kind,name,mine}).then(()=>{ $("cantoRes").textContent=`✅ ¡${txt} enviado! El anfitrión lo va a comprobar.`; try{navigator.vibrate&&navigator.vibrate(150)}catch(e){} })
+    .catch(()=>{ $("cantoRes").textContent="⚠️ No se pudo enviar. Revisa la conexión e inténtalo otra vez."; lastCanto=0; });
+}
+$("btnCantoLinea").onclick=()=>cantar("linea"); $("btnCantoBingo").onclick=()=>cantar("bingo");
 draw(false); connect();
 </script>
 </body>

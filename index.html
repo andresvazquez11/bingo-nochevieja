@@ -26,6 +26,7 @@
   @keyframes pop{0%{transform:scale(.2) rotate(-200deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
   .nick{min-height:1.6em;font-size:clamp(18px,2.4vw,28px);color:var(--gold);text-align:center}
   .say{min-height:2.6em;text-align:center;color:var(--muted);font-size:clamp(14px,1.6vw,20px);font-style:italic}
+  .hist{display:block;width:100%;max-width:640px;height:200px}
   .last{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;min-height:46px}
   .last span{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;
     background:var(--panel2);border:2px solid var(--gold2);font-weight:800}
@@ -58,6 +59,14 @@
   .chk.ok{border-color:var(--ok)} .chk.bad{border-color:var(--bad);color:var(--bad)}
   #confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
   .note{font-size:12px;color:var(--muted)}
+#srvAviso{display:none;position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:2600;max-width:640px;width:calc(100% - 24px);background:#7a1020;color:#fff;border:2px solid #ffd24a;border-radius:12px;padding:14px 16px;box-shadow:0 10px 40px #000a;line-height:1.5;font-size:15px}
+#srvAviso button{margin:8px 6px 0 0}
+#cantoOv{position:fixed;inset:0;z-index:2800;background:#000c;display:flex;align-items:center;justify-content:center;padding:16px}
+#cantoOv .cbx{background:#2a1450;border:3px solid #ffd24a;border-radius:20px;padding:26px 30px;max-width:640px;width:100%;text-align:center;box-shadow:0 0 60px #ffd24a66}
+#cantoOv .big1{font-size:72px} #cantoOv h2{margin:6px 0 10px;font-size:clamp(26px,5vw,44px);color:#ffd24a}
+#cantoOv .chips{margin:12px 0} #cantoOv .rowb{display:flex;gap:10px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+.bannerLocal{position:fixed;top:18%;left:50%;transform:translateX(-50%);z-index:2900;background:linear-gradient(180deg,#ff5c7a,#c2185b);color:#fff;font-weight:900;font-size:clamp(28px,6vw,64px);padding:20px 36px;border-radius:24px;box-shadow:0 20px 60px #000a;animation:bnIn .5s cubic-bezier(.2,1.5,.4,1);text-align:center}
+@keyframes bnIn{from{transform:translateX(-50%) scale(.3);opacity:0}}
 </style>
 </head>
 <body>
@@ -78,7 +87,7 @@
       <div class="ball" id="ball">?</div>
       <div class="nick" id="nick">Pulsa «Empezar»</div>
       <div class="say" id="say"></div>
-      <div class="last" id="last"></div>
+      <canvas id="hist" class="hist"></canvas>
       <div class="btns">
         <button class="big" id="btnStart">▶ Empezar</button>
         <button class="sec big" id="btnNext">Siguiente bola</button>
@@ -169,6 +178,7 @@
         <label><input type="checkbox" id="chistesOn"> 🤣 Chistes cortos entre bolas</label>
         <button class="sec" id="btnVocesNombres">🎙️ Preparar voces con los nombres</button>
       </div>
+      <div id="srvAviso"></div>
       <div class="note" id="vocesInfo">Escribe los nombres arriba y pulsa el botón: se generan con las voces de Tomás e Ismael (hace falta abrir el bingo con <code>iniciar-bingo.command</code>). Sin eso, las bromas usan la voz del sistema.</div>
       <details open>
         <summary>📡 Participantes en vivo (por internet y/o por wifi local)</summary>
@@ -215,6 +225,7 @@
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="qrcode.js"></script>
 <script src="datos.js"></script>
+<script src="bolillero.js"></script>
 <script src="efectos.js"></script>
 <script src="fotos/lista.js"></script>
 <script src="fotos/caras.js"></script>
@@ -299,6 +310,7 @@ function buildBoard(){
   const b=$("board"); b.innerHTML="";
   for(let n=1;n<=90;n++){const d=document.createElement("div");d.className="cell";d.id="c"+n;d.textContent=n;b.appendChild(d)}
 }
+let HIST={set(){}}; try{ HIST=Bolillero.history($("hist")); }catch(e){}
 function render(highlight){
   document.querySelectorAll(".cell").forEach(c=>c.classList.remove("on","now"));
   S.called.forEach(n=>$("c"+n).classList.add("on"));
@@ -306,7 +318,7 @@ function render(highlight){
   if(last){ const lc=$("c"+last); lc.classList.add("now"); if(highlight){lc.classList.remove("flip");void lc.offsetWidth;lc.classList.add("flip")} $("ball").textContent=last; $("nick").textContent=cap(nick(A(),last)); }
   else { $("ball").textContent="?"; $("nick").textContent="Pulsa «Empezar»"; }
   if(highlight){const b=$("ball");b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")}
-  $("last").innerHTML=S.called.slice(-6,-1).reverse().map(n=>`<span>${n}</span>`).join("");
+  HIST.set(S.called,highlight);
   $("count").textContent=`${S.called.length} / 90 bolas`;
   $("btnStart").textContent=running?"⏸ Pausa":"▶ "+(S.called.length?"Seguir":"Empezar");
   $("btnNext").disabled=busy||S.called.length>=90;
@@ -359,7 +371,7 @@ async function pauseLoop(){
 }
 
 /* ============ EVENTOS ============ */
-$("btnStart").onclick=()=>running?pauseLoop():startLoop();
+$("btnStart").onclick=()=>{ if(!running&&!S.called.length&&S.bromasOn&&playerNames().length&&typeof prepararVoces==="function") prepararVoces(true); return running?pauseLoop():startLoop(); };
 $("btnNext").onclick=async()=>{ if(running) await pauseLoop(); drawNext(); };
 $("btnRepeat").onclick=()=>{ const l=S.called[S.called.length-1]; if(!l)return; stopVoice(); say(ballText(A(),l),"n"+l); };
 $("btnUndo").onclick=()=>{ if(!S.called.length)return; if(!confirm("¿Anular la última bola ("+S.called[S.called.length-1]+")?"))return; stopVoice(); S.called.pop(); busy=false; render(); };
@@ -396,7 +408,7 @@ document.addEventListener("keydown",e=>{ if(e.code==="Space"&&!/INPUT|SELECT|TEX
 let peer=null; const conns=new Map(); // peerId -> {c, name}
 function stateMsg(){ return {t:"state",called:S.called,acc:A(),say:lastSay,running}; }
 function broadcast(){ conns.forEach(({c})=>{ try{ c.open&&c.send(stateMsg()) }catch(e){} }); pushLocal(stateMsg()); }
-function broadcastEvent(kind){ conns.forEach(({c})=>{ try{ c.open&&c.send({t:"event",kind}) }catch(e){} }); pushLocal({t:"event",kind}); }
+function broadcastEvent(kind,name){ const m={t:"event",kind,name:name||""}; conns.forEach(({c})=>{ try{ c.open&&c.send(m) }catch(e){} }); pushLocal(m); }
 
 /* --- Modo wifi local: servidor-local.mjs reparte el estado por la red de casa, sin internet --- */
 let localOn=false, localBase="";
@@ -419,6 +431,7 @@ async function startLocal(){
     await fetch(localBase+"/info"); localOn=true;
     $("btnLocal").textContent="📶 Wifi local (activo)";
     await refreshLocal(); pushLocal(stateMsg());
+    try{ const es=new EventSource(localBase+"/cantos"); es.onmessage=e=>{ try{mostrarCanto(JSON.parse(e.data))}catch(_){} }; }catch(_){}
     setInterval(refreshLocal,4000);
   }catch(e){
     $("localInfo").textContent="No encuentro el servidor. En un terminal: cd ~/Desktop/bingo-31-dic && node servidor-local.mjs";
@@ -427,6 +440,36 @@ async function startLocal(){
 function liveBase(){
   const v=$("liveBase").value.trim(); if(v) return v;
   return /^https?:/.test(location.href)? location.href.replace(/[^/]*$/,"participante.html") : "";
+}
+/* --- Un participante canta LÍNEA o BINGO desde el móvil: aviso grande en pantalla, comprobación de su cartón y confirmación --- */
+let cantoAbierto=null;
+function mostrarCanto(d){
+  if(!d||(d.kind!=="linea"&&d.kind!=="bingo")) return;
+  if(cantoAbierto) cantoAbierto.remove();
+  const nombre=String(d.name||"Alguien").slice(0,30), esBingo=d.kind==="bingo", etiqueta=esBingo?"BINGO":"LÍNEA";
+  const mine=[...new Set((d.mine||[]).map(Number).filter(n=>n>=1&&n<=90))], hit=mine.filter(n=>S.called.includes(n));
+  const wasRunning=running; if(running) pauseLoop();
+  try{ stopVoice(); }catch(e){}
+  const ov=document.createElement("div"); ov.id="cantoOv"; cantoAbierto=ov;
+  const chips=mine.map(n=>`<span class="chk ${S.called.includes(n)?"ok":"bad"}">${n} ${S.called.includes(n)?"✅":"❌"}</span>`).join("");
+  ov.innerHTML=`<div class="cbx"><div class="big1">${esBingo?"🎉":"🙋"}</div><h2></h2><div class="note" id="cantoSub"></div><div class="chips">${chips}</div><div class="rowb"><button class="${esBingo?"bingo":"linea"}" data-a="ok">✅ Confirmar ${etiqueta}</button><button class="sec" data-a="no">❌ No es</button></div></div>`;
+  ov.querySelector("h2").textContent=`¡${nombre} canta ${etiqueta}!`;
+  ov.querySelector("#cantoSub").textContent=mine.length?`Su cartón: ${hit.length} de ${mine.length} números han salido${hit.length===mine.length?" · ✅ ¡TODOS!":""}`:"No ha puesto los números de su cartón: compruébalo con el comprobador.";
+  document.body.appendChild(ov);
+  try{ const a=new (window.AudioContext||window.webkitAudioContext)(); [660,880,1100].forEach((f,i)=>{ const o=a.createOscillator(),g=a.createGain(); o.frequency.value=f; o.connect(g); g.connect(a.destination); g.gain.setValueAtTime(.2,a.currentTime+i*.18); g.gain.exponentialRampToValueAtTime(.001,a.currentTime+i*.18+.3); o.start(a.currentTime+i*.18); o.stop(a.currentTime+i*.18+.32); }); }catch(e){}
+  ov.onclick=async e=>{ const a=e.target.dataset&&e.target.dataset.a; if(!a) return;
+    ov.remove(); cantoAbierto=null;
+    if(a==="ok"){
+      stopVoice(); pickAcc();
+      if(esBingo){ sayPool("bingo"); confetti(300); if(photosReady()&&S.fotoOn){ const n=rainTake(true); if(n) Fotos.rain(n,8500); Fotos.puzzleReveal(10000); } }
+      else { sayPool("linea"); confetti(80); const n=rainTake(false); if(n) Fotos.rain(n,5500); }
+      broadcastEvent(d.kind,nombre);
+      bannerLocal(`${esBingo?"🎉 ¡BINGO de ":"👏 ¡LÍNEA de "}${nombre}!${esBingo?" 🎉":" 👏"}`);
+    } else if(wasRunning) startLoop();
+  };
+}
+function bannerLocal(txt){
+  const b=document.createElement("div"); b.className="bannerLocal"; b.textContent=txt; document.body.appendChild(b); setTimeout(()=>b.remove(),6000);
 }
 function showLiveLink(){
   const id=store.get("liveId",""); if(!peer||!id) return;
@@ -454,7 +497,7 @@ function startLive(auto){
   peer.on("open",()=>{ $("btnLive").textContent="📡 Internet (activo)"; showWho(); showLiveLink(); });
   peer.on("connection",c=>{
     c.on("open",()=>{ conns.set(c.peer,{c,name:""}); c.send(stateMsg()); showWho(); });
-    c.on("data",d=>{ if(d&&d.t==="hello"){ const x=conns.get(c.peer); if(x){x.name=String(d.name||"").slice(0,30);showWho()} } });
+    c.on("data",d=>{ if(d&&d.t==="hello"){ const x=conns.get(c.peer); if(x){x.name=String(d.name||"").slice(0,30);showWho()} } else if(d&&d.t==="canto") mostrarCanto(d); });
     c.on("close",()=>{ conns.delete(c.peer); showWho(); });
     c.on("error",()=>{ conns.delete(c.peer); showWho(); });
   });
@@ -630,6 +673,14 @@ $("fotosFile").onchange=async e=>{
 $("btnFotoTest").onclick=()=>{ if(!photosReady()){alert("Primero carga las fotos.");return} Fotos.pop({ms:5000,acc:A()}); };
 $("chistesOn").checked=S.chistesOn; $("chistesOn").onchange=e=>{S.chistesOn=e.target.checked;store.set("chistesOn",S.chistesOn)};
 $("bromasOn").checked=S.bromasOn; $("bromasOn").onchange=e=>{S.bromasOn=e.target.checked;store.set("bromasOn",S.bromasOn)};
+function avisoServidor(faltan){
+  const e=$("srvAviso"); e.style.display="block";
+  e.innerHTML=`<b>⚠️ Falta abrir el servidor local</b> para generar la voz de: <b>${faltan.join(", ")}</b>.<br>
+  1) En el escritorio abre <b>«Bingo Nochevieja»</b> (o haz doble clic en <code>iniciar-bingo.command</code>). Se abre una ventana de Terminal: déjala abierta.<br>
+  2) Vuelve aquí y pulsa <b>«Ya está abierto, reintentar»</b>. Se generan solo esas voces (unos segundos).<br>
+  <button id="srvRe">✅ Ya está abierto, reintentar</button> <button class="sec" id="srvNo">Seguir con la voz del Mac</button>`;
+  $("srvRe").onclick=()=>prepararVoces(false); $("srvNo").onclick=()=>{e.style.display="none"};
+}
 async function prepararVoces(auto){
   const out=$("vocesInfo"), todos=new Set([...NOMBRES_AUDIO,...nombresGen()]);
   const faltan=playerNames().filter(n=>{ const s=slugN(n); return s&&!todos.has(s)&&slugAudio(n)===s; });
@@ -637,6 +688,7 @@ async function prepararVoces(auto){
   if(!faltan.length){ out.textContent="✅ Todos los nombres ya tienen su voz de ElevenLabs."; return; }
   try{
     const r=await fetch(LOCAL+"/nombres",{method:"POST",body:JSON.stringify({names:faltan})}); if(!r.ok) throw 0;
+    $("srvAviso").style.display="none";
     out.textContent=`Generando voces de: ${faltan.join(", ")}…`;
     const iv=setInterval(async()=>{ try{
       const e=await (await fetch(LOCAL+"/nombres-estado")).json();
@@ -645,9 +697,10 @@ async function prepararVoces(auto){
         if(e.msg||e.errores){ out.textContent="⚠️ "+(e.msg||"Algunas frases fallaron")+" Mientras tanto esos nombres usan la voz del Mac."; }
         else{ store.set("nombresGen",[...new Set([...nombresGen(),...faltan.map(slugN)])]); out.textContent=`✅ Voces listas para ${faltan.join(", ")}. El resto de frases siguen con sus voces de siempre.`; } }
     }catch(_){ clearInterval(iv); out.textContent="Se perdió la conexión con el servidor local."; } },1500);
-  }catch(_){ out.textContent=`Sin servidor local: ${faltan.join(", ")} sonará con la voz del Mac. Para tener su voz de ElevenLabs abre el bingo con iniciar-bingo.command y pulsa el botón.`; }
+  }catch(_){ out.textContent=`Sin servidor local: ${faltan.join(", ")} sonará con la voz del Mac hasta que lo abras.`; avisoServidor(faltan); }
 }
 $("btnVocesNombres").onclick=()=>prepararVoces(false);
+setTimeout(()=>{ if(S.bromasOn&&playerNames().length) prepararVoces(true); },1500);
 $("players").addEventListener("change",()=>prepararVoces(true));
 $("btnExp").onclick=()=>{
   const o={}; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k.startsWith("bingo.")&&!["bingo.called","bingo.liveId","bingo.fotosUsadas","bingo.plan","bingo.puzzleU"].includes(k)) o[k]=localStorage.getItem(k); }

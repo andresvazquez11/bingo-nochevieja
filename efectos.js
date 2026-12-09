@@ -220,32 +220,49 @@
     for (let i = 0; i < 3; i++) emojiP(x, y, rnd(-3, 3), rnd(-5, 0), 0.08, rnd(30, 50), 80);
   }
 
-  /* ---- bombo: jaula que gira con bolas que rebotan dentro ---- */
-  function initDrum() {
-    const cols = ["#ff5c7a", "#ffd24a", "#6ee7ff", "#3ddc97", "#b388ff", "#ff9f1c"];
-    drum = []; for (let i = 0; i < 18; i++) drum.push({ x: rnd(-60, 60), y: rnd(-60, 60), vx: rnd(-6, 6), vy: rnd(-6, 6), c: cols[i % 6], n: 1 + Math.floor(Math.random() * 90), f: i % 3 === 0 ? cara() : null });
+  /* ---- bombo realista: jaula metálica que gira con manivela, bolas con física que chocan y caen, y la bola elegida sale por la boca ---- */
+  const BO = () => window.Bolillero;
+  function initDrum(n) {
+    drum = []; const R = Math.min(W, H) * 0.3, br = R * 0.15, usados = new Set([n]);
+    for (let i = 0; i < 16; i++) {
+      const a = rnd(0, 6.283), d = rnd(0, R * 0.6);
+      drum.push({ x: Math.cos(a) * d, y: Math.sin(a) * d, vx: rnd(-4, 4), vy: rnd(-4, 4), n: i === 0 ? n : (() => { let k; do { k = 1 + Math.floor(Math.random() * 90); } while (usados.has(k)); usados.add(k); return k; })(), rot: rnd(0, 6), vr: rnd(-0.1, 0.1), mine: i === 0 });
+    }
+    drumOut = 0;
   }
+  let drumOut = 0;
   function drawDrum(t) {
-    const a = t < 900 ? 1 : Math.max(0, 1 - (t - 900) / 650); if (a <= 0) return;
-    const R = Math.min(W, H) * 0.3, br = R * 0.12, cxp = W / 2 + Math.sin(t * 0.05) * 3, cyp = H / 2 + Math.cos(t * 0.047) * 3;
-    cx.save(); cx.globalAlpha = a; cx.translate(cxp, cyp);
-    const sc = t < 900 ? 1 : 1 + (t - 900) / 650 * 0.5; cx.scale(sc, sc);
-    cx.lineWidth = 7; cx.strokeStyle = "#ffd24a"; cx.shadowColor = "#ff9f1c"; cx.shadowBlur = 25;
-    cx.beginPath(); cx.arc(0, 0, R, 0, 7); cx.stroke(); cx.shadowBlur = 0;
-    cx.lineWidth = 3; cx.strokeStyle = "rgba(255,210,74,.55)";
-    const rot = t * 0.006;
-    for (let i = 0; i < 10; i++) { const ang = rot + i * 0.6283; cx.beginPath(); cx.moveTo(0, 0); cx.lineTo(Math.cos(ang) * R, Math.sin(ang) * R); cx.stroke(); }
+    const B = BO(); const fadeAt = 1500;
+    const a = t < fadeAt ? 1 : Math.max(0, 1 - (t - fadeAt) / 650); if (a <= 0) return;
+    const R = Math.min(W, H) * 0.3, br = R * 0.15, cxp = W / 2 - R * 0.1 + Math.sin(t * 0.05) * 1.5, cyp = H / 2 - R * 0.1 + Math.cos(t * 0.047) * 1.5;
+    const spin = t < 300 ? t / 300 : 1, om = 0.045 * spin * (t > 1050 ? Math.max(0.25, 1 - (t - 1050) / 600) : 1);   // la manivela se frena al salir la bola
+    cx.save(); cx.globalAlpha = a;
+    if (!B) { cx.restore(); return; }
+    // física: gravedad, choques entre bolas y arrastre por la rotación de la jaula
+    const lim = R - br - 3, eject = t > 1050;
     for (const b of drum) {
-      b.vy += 0.35; if (Math.random() < 0.05) { b.vy -= rnd(6, 14); b.vx += rnd(-5, 5); }
-      b.x += b.vx; b.y += b.vy; const d = Math.hypot(b.x, b.y), lim = R - br - 5;
-      if (d > lim) { const nx = b.x / d, ny = b.y / d, dot = b.vx * nx + b.vy * ny; b.vx -= 1.9 * dot * nx; b.vy -= 1.9 * dot * ny; b.x = nx * lim; b.y = ny * lim; }
-      cx.fillStyle = b.c; cx.beginPath(); cx.arc(b.x, b.y, br, 0, 7); cx.fill();
-      if (b.f && b.f.im) {
-        const r = br * 0.82; cx.save(); cx.beginPath(); cx.arc(b.x, b.y, r, 0, 7); cx.clip(); cx.drawImage(b.f.im, b.x - r, b.y - r, r * 2, r * 2); cx.restore();
-      } else {
-        cx.fillStyle = "#fff"; cx.beginPath(); cx.arc(b.x, b.y, br * 0.62, 0, 7); cx.fill();
-        cx.fillStyle = "#1a0f00"; cx.font = `bold ${br * 0.8}px sans-serif`; cx.textAlign = "center"; cx.textBaseline = "middle"; cx.fillText(b.n, b.x, b.y + 1);
-      }
+      if (b.mine && eject) continue;
+      b.vy += 0.42; b.x += b.vx; b.y += b.vy; b.rot += b.vr;
+      const d = Math.hypot(b.x, b.y);
+      if (d > lim) { const nx = b.x / d, ny = b.y / d, dot = b.vx * nx + b.vy * ny; b.vx -= 1.7 * dot * nx; b.vy -= 1.7 * dot * ny; b.x = nx * lim; b.y = ny * lim;
+        b.vx += -ny * om * 3.2; b.vy += nx * om * 3.2; b.vr += (nx * b.vy - ny * b.vx) * 0.002; }   // sube por el lado que sube
+      b.vx *= 0.995; b.vy *= 0.995;
+    }
+    for (let i = 0; i < drum.length; i++) for (let k = i + 1; k < drum.length; k++) {
+      const p = drum[i], q = drum[k]; if ((p.mine || q.mine) && eject) continue;
+      const dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy), m = br * 2;
+      if (d > 0 && d < m) { const nx = dx / d, ny = dy / d, ov = (m - d) / 2; p.x -= nx * ov; p.y -= ny * ov; q.x += nx * ov; q.y += ny * ov;
+        const rv = (q.vx - p.vx) * nx + (q.vy - p.vy) * ny; if (rv < 0) { const j = -rv * 0.85; p.vx -= j * nx; p.vy -= j * ny; q.vx += j * nx; q.vy += j * ny; } }
+    }
+    B.drawCage(cx, cxp, cyp, R, t * 0.001, om * 60, { behind: c => { for (const b of drum) if (!(b.mine && eject)) B.drawBall(c, cxp + b.x, cyp + b.y, br, b.n, b.rot, true); } });
+    // la bola elegida sale por la boca de abajo a la derecha, baja por una rampa y crece hacia el centro
+    if (eject) {
+      const me = drum[0], k = Math.min(1, (t - 1050) / 450), e = k * k * (3 - 2 * k);
+      const sx = cxp + me.x, sy = cyp + me.y, mx = cxp + R * 0.62, my = cyp + R * 0.78, ex = W / 2, ey = H / 2;
+      cx.strokeStyle = "rgba(255,214,102,.7)"; cx.lineWidth = Math.max(3, R * 0.03);
+      cx.beginPath(); cx.moveTo(cxp + R * 0.5, cyp + R * 0.88); cx.lineTo(cxp + R * 0.95, cyp + R * 1.12); cx.stroke();
+      const bx = e < 0.5 ? sx + (mx - sx) * (e * 2) : mx + (ex - mx) * (e * 2 - 1), by = e < 0.5 ? sy + (my - sy) * (e * 2) : my + (ey - my) * (e * 2 - 1);
+      B.drawBall(cx, bx, by, br * (1 + e * 1.4), me.n, me.rot * (1 - e));
     }
     cx.restore();
   }
@@ -261,11 +278,11 @@
     if (style === "rain" && ts - last > 55) { last = ts; emojiP(rnd(0, W), -50, rnd(-1, 1), rnd(3, 7), 0.02, rnd(28, 64), 400); }
     if (style === "shake" && ts - last > 140) { last = ts; emojiP(rnd(0, W), -50, rnd(-1, 1), rnd(2, 5), 0.02, rnd(28, 60), 400); }
     if (style === "rise" && ts - last > 50) { last = ts; emojiP(rnd(0, W), H + 50, rnd(-1, 1), -rnd(3, 8), -0.01, rnd(26, 60), 400); }
-    if (style === "burst" && t > (quick ? 300 : 2300) && !burst2) { burst2 = true; burst(55, W / 2, H / 2); }
-    if (style === "burst" && t > (quick ? 1900 : 3900) && burst2 === true) { burst2 = 2; burst(40, W / 2, H / 2); }
-    if (style === "fireworks" && t > nextFw && t > (quick ? 300 : 2100)) { nextFw = t + rnd(250, 520); firework(rnd(W * 0.12, W * 0.88), rnd(H * 0.1, H * 0.55)); }
+    if (style === "burst" && t > (quick ? 300 : 2900) && !burst2) { burst2 = true; burst(55, W / 2, H / 2); }
+    if (style === "burst" && t > (quick ? 1900 : 4500) && burst2 === true) { burst2 = 2; burst(40, W / 2, H / 2); }
+    if (style === "fireworks" && t > nextFw && t > (quick ? 300 : 2700)) { nextFw = t + rnd(250, 520); firework(rnd(W * 0.12, W * 0.88), rnd(H * 0.1, H * 0.55)); }
     if (style === "shake") {
-      const base = quick ? 0 : 2200;
+      const base = quick ? 0 : 2800;
       [base + 0, base + 900, base + 1500].forEach((at, i) => { if (t > at && !flashes[i]) flashes[i] = ts; });
       flashes.forEach(s => { if (s) { const al = 0.55 - (ts - s) / 350; if (al > 0) { cx.fillStyle = `rgba(255,255,255,${al})`; cx.fillRect(0, 0, W, H); } } });
     }
@@ -361,7 +378,7 @@
     return new Promise(resolve => {
       try {
         build(); clearTimers(); settle(); resolveReveal = resolve; root.querySelectorAll(".peek").forEach(e => e.remove()); clearFav();
-        acc = acc || "ar"; quick = !!(opts && opts.quick) || reduced(); ms = Math.max(ms || 7000, quick ? 3500 : 5500);
+        acc = acc || "ar"; quick = !!(opts && opts.quick) || reduced(); ms = Math.max(ms || 7000, quick ? 3500 : 6500);
         th = theme(n, acc); style = th.style; emo = th.em;
         const digits = String(n).split("");
         charsEl.innerHTML = ""; digits.forEach((g, k) => charsEl.appendChild(mkChar(g, th, k)));
@@ -372,11 +389,11 @@
         topEl.textContent = n === 31 ? "¡Nochevieja!" : "Bola número";
         setNick(nk ? cap(nk) : (typeof words === "function" ? cap(words(n)) : ""));
         root.classList.add("on"); void root.offsetWidth; root.classList.add("vis");
-        size(); parts = []; last = 0; burst2 = false; nextFw = 0; flashes = [0, 0, 0]; initDrum();
+        size(); parts = []; last = 0; burst2 = false; nextFw = 0; flashes = [0, 0, 0]; initDrum(n);
         cross = th.cross ? { ch: th.cross, s: Math.min(W, H) * 0.14, x: -120, y: H * 0.86, vx: Math.max(3, W / 160) } : null;
         t0 = performance.now(); if (raf) cancelAnimationFrame(raf);
         raf = reduced() ? null : requestAnimationFrame(loop);
-        const enterAt = quick ? 0 : 900, popAt = quick ? 800 : 2300;
+        const enterAt = quick ? 0 : 1500, popAt = quick ? 800 : 2900;
         later(() => { ball.classList.add("enter"); inEl.classList.add("shown"); }, enterAt);
         later(() => favShow(), enterAt + 300);
         later(settle, enterAt + 600);                                   // la bola ya se ve: ahora se puede cantar
@@ -386,4 +403,5 @@
     });
   };
   window.fxHide = hide;
+  window.fxVisible = () => !!(root && root.classList.contains("on"));
 })();
