@@ -392,7 +392,9 @@ async function drawNext(){
   if(p.milestone[c]){ if(plan&&plan.tema==="polaroids"&&(c===30||c===60)&&plan.rest>=3&&photosReady()&&S.fotoOn){ plan.rest-=3; store.set("plan",plan); Fotos.collage(3,5500,A()); mostrarPlan(); } await say(p.milestone[c],"m"+c); await mariloHito(c); }
   else if(Math.random()*100<S.chatty){
     const names=S.bromasOn?playerNames():[];
-    if(names.length && Math.random()<0.4){ const i=Math.floor(Math.random()*p.named.length), nm=pick(names); await say(p.named[i].replace("{n}",nm),nombreKey(nm,i)); }
+    if(names.length && Math.random()<0.4){ const nm=pick(names), acc=A(), g=generoDe(slugAudio(nm).replace("@",""));
+      if(acc==="ma"){ const i=Math.floor(Math.random()*MARILO.nombres.length); await say(MARILO.nombres[i].replace("{n}",nm),nombreKey(nm,i)); }          // Mariló tiene sus propias frases con nombre
+      else { const ok=p.named.map((_,j)=>j).filter(j=>namedOk(acc,j,g)), i=pick(ok); await say(namedText(acc,i,g,nm),nombreKey(nm,i)); } }
     else if(S.chistesOn && Math.random()<0.3) await sayPool("chiste");
     else await sayPool("chat");
   }

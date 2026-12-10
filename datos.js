@@ -73,6 +73,18 @@ P.an.chiste=["¿Qué hace un cartón de bingo en el gimnasio? ¡Tachar ejercicio
 
 P.ma=P.an;
 
+/* Género de los nombres: las frases que llevan adjetivos (distraído, calladito, atento…) tienen versión femenina.
+   Nombres que no están en la lista (o dudosos como Ale y Oli) solo usan las frases sin género. */
+const GENERO={f:["diana","marilo","berta","bea","lola"],m:["andres","tomy","beni","abuelopepe","david"]};
+const NAMED_F={
+  ar:{0:"{n}, ¿vos tenés este número o te hacés la distraída?",3:"¡Ojo con {n}, que está calladita y seguro que va ganando!",4:"{n}, ¿estás tachando o estás soñando despierta?"},
+  an:{1:"¡Ojo con {n}, que está mu calladita y seguro que va ganando!",3:"¡Atenta, {n}, que te la estás perdiendo!"}
+};
+const generoDe=slug=>GENERO.f.includes(slug)?"f":GENERO.m.includes(slug)?"m":"n";
+const accN=a=>a==="ma"?"an":a;
+const namedOk=(acc,i,g)=>g!=="n"||!(NAMED_F[accN(acc)]||{})[i];
+const namedText=(acc,i,g,nombre)=>((g==="f"&&(NAMED_F[accN(acc)]||{})[i])||P[accN(acc)].named[i]).replace("{n}",nombre);
+
 // Catálogo completo de audios pregenerables: [{key, text}]. La clave es el nombre del MP3 (audio/<acento>/<key>.mp3).
 function catalogo(acc){
   const out=[];
@@ -143,7 +155,7 @@ const MARILO={
   berta:[   // Berta es la hija de Mariló y Tomy: lo dice Mariló (ma) o Tomy (to)
     {a:"ma",k:"fam_berta_0",t:"Berta, hija mía, tacha, que tu madre se lo juega todo a este cartón."},
     {a:"ma",k:"fam_berta_1",t:"Berta, si cantas línea, te dejo ver YouTube. Cinco minutitos, que luego se te queda la cara tonta."},
-    {a:"to",k:"fam_berta_2",t:"Berta, hija, que tu padre lleva toda la noche sin cantar una línea. Échame una mano."},
+    {a:"to",k:"fam_berta_2",t:"Berta, que llevo toda la noche sin cantar una línea. Échame una mano."},
     {a:"to",k:"fam_berta_3",t:"Berta, a ver si has salido a tu madre y cantas bingo a la primera."}],
   nombresAudio:{andres:"Andrés",tomy:"Tomy",diana:"Diana",marilo:"Marilo",beni:"Beni",ale:"Ale",berta:"Berta",bea:"Bea",abuelopepe:"Abuelo Pepe",lola:"Lola",oli:"Oli",david:"David"}
 };
@@ -215,4 +227,4 @@ function catalogoInvitados(){
   return out;
 }
 
-if(typeof module!=="undefined") module.exports={words,nick,ballText,andaluz,spokenText,P,catalogo,MARILO,catalogoMarilo,INVITADOS,catalogoInvitados};
+if(typeof module!=="undefined") module.exports={words,nick,ballText,andaluz,spokenText,P,catalogo,MARILO,catalogoMarilo,INVITADOS,catalogoInvitados,GENERO,NAMED_F,generoDe,namedOk,namedText};
