@@ -30,7 +30,9 @@ function andaluz(t){
           .replace(/z([aouáóú])/gi,(m,v)=>(m[0]==="Z"?"S":"s")+v)
           .replace(/z\b/gi,"s").replace(/ado\b/gi,"ao").replace(/ad\b/gi,"á");
 }
-const spokenText=(acc,t)=>(acc==="an"||acc==="ma")?andaluz(t):t;
+// Pronunciación: «Marilo» lleva el acento en la O final (Mariló). Solo afecta a lo que se dice, no al texto en pantalla.
+const pron=t=>t.replace(/\bMarilo\b/g,"Mariló");
+const spokenText=(acc,t)=>pron((acc==="an"||acc==="ma"||acc==="to")?andaluz(t):t);
 
 // Frases (por acento). Las que llevan {n} se sustituyen por el nombre de un jugador (esas no se pregeneran).
 const P={
@@ -149,4 +151,37 @@ function catalogoMarilo(){
   return out;
 }
 
-if(typeof module!=="undefined") module.exports={words,nick,ballText,andaluz,spokenText,P,catalogo,MARILO,catalogoMarilo};
+/* Invitados con poco papel: Tomy (cordobés) y Diana (argentina). Voces clonadas «to» y «di». */
+const INVITADOS={
+  to:{gen:[
+    "Amigacho, a ver si cantáis ya una línea, que yo tengo prisa.",
+    "Aquí en Córdoba esto lo hacíamos con salmorejo y sin tanto grito.",
+    "Yo no digo nada, pero a mí el cartón me ha salido fatal otra vez.",
+    "Primo, canta otra, que me estoy durmiendo.",
+    "Los cordobeses llegamos tarde, pero llegamos con arte.",
+    "Ahora me llego yo a cantar bingo. Tardo tres minutos. Bueno, cinco.",
+    "Apunta, apunta, que luego dicen que no lo dije."],
+   reales:[{k:"real_bulla",t:"Me he venido de bulla a recoger a Berta, tío."}]},
+  di:{gen:[
+    "Che, tengo un chisme buenísimo, pero no lo cuento hasta que alguien cante bingo.",
+    "Ojo, que yo vi quién está copiando el cartón y no voy a decir nombres. Bueno, sí.",
+    "Dale, dale, que no me aguanto el chisme.",
+    "Esto es un recontra bingo, ¿vieron?",
+    "Vos tenés que marcar el número, no mirarlo, ¿eh?",
+    "Estoy con tiempo, así que sigan jugando tranquilos."],
+   reales:[{k:"real_chisme",t:"Les tengo un recontra rechisme, pero chisme placa de crónica, placa roja con la musiquita que diga…"},{k:"real_calentoncito",t:"Dale un calentamiento, un calentoncito, fijate que no se te queme."}]},
+  piques:[   // [quién, qué dice, quién contesta, qué contesta]; Marilo no puede estar si ella es la anfitriona
+    ["to","En Córdoba esto se canta mejor, primo.","ma","Sí, con cuarenta y cinco grados y un salmorejo. Aquí en Málaga se canta con brisa y con boquerones."],
+    ["ma","El salmorejo es sopa fría, Tomy, que lo sepas.","to","Y el espeto es pescado quemao con arena, Marilo."],
+    ["di","Marilo, vos hablás raro, no se te entiende nada.","ma","Mira quién habla, la que dice «vos tenés». Anda ya."],
+    ["ma","¿Y el bingo deja dinero?","di","No, tenés que pagar siempre.","real_pagar"],   // la respuesta es el recorte real
+    ["to","Yo con el acento cordobés me entiendo perfectamente.","di","Y yo con el argentino, y nadie nos entiende, así que estamos iguales."]]
+};
+function catalogoInvitados(){
+  const out=[];
+  for(const q of ["to","di"]) INVITADOS[q].gen.forEach((t,i)=>out.push({acc:q,key:q+"gen"+i,text:t}));
+  INVITADOS.piques.forEach(([a,ta,b,tb,real],i)=>{ out.push({acc:a,key:"ip"+i+"a",text:ta}); if(!real) out.push({acc:b,key:"ip"+i+"b",text:tb}); });
+  return out;
+}
+
+if(typeof module!=="undefined") module.exports={words,nick,ballText,andaluz,spokenText,P,catalogo,MARILO,catalogoMarilo,INVITADOS,catalogoInvitados};
