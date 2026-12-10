@@ -110,11 +110,12 @@ export function createCine(canvas, opts = {}) {
 
   /* ---------- bolas ---------- */
   const texCache = new Map();
+  try { document.fonts && document.fonts.load("900 120px Cinzel"); } catch (e) { }
   function ballTex(n) {
     if (texCache.has(n)) return texCache.get(n);
     const c = document.createElement("canvas"); c.width = 768; c.height = 384; const g = c.getContext("2d"), col = colOf(n);
     g.scale(0.75, 0.75); g.fillStyle = col; g.fillRect(0, 0, 1024, 512);
-    for (const cx of [256, 768]) { g.fillStyle = "#fbf7ee"; g.beginPath(); g.arc(cx, 256, 142, 0, 7); g.fill(); g.fillStyle = "#14100a"; g.font = `900 ${n > 9 ? 150 : 200}px system-ui,Arial,sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(String(n), cx, 272);
+    for (const cx of [256, 768]) { g.fillStyle = "#fbf7ee"; g.beginPath(); g.arc(cx, 256, 142, 0, 7); g.fill(); g.fillStyle = "#14100a"; g.font = `900 ${n > 9 ? 150 : 200}px Cinzel,Georgia,serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(String(n), cx, 272);
       if (n === 6 || n === 9) { g.fillRect(cx - 44, 372, 88, 14); } }
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; texCache.set(n, t); return t;
   }
@@ -285,7 +286,7 @@ export function createCine(canvas, opts = {}) {
   starsGeo.setAttribute("position", new THREE.BufferAttribute(sp, 3)); const stars = new THREE.Points(starsGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.14, sizeAttenuation: true, transparent: true, opacity: 0.9, depthWrite: false })); stars.visible = false; scene.add(stars);
   const crawlC = document.createElement("canvas"); crawlC.width = 1024; crawlC.height = 2048; const crawlT = new THREE.CanvasTexture(crawlC); crawlT.colorSpace = THREE.SRGBColorSpace;
   function paintCrawl(n) {
-    const g = crawlC.getContext("2d"); g.clearRect(0, 0, 1024, 2048); g.fillStyle = "#ffd84a"; g.textAlign = "center"; g.font = "900 76px system-ui,Arial,sans-serif";
+    const g = crawlC.getContext("2d"); g.clearRect(0, 0, 1024, 2048); g.fillStyle = "#ffd84a"; g.textAlign = "center"; g.font = "900 76px Cinzel,Georgia,serif";
     g.fillText("EPISODIO XXXI", 512, 150); g.fillText("LA BOLA CONTRAATACA", 512, 260); g.font = "800 58px system-ui,Arial,sans-serif";
     const L = ["Hace mucho tiempo, en un bingo", "muy, muy lejano…", "", "una bola redonda y valiente", "salió del bombo para salvar", "la Nochevieja del aburrimiento.", "", "Y su número era el…", "", String(n) + " !!"];
     L.forEach((s, i) => { if (i === L.length - 1) { g.font = "900 200px system-ui,Arial,sans-serif"; g.fillText(s, 512, 470 + i * 112 + 100); } else g.fillText(s, 512, 470 + i * 112); }); crawlT.needsUpdate = true;

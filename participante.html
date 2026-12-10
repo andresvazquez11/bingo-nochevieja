@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bingo de Nochevieja · Participante</title>
 <style>
-  :root{--bg:#0e0a1f;--panel:#1a1336;--panel2:#251b4d;--gold:#ffd24a;--gold2:#ff9f1c;--text:#f6f2ff;--muted:#a79fcf;--ok:#3ddc97;--bad:#ff5c7a}
+  :root{--bg:#0e0a1f;--panel:#1a1336;--panel2:#251b4d;--gold:var(--gold);--gold2:var(--gold2);--text:#f6f2ff;--muted:#a79fcf;--ok:#3ddc97;--bad:#ff5c7a}
   *{box-sizing:border-box}
   body{margin:0;background:radial-gradient(900px 600px at 50% -10%,#2b1a66 0%,var(--bg) 60%);color:var(--text);font-family:ui-rounded,"Segoe UI",system-ui,sans-serif;min-height:100vh;padding:12px}
   h1{margin:4px 0 8px;font-size:20px;color:var(--gold);text-align:center}
@@ -13,9 +13,11 @@
   .status b.ok{color:var(--ok)} .status b.bad{color:var(--bad)}
   .card{background:var(--panel);border:1px solid #ffffff14;border-radius:16px;padding:14px;margin-bottom:12px}
   .ballwrap{display:flex;flex-direction:column;align-items:center;gap:8px}
-  .ball{width:min(55vw,230px);aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;
-    background:radial-gradient(circle at 32% 28%,#fff 0%,#ffe9a3 18%,var(--gold) 45%,var(--gold2) 100%);color:#2b1a00;font-weight:900;font-size:min(26vw,110px);
-    box-shadow:0 10px 30px #ff9f1c55, inset -8px -10px 24px #0003}
+  .ball{--bc:#f5b400;--bl:#ffe9a3;--bd:#8a5a00;--b5:rgba(245,180,0,.55);position:relative;isolation:isolate;width:min(55vw,230px);aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(circle at 34% 30%,var(--bl) 0%,var(--bc) 48%,var(--bd) 100%);color:#1a1208;font-weight:900;font-size:min(24vw,100px);
+    box-shadow:0 10px 30px var(--b5), inset -8px -10px 24px #0004}
+  .ball::before{content:"";position:absolute;inset:17%;border-radius:50%;z-index:-1;background:radial-gradient(circle at 40% 36%,#fff,#e9e4d6);box-shadow:inset -4px -6px 12px #0002}
+  .ball::after{content:"";position:absolute;left:14%;top:10%;width:34%;height:26%;border-radius:50%;background:radial-gradient(ellipse,rgba(255,255,255,.8),rgba(255,255,255,0) 70%);transform:rotate(-30deg);pointer-events:none}
   .ball.pop{animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
   @keyframes pop{0%{transform:scale(.2) rotate(-200deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
   .nick{min-height:1.4em;font-size:20px;color:var(--gold);text-align:center}
@@ -45,19 +47,19 @@
   .carton h4{margin:0 0 8px;color:#d9c7ff;font-size:14px;letter-spacing:.5px}
   .carton .chips{display:grid;grid-template-columns:repeat(9,1fr);gap:4px}
   #camOv{position:fixed;inset:0;z-index:100000;background:#000} #camOv video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-  #camGuia{position:absolute;border:3px dashed #ffd24a;border-radius:12px;box-shadow:0 0 0 100vmax #000a;pointer-events:none}
+  #camGuia{position:absolute;border:3px dashed var(--gold);border-radius:12px;box-shadow:0 0 0 100vmax #000a;pointer-events:none}
   #camTxt{position:absolute;top:14px;left:0;right:0;text-align:center;color:#fff;font-weight:800;text-shadow:0 2px 6px #000}
   #camBtns{position:absolute;left:0;right:0;bottom:18px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:0 10px}
-  #camBtns button{padding:12px 14px;border-radius:12px;border:0;font-weight:800;font-size:15px;background:#ffffffdd;color:#222} #camBtns .cap{background:linear-gradient(180deg,#ffd24a,#ff9f1c);font-size:18px;padding:14px 22px}
+  #camBtns button{padding:12px 14px;border-radius:12px;border:0;font-weight:800;font-size:15px;background:#ffffffdd;color:#222} #camBtns .cap{background:linear-gradient(180deg,var(--gold),var(--gold2));font-size:18px;padding:14px 22px}
   #miToast2{position:fixed;left:50%;top:14%;transform:translate(-50%,-250%);z-index:99999;background:linear-gradient(180deg,#ff5c7a,#c2185b);color:#fff;padding:18px 26px;border-radius:20px;text-align:center;box-shadow:0 14px 50px #000b;transition:transform .45s cubic-bezier(.2,1.4,.4,1);max-width:92vw}
   #miToast2.show{transform:translate(-50%,0)} #miToast2 b{display:block;font-size:clamp(26px,8vw,40px)} #miToast2 small{opacity:.9;font-weight:600}
-  #miToast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,160%);z-index:99999;display:flex;align-items:center;gap:14px;background:linear-gradient(180deg,#ffd24a,#ff9f1c);color:#2b1a00;padding:12px 20px;border-radius:18px;box-shadow:0 10px 40px #000a,0 0 30px #ffd24a99;font-weight:800;transition:transform .45s cubic-bezier(.2,1.4,.4,1);max-width:92vw}
+  #miToast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,160%);z-index:99999;display:flex;align-items:center;gap:14px;background:linear-gradient(180deg,var(--gold),var(--gold2));color:#2b1a00;padding:12px 20px;border-radius:18px;box-shadow:0 10px 40px #000a,0 0 30px var(--gold)99;font-weight:800;transition:transform .45s cubic-bezier(.2,1.4,.4,1);max-width:92vw}
   #miToast.show{transform:translate(-50%,0);animation:toastPulse 1s ease-in-out 3}
   #miToast b{font-size:44px;line-height:1} #miToast small{font-weight:600;opacity:.8}
   @keyframes toastPulse{50%{box-shadow:0 10px 40px #000a,0 0 55px #fff}}
-  .chip.ult{background:linear-gradient(180deg,#ffd24a,#ff9f1c)!important;color:#2b1a00!important;border-color:#fff!important;text-decoration:none!important;opacity:1!important;animation:chipUlt 1s ease-in-out infinite;z-index:1}
+  .chip.ult{background:linear-gradient(180deg,var(--gold),var(--gold2))!important;color:#2b1a00!important;border-color:#fff!important;text-decoration:none!important;opacity:1!important;animation:chipUlt 1s ease-in-out infinite;z-index:1}
   .chip.ult::after{content:""!important}
-  @keyframes chipUlt{50%{transform:scale(1.18);box-shadow:0 0 16px #ffd24a}}
+  @keyframes chipUlt{50%{transform:scale(1.18);box-shadow:0 0 16px var(--gold)}}
   .carton .chip{min-width:0;padding:9px 0;font-size:clamp(13px,4.2vw,18px);border-radius:8px}
   .chip.vac{background:#ffffff0d;border-color:#ffffff14;box-shadow:none;font-size:12px;opacity:.35}
   .chip{position:relative;min-width:46px;text-align:center;padding:10px 8px;border-radius:10px;background:linear-gradient(180deg,#b388ff,#7e57c2);color:#fff;border:2px solid #e3d4ff;font-weight:900;font-size:18px;box-shadow:0 3px 8px #0006;transition:.3s}
@@ -65,12 +67,16 @@
   .chip.on::after{content:"✕";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#ff5c7a;font-size:30px;font-weight:900;text-decoration:none;opacity:.85}
   .note{color:var(--muted);font-size:12px;margin-top:6px}
   #banner{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#000a;z-index:20;text-align:center}
-  #banner div{font-size:min(18vw,90px);font-weight:900;color:var(--gold);text-shadow:0 0 30px #ff9f1c;animation:pop .6s}
+  #banner div{font-size:min(18vw,90px);font-weight:900;color:var(--gold);text-shadow:0 0 30px var(--gold2);animation:pop .6s}
   summary{cursor:pointer;color:var(--gold);font-weight:700}
+  @media(max-width:480px){h1{font-size:15px;letter-spacing:.06em}.estrella{margin:0 .2em}}
 </style>
+<link rel="stylesheet" href="gala.css?v=20261210h">
+<script>(function(){var q=(location.search.match(/[?&]estilo=(gala|fiesta)/)||[])[1],e;try{if(q)localStorage.setItem("estilo",q);e=localStorage.getItem("estilo")}catch(x){}e=q||e||"fiesta";window.ESTILO=e;document.documentElement.setAttribute("data-estilo",e);if(e==="fiesta")document.write('<link rel="stylesheet" href="fiesta.css?v=2">');window.cambiarEstilo=function(){try{localStorage.setItem("estilo",e==="fiesta"?"gala":"fiesta")}catch(x){}var u=location.pathname+location.search.replace(/[?&]estilo=[a-z]*/,"");location.href=u}})()</script>
+<link rel="preload" href="fonts/Cinzel.woff2" as="font" type="font/woff2" crossorigin>
 </head>
 <body>
-<h1>🎆 Bingo de Nochevieja 🎆</h1>
+<h1><svg class="estrella" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1l2.2 7.3L22 12l-7.8 3.7L12 23l-2.2-7.3L2 12l7.8-3.7z"/></svg>Bingo de Nochevieja<svg class="estrella" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1l2.2 7.3L22 12l-7.8 3.7L12 23l-2.2-7.3L2 12l7.8-3.7z"/></svg></h1>
 <div class="status" id="status">Conectando…</div>
 
 <div class="card ballwrap">
@@ -108,7 +114,7 @@
 <script src="datos.js"></script>
 <script src="bolillero.js?v=20261210b"></script>
 <script src="bolahistorias.js?v=20261210b"></script>
-<script src="efectos.js?v=20261210f"></script>
+<script src="efectos.js?v=20261210h"></script>
 <script src="fotos.js?v=20261209c"></script>
 <script>
 "use strict";
@@ -151,12 +157,17 @@ $("mine").value=mine.join(", ");
 $("mine").oninput=()=>{ mine=[...new Set(($("mine").value.match(/\d+/g)||[]).map(Number).filter(n=>n>=1&&n<=90))]; saveMine(); draw(false); };
 
 let HIST={set(){}}; try{ HIST=Bolillero.history($("hist")); }catch(e){}
+const DEC_COLS=["#e53935","#fb8c00","#fdd835","#43a047","#00acc1","#1e88e5","#5e35b1","#d81b60","#6d4c41"];
+function setBC(el,n){ const h=DEC_COLS[Math.min(8,Math.floor((n-1)/10))], v=parseInt(h.slice(1),16), r=v>>16, g=(v>>8)&255, b=v&255, mix=(k,t)=>Math.round(k+(t-k)*0.55);
+  el.style.setProperty("--bc",h); el.style.setProperty("--bl",`rgb(${mix(r,255)},${mix(g,255)},${mix(b,255)})`); el.style.setProperty("--bd",`rgb(${Math.round(r*.45)},${Math.round(g*.45)},${Math.round(b*.45)})`); el.style.setProperty("--b5",`rgba(${r},${g},${b},.55)`); }
+function clearBC(el){ ["--bc","--bl","--bd","--b5"].forEach(k=>el.style.removeProperty(k)); }
 function draw(pop){
   document.querySelectorAll(".cell").forEach(c=>c.classList.remove("on","mine"));
   called.forEach(n=>$("c"+n).classList.add("on"));
   mine.forEach(n=>$("c"+n).classList.add("mine"));
   const last=called[called.length-1];
   $("ball").textContent=last||"?";
+  if(last)setBC($("ball"),last); else clearBC($("ball"));
   $("nick").textContent=last?cap(nick(acc,last)):"";
   if(pop){const b=$("ball");b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")}
   HIST.set(called,pop);
@@ -208,7 +219,7 @@ function avisoMio(n){
 }
 let stOk=false, stTxt="", nFotos=0, nPuz=0;
 function setStatus(ok,txt){ if(arguments.length){ stOk=ok; stTxt=txt||""; } pintaStatus(); }
-function pintaStatus(){ $("status").innerHTML=`<b class="${stOk?"ok":"bad"}">${stOk?"● En directo":"● Sin conexión"}</b> ${stTxt}${wl?" · 🔆 pantalla encendida":" · 🔅 pantalla puede apagarse"}${(nFotos||nPuz)?` · 📷 ${nFotos} fotos${nPuz?", puzzle":""}`:""}`; }
+function pintaStatus(){ $("status").innerHTML=`<b class="${stOk?"ok":"bad"}">${stOk?"● En directo":"● Sin conexión"}</b> ${stTxt}${wl?" · 🔆 pantalla encendida":" · 🔅 pantalla puede apagarse"} · <a href="#" onclick="cambiarEstilo();return false" style="color:var(--gold)">🎨 estilo</a>${(nFotos||nPuz)?` · 📷 ${nFotos} fotos${nPuz?", puzzle":""}`:""}`; }
 // Que la pantalla no se apague mientras juegas
 let wl=null;
 async function pedirWL(){ try{ if("wakeLock" in navigator && !document.hidden && !wl){ wl=await navigator.wakeLock.request("screen"); wl.addEventListener("release",()=>{ wl=null; pintaStatus(); }); pintaStatus(); } }catch(e){ pintaStatus(); } }

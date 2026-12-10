@@ -57,7 +57,7 @@
 #fx.on{display:flex} #fx.vis{opacity:1}
 #fx canvas{position:absolute;inset:0;width:100%;height:100%}
 #fx .fx-in{position:relative;display:flex;flex-direction:column;align-items:center;gap:1.5vmin;text-align:center;pointer-events:none}
-#fx .fx-top{font-size:4vmin;letter-spacing:.6vmin;color:#ffd24a;font-weight:800;text-transform:uppercase;text-shadow:0 0 2vmin #ff9f1c;opacity:0;transition:opacity .4s}
+#fx .fx-top{font-family:var(--f-display,Georgia,serif);font-size:4vmin;letter-spacing:.6vmin;color:var(--gold,#f0d58a);font-weight:800;text-transform:uppercase;text-shadow:0 0 2vmin #ff9f1c;opacity:0;transition:opacity .4s}
 #fx .fx-in.shown .fx-top{opacity:1}
 #fx.cine{background:#05040a;-webkit-backdrop-filter:none;backdrop-filter:none}
 #fx.cine .fx-in{position:absolute;inset:0;justify-content:space-between;padding:5vmin 0 6vmin;gap:0}
@@ -66,14 +66,14 @@
 #fx.cine .fx-nick{font-size:8vmin;margin:0;text-shadow:0 .5vmin 2.4vmin #000,0 0 1vmin #000}
 #fx canvas.cinecv{z-index:0}
 #fx .fx-cap{display:none}
-#fx.cine .fx-cap{display:block;position:absolute;top:12vmin;left:5vw;right:5vw;text-align:center;font-size:5.2vmin;font-weight:800;color:#fff;line-height:1.15;opacity:0;transition:opacity .35s;text-shadow:0 .4vmin 1.6vmin #000,0 0 .8vmin #000;font-style:italic}
+#fx.cine .fx-cap{font-family:var(--f-body,system-ui,sans-serif);display:block;position:absolute;top:12vmin;left:5vw;right:5vw;text-align:center;font-size:5.2vmin;font-weight:800;color:#fff;line-height:1.15;opacity:0;transition:opacity .35s;text-shadow:0 .4vmin 1.6vmin #000,0 0 .8vmin #000;font-style:italic}
 #fx.cine .fx-cap.on{opacity:1}
-#fx.cine .fx-cap.tit{font-size:8vmin;font-style:normal;font-weight:900;letter-spacing:.5vmin;color:#ffd24a;text-transform:uppercase;text-shadow:0 .5vmin 2vmin #000,0 0 3vmin #b45f06}
+#fx.cine .fx-cap.tit{font-family:var(--f-display,Georgia,serif);font-size:8vmin;font-style:normal;font-weight:900;letter-spacing:.5vmin;color:var(--gold,#f0d58a);text-transform:uppercase;text-shadow:0 .5vmin 2vmin #000,0 0 3vmin #b45f06}
 #fx.cine .fx-in.shown .nl{opacity:0;transform:translateY(3vmin)}
 #fx.cine .fx-in.alive .nl{opacity:1;transform:none}
 #fx .fx-ball{position:relative;width:56vmin;height:56vmin;display:flex;align-items:center;justify-content:center;opacity:0;transform:scale(0)}
 #fx .fx-ball.enter{animation:fxIn .75s cubic-bezier(.2,1.5,.4,1) both}
-#fx .sphere{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 32% 28%,var(--bl,#fff) 0%,var(--bl,#ffe9a3) 12%,var(--bc,#ffd24a) 48%,var(--bd,#ff9f1c) 100%);
+#fx .sphere{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 32% 28%,var(--bl,#fff) 0%,var(--bl,#ffe9a3) 12%,var(--bc,var(--gold,#f0d58a)) 48%,var(--bd,#ff9f1c) 100%);
   box-shadow:0 0 12vmin var(--b8,#ff9f1caa),inset -3vmin -4vmin 8vmin #0003}
 #fx .fx-ball.st{opacity:1;transform:none}
 #fx .fx-ball.st:not(.alive) .chars{visibility:hidden}
@@ -81,10 +81,10 @@
 #fx .fx-ball.st .sphere::after{content:attr(data-n);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:var(--nfs,19vmin);color:#1a1208;font-family:ui-rounded,system-ui,sans-serif}
 #fx .fx-ball.alive .sphere{animation:sphereBurst .45s ease-out forwards}
 #fx .chars{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:.04em;font-size:var(--fs,34vmin);
-  font-family:ui-rounded,"Segoe UI",system-ui,sans-serif;font-weight:900;line-height:1}
+  font-family:var(--f-display,"Cinzel",Georgia,serif);font-weight:900;line-height:1}
 #fx .ch{position:relative;display:block;width:.62em;height:.8em}
 #fx .ch .g{display:block;text-align:center;line-height:.8em;color:#2b1a00;transition:color .35s,text-shadow .35s}
-#fx .fx-ball.alive .ch .g{color:#ffd24a;text-shadow:0 .035em 0 #b45f06,0 .07em 0 #7a3f00,0 0 .22em #ff9f1c}
+#fx .fx-ball.alive .ch .g{color:var(--gold,#f0d58a);text-shadow:0 .035em 0 #b45f06,0 .07em 0 #7a3f00,0 0 .22em #ff9f1c}
 #fx .eye{position:absolute;top:.17em;width:.12em;height:.15em;background:#fff;border:.012em solid #2b1a00;border-radius:50%;opacity:0;transform:scale(0);transition:opacity .25s,transform .35s cubic-bezier(.3,1.8,.5,1);overflow:hidden}
 #fx .eye.l{left:.14em} #fx .eye.r{left:.36em}
 #fx .eye b{position:absolute;left:.03em;top:.05em;width:.055em;height:.07em;background:#1a0f00;border-radius:50%;animation:look 2.6s infinite}
@@ -96,7 +96,7 @@
 #fx .m-o .mouth{width:.08em;height:.1em;left:.27em;border:.025em solid #2b1a00;background:#5a1a00;border-radius:50%}
 #fx .m-wink .mouth{height:.1em;background:#7a1f00;border:.015em solid #2b1a00;border-radius:0 0 .2em .2em}
 #fx .m-wink .eye.r{height:.03em;top:.24em;border-radius:.02em}
-#fx .arm,#fx .leg{position:absolute;opacity:0;background:#ffd24a;border-radius:.03em;transition:opacity .3s .15s;box-shadow:0 .01em 0 #b45f06}
+#fx .arm,#fx .leg{position:absolute;opacity:0;background:var(--gold,#f0d58a);border-radius:.03em;transition:opacity .3s .15s;box-shadow:0 .01em 0 #b45f06}
 #fx .fx-ball.alive .arm,#fx .fx-ball.alive .leg{opacity:1}
 #fx .arm{top:.3em;width:.2em;height:.045em;transform-origin:50% 50%}
 #fx .arm.l{left:-.17em;transform-origin:100% 50%;animation:armL .55s ease-in-out infinite alternate}
@@ -113,7 +113,7 @@
 #fx .hat{top:-.2em;left:50%;font-size:.3em;transform:translateX(-50%) rotate(-10deg);animation:hatBob .6s ease-in-out infinite alternate}
 #fx .shades{top:.13em;left:50%;font-size:.34em;transform:translateX(-50%)}
 #fx .drop{top:.08em;left:.55em;font-size:.16em;animation:dropFall 1s infinite}
-#fx .fx-nick{font-size:7vmin;font-weight:900;color:#fff;max-width:94vw;line-height:1.15;min-height:1.2em;text-shadow:0 0 3vmin #ff9f1c;margin-top:2.5vmin}
+#fx .fx-nick{font-family:var(--f-display,Georgia,serif);font-size:7vmin;font-weight:900;color:#fff;max-width:94vw;line-height:1.15;min-height:1.2em;text-shadow:0 0 3vmin #ff9f1c;margin-top:2.5vmin}
 #fx .nl{display:inline-block;opacity:0;transform:translateY(3vmin);transition:opacity .35s,transform .35s}
 #fx .fx-in.shown .nl{opacity:1;transform:none}
 #fx .fx-in.alive .nl{animation:nlWave 1.3s ease-in-out infinite}
@@ -162,7 +162,7 @@
 @keyframes favZoom{to{transform:scale(1.14)}}
 #fx .favcap{position:absolute;left:0;right:0;bottom:5vmin;z-index:7;text-align:center;color:#fff;font:800 6vmin "Bradley Hand","Segoe Script","Comic Sans MS",cursive;text-shadow:0 .4vmin 1.6vmin #000,0 0 3vmin #000;opacity:0;transition:opacity .6s .6s;padding:0 4vmin}
 #fx .favcap.in{opacity:1}
-#fx .favbig{position:absolute;z-index:6;width:46vmin;background:#fff;padding:1.6vmin 1.6vmin 0;border-radius:.8vmin;box-shadow:0 2vmin 7vmin #000b,0 0 8vmin #ffd24a77;top:50%;pointer-events:none;opacity:0}
+#fx .favbig{position:absolute;z-index:6;width:46vmin;background:#fff;padding:1.6vmin 1.6vmin 0;border-radius:.8vmin;box-shadow:0 2vmin 7vmin #000b,0 0 8vmin var(--gold,#f0d58a)77;top:50%;pointer-events:none;opacity:0}
 #fx .favbig img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
 #fx .favbig span{display:block;font:700 4vmin "Bradley Hand","Segoe Script","Comic Sans MS",cursive;color:#222;text-align:center;padding:1.2vmin .5vmin 1.6vmin;min-height:2.4em;line-height:1.1}
 #fx .favbig .tape{position:absolute;top:-2.2vmin;left:50%;width:14vmin;height:4vmin;margin-left:-7vmin;background:rgba(255,236,150,.85);transform:rotate(-3deg)}
@@ -171,8 +171,8 @@
 #fx .favbig.r.in{opacity:1;animation:favR .9s cubic-bezier(.2,1.3,.4,1) forwards,favWob 1.6s ease-in-out .9s infinite alternate-reverse}
 @keyframes favL{to{transform:translate(0,-50%) rotate(-7deg) scale(1)}} @keyframes favR{to{transform:translate(0,-50%) rotate(7deg) scale(1)}}
 @keyframes favWob{from{margin-top:-1.5vmin}to{margin-top:1.5vmin}}
-#fx .peek img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%;border:1vmin solid #fff;box-shadow:0 1.5vmin 5vmin #000a,0 0 6vmin #ffd24a88;box-sizing:border-box}
-#fx .peek .pn{position:absolute;top:100%;margin-top:-2vmin;white-space:nowrap;background:#ffd24a;color:#2a1a00;padding:.7vmin 2.6vmin;border-radius:99px;font:800 4.6vmin system-ui,sans-serif;box-shadow:0 .8vmin 2.4vmin #0008;z-index:2}
+#fx .peek img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%;border:1vmin solid #fff;box-shadow:0 1.5vmin 5vmin #000a,0 0 6vmin var(--gold,#f0d58a)88;box-sizing:border-box}
+#fx .peek .pn{position:absolute;top:100%;margin-top:-2vmin;white-space:nowrap;background:var(--gold,#f0d58a);color:#2a1a00;padding:.7vmin 2.6vmin;border-radius:99px;font:800 4.6vmin system-ui,sans-serif;box-shadow:0 .8vmin 2.4vmin #0008;z-index:2}
 #fx .peek.l .pn{left:0} #fx .peek.r .pn{right:0}
 #fx .peek.l{left:2vmin;transform:translateX(-120%) rotate(-25deg) scale(.4)} #fx .peek.r{right:2vmin;transform:translateX(120%) rotate(25deg) scale(.4)}
 #fx .peek.l.in{opacity:1;animation:peekL .9s cubic-bezier(.2,1.4,.4,1) forwards,peekWob 1.6s ease-in-out .9s infinite alternate}
@@ -181,7 +181,7 @@
 #fx .peek.gone{animation:none!important;opacity:0!important;transition:opacity .35s,transform .45s}
 #fx .peek.l.gone{transform:translateX(-130%) rotate(-25deg) scale(.4)!important} #fx .peek.r.gone{transform:translateX(130%) rotate(25deg) scale(.4)!important}
 #fx .peek.big{width:40vmin;height:40vmin;margin-top:-20vmin}
-#fx .peek.big img{border-color:#ffd24a;box-shadow:0 2vmin 7vmin #000b,0 0 10vmin #ffd24a}
+#fx .peek.big img{border-color:var(--gold,#f0d58a);box-shadow:0 2vmin 7vmin #000b,0 0 10vmin var(--gold,#f0d58a)}
 #fx .peek.big .pn{font-size:6.4vmin}
 #fx .peek.big.in{animation-name:peekL,peekWobB} #fx .peek.r.big.in{animation-name:peekR,peekWobB}
 @keyframes peekWobB{from{margin-top:-22vmin}to{margin-top:-17.5vmin}}
@@ -222,7 +222,7 @@
     if (cineP || cineSlow) return cineP;
     try {
       build(); const c = document.createElement("canvas"); c.className = "cinecv"; root.insertBefore(c, root.firstChild); cineCv = c;
-      cineP = import("./cine/cine.js?v=20261210f").then(m => { cineI = m.createCine(c, { width: innerWidth, height: innerHeight, bars: 0, pixelRatio: 1, number: 34 }); cineI.warm(); return cineI; })
+      cineP = import("./cine/cine.js?v=20261210h").then(m => { cineI = m.createCine(c, { width: innerWidth, height: innerHeight, bars: 0, pixelRatio: 1, number: 34 }); cineI.warm(); return cineI; })
         .catch(e => { cineP = null; cineI = null; if (cineCv) { cineCv.remove(); cineCv = null; } console.warn("[cine]", e); });
     } catch (e) { console.warn("[cine]", e); }
     return cineP;

@@ -1,0 +1,37 @@
+/* ==== Variante «FIESTA COLORIDA» — se activa con ?estilo=fiesta (prueba para comparar con la Gala) ==== */
+@font-face{font-family:"Fredoka";src:url(fonts/Fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
+:root{
+  --bg:#1a0838; --bg2:#2b0f5c; --panel:#2a1458; --panel2:#3b1d7a; --line:#ffffff2e;
+  --gold:#ffd84a; --gold2:#ff8a1f; --gold3:#b34a00; --champ:#fff3b0;
+  --text:#fff7ff; --muted:#c9b6ff; --ok:#3ddc97; --bad:#ff4f7b; --wine:#d6246e;
+  --f-display:"Fredoka","Nunito Sans",ui-rounded,system-ui,sans-serif;
+  --glow:0 0 26px #ff4fd855;
+}
+body{background:
+  radial-gradient(700px 500px at 8% 0%,#ff2fa055,transparent 60%),
+  radial-gradient(800px 600px at 95% 10%,#17c6ff44,transparent 60%),
+  radial-gradient(900px 700px at 50% 110%,#ffb40033,transparent 60%),
+  linear-gradient(180deg,var(--bg2),var(--bg)) fixed}
+body::before{opacity:.9;background:
+  radial-gradient(3px 3px at 12% 18%,#ffd84a,transparent),radial-gradient(3px 3px at 78% 12%,#ff4fd8,transparent),
+  radial-gradient(3px 3px at 88% 60%,#17c6ff,transparent),radial-gradient(3px 3px at 30% 82%,#3ddc97,transparent),radial-gradient(3px 3px at 55% 40%,#ffd84a,transparent),
+  radial-gradient(3px 3px at 65% 90%,#ff4fd8,transparent),radial-gradient(3px 3px at 5% 55%,#17c6ff,transparent)}
+h1{letter-spacing:.04em;text-transform:none;font-weight:700;color:var(--gold);text-shadow:0 3px 0 #b34a00,0 0 26px #ff4fd899}
+.estrella{fill:#ff4fd8;filter:drop-shadow(0 0 8px #ff4fd8)}
+.card{background:linear-gradient(180deg,#3b1d7acc,#2a1458cc);border:2px solid #ffffff22;border-radius:26px;box-shadow:0 12px 40px #0008,inset 0 2px 0 #ffffff22}
+button{border-radius:999px;font-weight:700;background:linear-gradient(180deg,#ffe879,#ffb02e);box-shadow:0 4px 0 #b34a00,0 8px 18px #0007;letter-spacing:.01em}
+button.sec{background:linear-gradient(180deg,#5b2fb5,#42218a);border:2px solid #ffffff33;box-shadow:0 4px 0 #1a0838,0 8px 18px #0007}
+button.bingo{background:linear-gradient(180deg,#ff5fa3,#d6246e);box-shadow:0 4px 0 #7a0f3b,0 8px 18px #0007}
+button.linea{background:linear-gradient(180deg,#5af0b4,#17a874);box-shadow:0 4px 0 #0b5c42,0 8px 18px #0007}
+button.big{text-transform:none;letter-spacing:.02em}
+.cell{border-radius:14px;background:#ffffff18;color:#ffffffaa;border:0;font-weight:600}
+.last span{border-color:#ff4fd8;background:var(--panel2)}
+summary{color:var(--gold);letter-spacing:.01em}
+details.pers{border:2px dashed #ff4fd8;background:#ff4fd810}
+.persModo button.act{outline:3px solid #ff4fd8;background:#ff4fd833;color:#fff}
+input[type=checkbox]{border-color:#ff4fd8;border-radius:50%}
+input[type=checkbox]:checked{background:linear-gradient(180deg,#ffe879,#ff8a1f)}
+select,input[type=text],input[type=number],textarea{background:#1a0838;border:2px solid #ffffff2e;border-radius:14px}
+.bannerLocal{background:linear-gradient(180deg,#ff5fa3,#d6246e);text-transform:none;border:3px solid var(--gold)}
+#cantoOv .cbx{background:linear-gradient(180deg,#3b1d7a,#1a0838);border:3px solid #ff4fd8;box-shadow:0 0 60px #ff4fd877}
+#cantoOv h2{text-transform:none;color:var(--gold)}

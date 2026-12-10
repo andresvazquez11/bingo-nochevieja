@@ -6,14 +6,14 @@
 <title>Bingo de Nochevieja</title>
 <style>
   :root{
-    --bg:#0e0a1f; --panel:#1a1336; --panel2:#251b4d; --gold:#ffd24a; --gold2:#ff9f1c;
+    --bg:#0e0a1f; --panel:#1a1336; --panel2:#251b4d; --gold:var(--gold); --gold2:var(--gold2);
     --text:#f6f2ff; --muted:#a79fcf; --ok:#3ddc97; --bad:#ff5c7a;
   }
   *{box-sizing:border-box}
   body{margin:0;background:radial-gradient(1200px 700px at 50% -10%,#2b1a66 0%,var(--bg) 60%);color:var(--text);
     font-family:ui-rounded,"Segoe UI",system-ui,sans-serif;min-height:100vh}
   header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px;flex-wrap:wrap}
-  h1{margin:0;font-size:clamp(20px,3vw,34px);letter-spacing:1px;color:var(--gold);text-shadow:0 0 18px #ff9f1c66}
+  h1{margin:0;font-size:clamp(20px,3vw,34px);letter-spacing:1px;color:var(--gold);text-shadow:0 0 18px var(--gold2)66}
   .count{color:var(--muted);font-size:clamp(14px,1.6vw,20px)}
   main{display:grid;grid-template-columns:minmax(320px,1fr) minmax(360px,1.4fr);gap:16px;padding:0 20px 20px}
   @media(max-width:900px){main{grid-template-columns:1fr}}
@@ -57,13 +57,13 @@
   select,input[type=text],input[type=number]{background:var(--panel2);color:var(--text);border:1px solid #ffffff22;border-radius:10px;padding:8px 10px;font:inherit}
   input[type=range]{accent-color:var(--gold2)}
   details{margin-top:12px}
-  details.pers{border:2px solid var(--gold);border-radius:14px;padding:6px 12px 10px;background:#ffd24a12}
+  details.pers{border:2px solid var(--gold);border-radius:14px;padding:6px 12px 10px;background:var(--gold)12}
   details.pers>summary{font-size:1.15em;letter-spacing:.5px}
   details details{margin-left:8px;border-left:2px solid #ffffff22;padding-left:10px}
   .persEstado{display:block;font-size:.7em;font-weight:600;color:var(--muted)}
   details input[type=text]{max-width:100%;box-sizing:border-box}
   .persModo{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
-  .persModo button.act{outline:3px solid var(--gold);background:#ffd24a33}
+  .persModo button.act{outline:3px solid var(--gold);background:var(--gold)33}
 
   summary{cursor:pointer;color:var(--gold);font-weight:700}
   .acc{display:flex;gap:8px}
@@ -75,26 +75,30 @@
   .chk.ok{border-color:var(--ok)} .chk.bad{border-color:var(--bad);color:var(--bad)}
   #confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
   .note{font-size:12px;color:var(--muted)}
-#srvAviso{display:none;position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:2600;max-width:640px;width:calc(100% - 24px);background:#7a1020;color:#fff;border:2px solid #ffd24a;border-radius:12px;padding:14px 16px;box-shadow:0 10px 40px #000a;line-height:1.5;font-size:15px}
+#srvAviso{display:none;position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:2600;max-width:640px;width:calc(100% - 24px);background:#7a1020;color:#fff;border:2px solid var(--gold);border-radius:12px;padding:14px 16px;box-shadow:0 10px 40px #000a;line-height:1.5;font-size:15px}
 #srvAviso button{margin:8px 6px 0 0}
 #cantoOv{position:fixed;inset:0;z-index:2800;background:#000c;display:flex;align-items:center;justify-content:center;padding:16px}
-#cantoOv .cbx{background:#2a1450;border:3px solid #ffd24a;border-radius:20px;padding:26px 30px;max-width:640px;width:100%;text-align:center;box-shadow:0 0 60px #ffd24a66}
-#cantoOv .big1{font-size:72px} #cantoOv h2{margin:6px 0 10px;font-size:clamp(26px,5vw,44px);color:#ffd24a}
+#cantoOv .cbx{background:#2a1450;border:3px solid var(--gold);border-radius:20px;padding:26px 30px;max-width:640px;width:100%;text-align:center;box-shadow:0 0 60px var(--gold)66}
+#cantoOv .big1{font-size:72px} #cantoOv h2{margin:6px 0 10px;font-size:clamp(26px,5vw,44px);color:var(--gold)}
 #cantoOv .chips{margin:12px 0} #cantoOv .rowb{display:flex;gap:10px;justify-content:center;margin-top:10px;flex-wrap:wrap}
 .bannerLocal{position:fixed;top:18%;left:50%;transform:translateX(-50%);z-index:2900;background:linear-gradient(180deg,#ff5c7a,#c2185b);color:#fff;font-weight:900;font-size:clamp(28px,6vw,64px);padding:20px 36px;border-radius:24px;box-shadow:0 20px 60px #000a;animation:bnIn .5s cubic-bezier(.2,1.5,.4,1);text-align:center}
 @keyframes bnIn{from{transform:translateX(-50%) scale(.3);opacity:0}}
 </style>
+<link rel="stylesheet" href="gala.css?v=20261210h">
+<script>(function(){var q=(location.search.match(/[?&]estilo=(gala|fiesta)/)||[])[1],e;try{if(q)localStorage.setItem("estilo",q);e=localStorage.getItem("estilo")}catch(x){}e=q||e||"fiesta";window.ESTILO=e;document.documentElement.setAttribute("data-estilo",e);if(e==="fiesta")document.write('<link rel="stylesheet" href="fiesta.css?v=2">');window.cambiarEstilo=function(){try{localStorage.setItem("estilo",e==="fiesta"?"gala":"fiesta")}catch(x){}var u=location.pathname+location.search.replace(/[?&]estilo=[a-z]*/,"");location.href=u}})()</script>
+<link rel="preload" href="fonts/Cinzel.woff2" as="font" type="font/woff2" crossorigin>
 </head>
 <body>
 <canvas id="confetti"></canvas>
 <header>
-  <h1>🎆 Bingo de Nochevieja 🎆</h1>
+  <h1><svg class="estrella" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1l2.2 7.3L22 12l-7.8 3.7L12 23l-2.2-7.3L2 12l7.8-3.7z"/></svg>Bingo de Nochevieja<svg class="estrella" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1l2.2 7.3L22 12l-7.8 3.7L12 23l-2.2-7.3L2 12l7.8-3.7z"/></svg></h1>
   <div class="acc" id="accSel">
     <button class="sec" data-acc="ar">🇦🇷 Argentino</button>
     <button class="sec" data-acc="an">💃 Andaluz</button>
     <button class="sec" data-acc="ma">🍤 Marilo</button>
     <button class="sec" data-acc="mix">🎭 Mezcla</button>
   </div>
+  <button class="sec" id="btnEstilo" type="button" title="Cambiar entre estilo Fiesta y Gala" onclick="cambiarEstilo()">🎨 Estilo</button>
   <div class="count" id="count">0 / 90 bolas</div>
 </header>
 
@@ -292,7 +296,7 @@
 <script src="bolillero.js?v=20261210b"></script>
 <script type="importmap">{"imports":{"three":"./lib/three/three.module.js","three/addons/":"./lib/three/addons/"}}</script>
 <script src="bolahistorias.js?v=20261210b"></script>
-<script src="efectos.js?v=20261210f"></script>
+<script src="efectos.js?v=20261210h"></script>
 <script src="fotos/lista.js"></script>
 <script src="fotos/caras.js"></script>
 <script>window.CARAS_ALL=(window.CARAS||[]).slice();</script>
@@ -956,5 +960,6 @@ syncCaras(); fotosInfo(); restorePuzzle(); if(plan) mostrarPlan(); else planPart
 if(store.get("liveOn",false)) startLive(true);
 if(location.protocol==="http:") startLocal();
 </script>
+<script>document.getElementById("btnEstilo").textContent="🎨 "+(window.ESTILO==="fiesta"?"Fiesta → Gala":"Gala → Fiesta")</script>
 </body>
 </html>
