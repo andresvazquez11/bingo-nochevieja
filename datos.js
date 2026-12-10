@@ -11,7 +11,7 @@ const NICK_BASE={1:"el primero",7:"la suerte",11:"las piernas",12:"la docena",13
   42:"el sentido de la vida",45:"la mitad del bingo",50:"el medio siglo",69:"lo que estás pensando",77:"las dos hachas",88:"las dos bolitas",90:"el abuelo"};
 const NICK_ACC={
   ar:{13:"la mufa",15:"la quinceañera",22:"los dos cisnes"},
-  an:{15:"la niña bonita, ozú",22:"los dos patitos, miarma"}
+  an:{15:"la niña bonita, illo",22:"los dos patitos, miarma"}
 };
 NICK_ACC.ma=NICK_ACC.an;   // "ma" = Marilo (voz clonada, mismo texto andaluz)
 const nick=(acc,n)=>NICK_ACC[acc][n]||NICK_BASE[n]||"";
@@ -28,7 +28,8 @@ function ballText(acc,n){
 function andaluz(t){
   return t.replace(/c([eiéí])/gi,(m,v)=>(m[0]==="C"?"S":"s")+v)
           .replace(/z([aouáóú])/gi,(m,v)=>(m[0]==="Z"?"S":"s")+v)
-          .replace(/z\b/gi,"s").replace(/ado\b/gi,"ao").replace(/ad\b/gi,"á");
+          .replace(/z\b/gi,"s").replace(/ado\b/gi,"ao").replace(/ad\b/gi,"á")
+          .replace(/\bpara\b/g,"pa").replace(/\bnada\b/g,"ná").replace(/\btodo\b/g,"to");
 }
 // Pronunciación: «Marilo» lleva el acento en la O final (Mariló). Solo afecta a lo que se dice, no al texto en pantalla.
 const pron=t=>t.replace(/\bMarilo\b/g,"Mariló");
@@ -52,29 +53,68 @@ const P={
  },
  an:{
   start:["¡Mu buenas noches, miarma! ¡Arranca el bingo de Nochevieja! ¡Esos cartones, que nos vamos!","¡Ea, pues a jugar! ¡Que gire el bombo, quillo!"],
-  chat:["¡Ozú, qué bola más güena!","¡Atentos, que esto se pone mu bonito!","¡Venga, a ver quién canta línea!","¡Ea, otra más pa la saca!","¡Qué arte tiene este bombo, ejcohe!","¡Venga, que no se duerma nadie, hombre!","¡Ay, quillo, qué nerviosa me tienes!","¡Esa bola traía arte, eh!","¡Ni un despiste, que aquí hay mucha trampa!","¡Pa mí que esta noche hay premio gordo!",
-    "¡Ozú, qué grasia tiene esta bola, por Dió!","¡Illo, que me da un jamacuco con tanta emoción!","¡Mi arma, qué nerviosa me tenéis a to el mundo!","¡Ay, que me quedo sin uñas, quillo!","¡Que no se os olviden las uvas, que son doce y no cabe ni una más!","¡Ojo con el atragantón de las uvas, que luego viene el disgusto!","¡Esto va a acabar en fiesta flamenca, ya lo veréis!","¡Ea, ea, ea, esto se calienta!","¡Venga, ánimo, que la suerte es de quien la busca!","¡Anda que no, miarma, anda que no!","¡Qué arte tenéis todos, de verdad, qué arte!","¡Se va a liar la parda como salga la que yo me sé!","¡Mira tú qué cosa más bonita, otra bolita pa la colección!","¡Tó pa ti, bonita, tó pa ti, a ver si hay suerte!","¡Ay, mi madre, qué agobio más bonito!","¡Esto está más claro que el agua, aquí gana el que menos se lo espera!","¡Ole, ole y ole, qué noche más güena!","¡Que se acaba el año, quillo, y nosotros aquí de fiesta!","¡Hasta el moño estoy de cantar números, pero qué bien me lo paso!","¡Más contentos que unas castañuelas, así estamos!"],
+  chat:["¡Anda la osa, qué bola más güena!","¡Atentos, que esto se pone mu bonito!","¡Venga, a ver quién canta línea!","¡Ea, otra más pa la saca!","¡Qué arte tiene este bombo, ejcohe!","¡Venga, que no se duerma nadie, hombre!","¡Ay, quillo, qué nerviosa me tienes!","¡Esa bola traía arte, eh!","¡Ni un despiste, que aquí hay mucha trampa!","¡Pa mí que esta noche hay premio gordo!",
+    "¡Chiquilla, qué grasia tiene esta bola, por Dió!","¡Illo, que me da un jamacuco con tanta emoción!","¡Mi arma, qué nerviosa me tenéis a to el mundo!","¡Ay, que me quedo sin uñas, quillo!","¡Que no se os olviden las uvas, que son doce y no cabe ni una más!","¡Ojo con el atragantón de las uvas, que luego viene el disgusto!","¡Esto va a acabar en fiesta flamenca, ya lo veréis!","¡Ea, ea, ea, esto se calienta!","¡Venga, ánimo, que la suerte es de quien la busca!","¡Anda que no, miarma, anda que no!","¡Qué arte tenéis todos, de verdad, qué arte!","¡Se va a liar la parda como salga la que yo me sé!","¡Mira tú qué cosa más bonita, otra bolita pa la colección!","¡Tó pa ti, bonita, tó pa ti, a ver si hay suerte!","¡Ay, mi madre, qué agobio más bonito!","¡Esto está más claro que el agua, aquí gana el que menos se lo espera!","¡Ole, ole y ole, qué noche más güena!","¡Que se acaba el año, quillo, y nosotros aquí de fiesta!","¡Hasta el moño estoy de cantar números, pero qué bien me lo paso!","¡Más contentos que unas castañuelas, así estamos!"],
   named:["{n}, ¿tú tienes este número o te has quedao mirando al techo?","¡Ojo con {n}, que está mu callao y seguro que va ganando!","¡{n}, mira bien el cartón, miarma!","¡Atento, {n}, que te la estás perdiendo!"],
   milestone:{10:"¡Ya van diez bolas, y esto acaba de empezar, quillo!",30:"¡Treinta bolas! ¡Esto se está poniendo calentito!",45:"¡Mitad del bombo! ¡Ahora viene lo güeno!",60:"¡Sesenta bolas! ¡Aquí alguien va a cantar, lo noto!",75:"¡Setenta y cinco! ¡Ya quedan pocas, ojo!",85:"¡Último tramo! ¡Quedan cinco bolas nada más!"},
   pause:["Venga, una pausita. ¡Aprovechad pa brindar, que es Nochevieja!"],
   resume:["¡Ea, seguimos, que se enfría el bombo!"],
   linea:["¡LÍNEA! ¡Tenemos línea, miarma! ¡Que la comprueben!","¡Línea cantada! ¡Qué arte, por Dió!"],
-  bingo:["¡BINGO! ¡BINGOOO! ¡Tenemos ganador, ozú! ¡Un aplauso pa esa persona!","¡Bingo, bingo, bingo! ¡Qué locura de noche, quillo!"],
+  bingo:["¡BINGO! ¡BINGOOO! ¡Tenemos ganador, illo! ¡Un aplauso pa esa persona!","¡Bingo, bingo, bingo! ¡Qué locura de noche, quillo!"],
   end:["¡Se acabaron las bolas! ¡Feliz año nuevo, miarma!"]
  }
 };
 
+/* Más andaluz de Málaga (estilo y palabras de los recortes reales: illo, quillo, ocheli, chiquili, compadre, ficha, Casa Aranda, puchero, gotelé…). Se añaden al final para no mover los audios que ya existen. */
+P.an.chat.push(
+  "¡Illo, qué bola más buena! Le pongo un diez, y no se hable más.",
+  "¡Esta bola es un palabrón, miarma! Las cosas como son.",
+  "¡Quillo, que no me da ni tiempo a respirar con tanta bola!",
+  "¡Ocheli, atento al cartón, que esto sale ahora mismo!",
+  "¡Compadre, tacha ese número, que ya lo tienes, no me seas pardillo!",
+  "¡Chiquili, a ver si cantas línea de una vez, que me tienes en vilo!",
+  "¡Esto es más andaluz que el gotelé de casa de mi abuela!",
+  "¡Madre mía de mi vida, qué bolas más salaas hoy, quillo!",
+  "¡Ficha, que aquí se viene a jugar, y luego a tomarse un puchero, que lo sepas!",
+  "¡Y el que cante bingo, churros en Casa Aranda de mi parte, quillo!",
+  "¡Qué barbaridad, miarma, qué barbaridad! ¡Mira, mira, mira esta bola!",
+  "¡Esto sin un buen puchero no es Nochevieja, compadre, las cosas como son!");
+P.an.linea.push("¡LÍNEA, chiquili! ¡Eso es ser andaluz cerrao!","¡LÍNEA! ¡Illo, aquí hay arte, y el que diga lo contrario que se vaya a Wisconsin!");
+P.an.bingo.push("¡BINGO! ¡Qué barbaridad, quillo! ¡Esto es un andaluz cerrao de verdad!","¡BINGO, compadre! ¡Hoy se come puchero con honores!");
+
 
 // Más bromas con nombre y chistes cortos (los chistes se pregeneran: audio/<acento>/chiste<N>.mp3)
 P.ar.named.push(...["{n}, ¿estás tachando o estás soñando despierto?", "¡Epa, {n}! Si no cantás línea pronto, te mandamos a lavar los platos.", "Dicen que {n} tiene la suerte del principiante... ¡pero juega hace años!", "¡{n}, ojo, que te estoy viendo copiar el cartón del de al lado!", "Apuesto un fernet a que {n} está a un número de cantar línea.", "{n}, ¡sacá la lapicera del bolsillo, que esto no se tacha con la mente!"]);
-P.an.named.push(...["{n}, ¿estás tachando o estás en la parra, quillo?", "¡Ea, {n}! Como no cantes línea ya, te mandamos a fregar los platos.", "Dicen que {n} tiene la suerte del principiante... ¡y lleva jugando toda la vida, ozú!", "¡{n}, ojito, que te estoy viendo mirar el cartón del de al lado!", "Me juego unas gambas a que {n} está a un número de cantar línea.", "{n}, saca el boli del bolsillo, miarma, que esto no se tacha con la mente."]);
+P.an.named.push(...["{n}, ¿estás tachando o estás en la parra, quillo?", "¡Ea, {n}! Como no cantes línea ya, te mandamos a fregar los platos.", "Dicen que {n} tiene la suerte del principiante... ¡y lleva jugando toda la vida, chiquili!", "¡{n}, ojito, que te estoy viendo mirar el cartón del de al lado!", "Me juego unas gambas a que {n} está a un número de cantar línea.", "{n}, saca el boli del bolsillo, miarma, que esto no se tacha con la mente."]);
 P.ar.chiste=["¿Qué hace un cartón de bingo en el gimnasio? ¡Tachar ejercicios!", "¿Cuál es el colmo de un jugador de bingo? Que le canten el número y se quede sin voz para gritar bingo.", "Dicen que el fernet con coca da suerte en el bingo. ¡Mentira! Pero da mucha más alegría.", "Mi abuela jugaba tan despacio al bingo que cuando cantó línea ya era el año que viene.", "¿Cuál es el animal más ganador del bingo? ¡El pulpo, porque tacha con ocho brazos!", "Un tipo le dice a otro: hoy no gano ni con trampa. Y el otro le dice: ¿con cuántos cartones jugás? Con veinte. ¡Ah, entonces la trampa ya la hiciste!", "Si el bingo fuera una persona, sería mi tío: canta los números, se ríe solo y nadie sabe quién ganó.", "La suerte es muy rara: nunca llega cuando la necesitás, pero llega justo cuando te fuiste al baño.", "El siete siempre sale cuando no lo tenés. Es un número muy bromista.", "¿Por qué el bingo es tan sano? Porque se tacha de a poquito y se celebra con brindis.", "Dicen que comer doce uvas trae suerte. ¡Pero tachar doce números seguidos es un milagro!", "¿Cuál es el número más tranquilo? El cero, porque nunca se apura en salir."];
-P.an.chiste=["¿Qué hace un cartón de bingo en el gimnasio? ¡Tachar ejercicios, quillo!", "¿Cuál es el colmo de un jugador de bingo? Que le canten el número y se quede sin voz pa gritar bingo.", "Dicen que el rebujito da suerte en el bingo. ¡Mentira! Pero da mucha más alegría, miarma.", "Mi abuela jugaba tan despacio al bingo que cuando cantó línea ya era el año que viene.", "¿Cuál es el animal más ganador del bingo? ¡El pulpo, porque tacha con ocho brazos, ozú!", "Un tío le dice a otro: hoy no gano ni con trampa. Y el otro: ¿con cuántos cartones juegas? Con veinte. ¡Pues entonces la trampa ya la has hecho!", "Si el bingo fuera una persona, sería mi cuñao: canta los números, se ríe solo y nadie sabe quién ha ganao.", "La suerte es mu rara: nunca llega cuando la necesitas, pero llega justo cuando te has ido al baño.", "El siete siempre sale cuando no lo tienes. ¡Es un número mu gracioso!", "¿Por qué el bingo es tan sano? Porque se tacha poquito a poco y se celebra con una tapita.", "Dicen que comer doce uvas trae suerte. ¡Pero tachar doce números seguidos es un milagro, ejcohe!", "¿Cuál es el número más tranquilo? El cero, porque nunca tiene prisa por salir."];
+P.an.chiste=["¿Qué hace un cartón de bingo en el gimnasio? ¡Tachar ejercicios, quillo!", "¿Cuál es el colmo de un jugador de bingo? Que le canten el número y se quede sin voz pa gritar bingo.", "Dicen que el rebujito da suerte en el bingo. ¡Mentira! Pero da mucha más alegría, miarma.", "Mi abuela jugaba tan despacio al bingo que cuando cantó línea ya era el año que viene.", "¿Cuál es el animal más ganador del bingo? ¡El pulpo, porque tacha con ocho brazos, quillo!", "Un tío le dice a otro: hoy no gano ni con trampa. Y el otro: ¿con cuántos cartones juegas? Con veinte. ¡Pues entonces la trampa ya la has hecho!", "Si el bingo fuera una persona, sería mi cuñao: canta los números, se ríe solo y nadie sabe quién ha ganao.", "La suerte es mu rara: nunca llega cuando la necesitas, pero llega justo cuando te has ido al baño.", "El siete siempre sale cuando no lo tienes. ¡Es un número mu gracioso!", "¿Por qué el bingo es tan sano? Porque se tacha poquito a poco y se celebra con una tapita.", "Dicen que comer doce uvas trae suerte. ¡Pero tachar doce números seguidos es un milagro, ejcohe!", "¿Cuál es el número más tranquilo? El cero, porque nunca tiene prisa por salir."];
 
 P.ma=P.an;
 
 /* Género de los nombres: las frases que llevan adjetivos (distraído, calladito, atento…) tienen versión femenina.
    Nombres que no están en la lista (o dudosos como Ale y Oli) solo usan las frases sin género. */
+/* Recortes reales de andaluces (voces de terceros, solo para uso privado). [id, texto, favorito, tipo] tipo: "lb" = tras línea/bingo, "az" = al azar entre bolas. Los favoritos salen 4 veces más. */
+const RECORTES=[
+  ["02","Hay variables: hermano, quillo, ficha, cabeza, ocheli, chiquili, compadre. Hay un puñado.",1,"az"],
+  ["03","¿Cómo vas a decir «bro» habiéndote comido un puchero en Casa Pepa?",1,"az"],
+  ["04","¿Puede haber algo más andaluz que tener una pared de gotelé?",1,"az"],
+  ["05","Hermano, escúchame, eres andaluz, que no eres de Wisconsin, que eres andaluz.",1,"az"],
+  ["06","Que tu abuela ve «Juan y Medio».",0,"az"],
+  ["08","Madre mía, qué palabrón.",0,"lb"],
+  ["10","Rodapié es un palabrón. Las cosas como son.",0,"az"],
+  ["14","Esta está increíble, ¿vale?",0,"lb"],
+  ["15","Hoy los peces se han extinguido.",0,"az"],
+  ["16","Anzuelos perdidos, como 20 o 30. Cebos perdidos, como 20 o 30 también. Pescado, pescado. Cero.",0,"az"],
+  ["19","Ha picado, ¿eh?",0,"lb"],
+  ["25","Porque no hay nada más creativo que una mente con hambre.",1,"az"],
+  ["26","Y hacer la primera chumina que se te venga a la cabeza.",1,"az"],
+  ["27","Pero a ver, ¿acaso no es un regalo ir paseando y que te dé una bofetá el olor de un sofrito saliendo por una ventana?",1,"az"],
+  ["28","Que si huele a sofrito o al ajillo por la ventana, no busques más, porque estamos donde tenemos que estar.",0,"az"],
+  ["29","Mira, te compro unas de estas, unas Marías, las de toda la vida, las que usamos pa mojarla en el colacao.",1,"az"],
+  ["31","Mira, mira, mira, mira, mira, mira. Qué barbaridad.",1,"lb"],
+  ["32","He tenido que venir yo a recordar aquí las cosas, viejo.",0,"az"],
+  ["35","Porque en los barrios la vida no se privatiza, sino que se comparte.",0,"az"],
+  ["36","Y las cosas como son, un tendedero bien puesto es una cosa preciosa.",1,"az"]];
 const GENERO={f:["diana","marilo","berta","bea","lola","oli"],m:["andres","tomy","beni","abuelopepe","david","ale"]};
 // Menores (Ale adolescente, Oli 8, Beni y Berta 11): sin bromas de alcohol en las frases con su nombre
 const MENORES=["ale","oli","beni","berta"], NAMED_SOLO_ADULTOS={ar:[8],an:[]};
@@ -110,7 +150,7 @@ const MARILO={
     69:"Y encima lo dice con esa cara. Qué poca vergüenza."
   },
   gen:[
-    "Ozú, qué manera de decir un número. Si es que no se le entiende ni la mitad.",
+    "Anda la osa, qué manera de decir un número. Si es que no se le entiende ni la mitad.",
     "Que sí, Tomás, que sí. Pero dilo despacito, que aquí hay gente con la cabeza en la feria.",
     "Eso en Málaga se dice de otra manera, pero bueno, te perdono.",
     "Venga, repite, que me he distraído mirando el cartón de la de al lado.",
@@ -137,7 +177,7 @@ const MARILO={
     60:"Sesenta, ya queda poco. Preparaos para los gritos."
   },
   pausa:"Una pausa, que me tengo que servir un rebujito.",
-  linea:"¡LÍNEA! Ozú, ya era hora, que me estaba durmiendo.",
+  linea:"¡LÍNEA! Madre mía de mi vida, ya era hora, que me estaba durmiendo.",
   bingo:"¡BINGO! Por fin, que ya no sentía las piernas. Un aplauso pa esa persona.",
   nombres:[
     "{n}, ¿tú tienes este número o te has quedao mirando al techo?",
@@ -246,4 +286,4 @@ function catalogoInvitados(){
   return out;
 }
 
-if(typeof module!=="undefined") module.exports={words,nick,ballText,andaluz,spokenText,P,catalogo,MARILO,catalogoMarilo,INVITADOS,catalogoInvitados,GENERO,NAMED_F,generoDe,namedOk,namedText};
+if(typeof module!=="undefined") module.exports={words,nick,ballText,andaluz,spokenText,P,catalogo,MARILO,catalogoMarilo,INVITADOS,catalogoInvitados,GENERO,RECORTES,NAMED_F,generoDe,namedOk,namedText};
