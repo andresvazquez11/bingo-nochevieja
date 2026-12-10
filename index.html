@@ -151,7 +151,7 @@
           <div class="row">
             <label><input type="checkbox" id="mariloOn" checked> 🍤 Mariló interviene (correcciones, piques, recortes con su voz; también canta bolas en la mezcla)</label>
             <label>Frecuencia de Mariló: <b id="marPVal">22</b>% <input type="range" id="marP" min="0" max="100" value="22"></label>
-            <label><input type="checkbox" id="invOn" checked> 🎙️ Tomy, Diana, Andrés, Pepe, Bea, David (y Oli y Berta con su voz real) también intervienen</label>
+            <label><input type="checkbox" id="invOn" checked> 🎙️ Tomy, Diana, Andrés, Pepe, Bea, David (y Oli, Berta y Benicio con su voz real) también intervienen</label>
             <label>Cuánto entran ellos (de las veces que interviene alguien): <b id="invPVal">25</b>% <input type="range" id="invP" min="0" max="100" value="25"></label>
             <label><input type="checkbox" id="cantaInv" checked> 🎤 En la «Mezcla», también cantan números Tomy, Diana, Andrés, Pepe, Bea y David </label>
             <label>Cuántos números cantan ellos: <b id="cantPVal">40</b>% <input type="range" id="cantP" min="0" max="100" value="40"></label>
@@ -294,7 +294,7 @@
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="qrcode.js"></script>
-<script src="datos.js?v=20261211e"></script>
+<script src="datos.js?v=20261211f"></script>
 <script src="bolillero.js?v=20261210b"></script>
 <script type="importmap">{"imports":{"three":"./lib/three/three.module.js","three/addons/":"./lib/three/addons/"}}</script>
 <script src="bolahistorias.js?v=20261210b"></script>
@@ -352,12 +352,12 @@ function say(text,key,accOv){
   return new Promise(res=>{
     if(S.useAudio && key){
       const a=new Audio(key[0]==="@"?`${LOCAL}/audio/${acc}/${key.slice(1)}.mp3`:`audio/${acc}/${key}.mp3`); a.volume=S.vol; curAudio=a;
-      let fell=false; const fb=()=>{ if(fell)return; fell=true; tts(text,acc).then(res); };
-      a.onended=()=>res(); a.onerror=fb; a.play().catch(fb);
-    } else tts(text,acc).then(res);
+      let fell=false; const fb=()=>{ if(fell)return; fell=true; hablaOn(acc); tts(text,acc).then(()=>{hablaOff();res()}); };
+      a.onplaying=()=>hablaOn(acc); a.onended=()=>{hablaOff();res()}; a.onerror=fb; a.play().catch(fb);
+    } else { hablaOn(acc); tts(text,acc).then(()=>{hablaOff();res()}); }
   });
 }
-function stopVoice(){ try{speechSynthesis.cancel()}catch(e){} if(curAudio){curAudio.pause();curAudio=null} }
+function stopVoice(){ try{speechSynthesis.cancel()}catch(e){} if(curAudio){curAudio.pause();curAudio=null} hablaOff(); }
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 // Acento efectivo: en modo «Mezcla» cada bola (y su charla) sale con uno de los dos, variando sin repetir más de 2 seguidas.
 let curAcc="ar", streak=0;
@@ -378,6 +378,33 @@ function slugAudio(n){ const s=slugN(n), gen=nombresGen(), todos=[...new Set([..
   return (NOMBRES_AUDIO.includes(k)||location.protocol==="http:")?k:(gen.includes(k)?"@"+k:k); }
 function nombreKey(nm,i){ const k=slugAudio(nm); return k[0]==="@"?"@nombres/"+k.slice(1)+"_"+i:"nombres/"+k+"_"+i; }
 function playerNames(){ return S.players.split(",").map(s=>s.trim()).filter(Boolean); }
+
+/* ============ Quién habla: carita + micrófono + nombre en una esquina mientras suena su frase ============ */
+const HABLA={ma:{n:"Mariló",k:["marilo","mariloli"]},to:{n:"Tomy",k:["tomy","tommy"]},di:{n:"Diana",k:["diana"]},ad:{n:"Andrés",k:["andres"]},
+  pe:{n:"Abuelo Pepe",k:["abuelopepe","pepe"]},be:{n:"Bea",k:["bea"]},da:{n:"David",k:["david"]},ol:{n:"Oli",k:["oli"]},bt:{n:"Berta",k:["berta"]},bn:{n:"Benicio",k:["benicio","beni"]}};
+let hablaBox=null, hablaTm=null;
+function hablaCara(acc){   // una cara con el nombre que le pusiste (si no hay, solo el micrófono)
+  const h=HABLA[acc]; if(!h||!h.k) return null; const nom=store.get("carasNom",{});
+  const L=(window.CARAS_ALL||[]).filter(c=>{ const s=slugN(nom[c.u]||""); return s&&h.k.some(k=>s===k||s.startsWith(k)); });
+  if(!L.length) return null; const c=pick(L); return {u:c.u,n:nom[c.u]};
+}
+function hablaOn(acc){
+  const h=HABLA[acc]; if(!h){ hablaOff(); return; } clearTimeout(hablaTm);   // Tomás e Ismael (presentadores): no sale nada
+  if(!hablaBox){ hablaBox=document.createElement("div"); hablaBox.id="hablaBox"; document.body.appendChild(hablaBox); }
+  const c=hablaCara(acc), nombre=(c&&c.n)||h.n;
+  hablaBox.innerHTML=`<div class="hb-f">${c?`<img src="${c.u}" alt="">`:'<span class="hb-e">🎙️</span>'}<svg class="hb-m" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="var(--gold,#f0d58a)"/><rect x="9" y="4.5" width="6" height="10" rx="3" fill="#1a1530"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0M12 17v3M9 20h6" fill="none" stroke="#1a1530" stroke-width="1.6" stroke-linecap="round"/></svg></div><div class="hb-n"></div>`;
+  hablaBox.querySelector(".hb-n").textContent=nombre; hablaBox.classList.add("on");
+}
+function hablaOff(){ clearTimeout(hablaTm); hablaTm=setTimeout(()=>{ if(hablaBox) hablaBox.classList.remove("on"); },180); }
+(function(){ const st=document.createElement("style"); st.textContent=`#hablaBox{position:fixed;right:2.2vmin;bottom:2.2vmin;z-index:99990;display:flex;flex-direction:column;align-items:center;gap:.6vmin;pointer-events:none;opacity:0;transform:translateY(3vmin) scale(.85);transition:opacity .22s,transform .28s cubic-bezier(.2,1.4,.4,1)}
+#hablaBox.on{opacity:1;transform:none}
+#hablaBox .hb-f{position:relative;width:15vmin;height:15vmin;min-width:84px;min-height:84px;max-width:170px;max-height:170px;border-radius:50%;border:.7vmin solid var(--gold,#f0d58a);background:#1a1530;box-shadow:0 0 0 .4vmin #000a,0 1.2vmin 3vmin #000b,0 0 4vmin var(--gold,#f0d58a)55;animation:hbp 1.1s ease-in-out infinite alternate}
+#hablaBox img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+#hablaBox .hb-e{display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:7vmin}
+#hablaBox .hb-m{position:absolute;right:-1vmin;bottom:-.6vmin;width:5.6vmin;height:5.6vmin;min-width:34px;min-height:34px;filter:drop-shadow(0 .3vmin .6vmin #000a)}
+#hablaBox .hb-n{font-family:var(--f-display,system-ui,sans-serif);font-weight:800;font-size:max(2.6vmin,15px);color:#fff;background:#000b;border:.2vmin solid var(--gold,#f0d58a);padding:.4vmin 1.6vmin;border-radius:99px;white-space:nowrap;max-width:30vw;overflow:hidden;text-overflow:ellipsis}
+@keyframes hbp{to{transform:scale(1.045)}}
+@media (prefers-reduced-motion:reduce){#hablaBox .hb-f{animation:none}}`; document.head.appendChild(st); })();
 
 /* ============ JUEGO ============ */
 function buildBoard(){
@@ -439,7 +466,7 @@ async function drawNext(){
 /* ============ Panel para probar los audios de nosotros ============ */
 const NOM_VOZ={ma:"Mariló",to:"Tomy",di:"Diana",ad:"Andrés",ar:"Tomás",pe:"Abuelo Pepe",be:"Bea",da:"David",ol:"Oli",bt:"Berta",bn:"Benicio"};
 let audPrueba=null;
-function playClip(acc,key){ return new Promise(res=>{ const a=new Audio(`audio/${acc}/${key}.mp3`); a.volume=S.vol; audPrueba=a; a.onended=a.onerror=()=>res(); a.play().catch(()=>res()); }); }
+function playClip(acc,key){ return new Promise(res=>{ const a=new Audio(`audio/${acc}/${key}.mp3`); a.volume=S.vol; audPrueba=a; a.onplaying=()=>hablaOn(acc); a.onended=a.onerror=()=>{hablaOff();res()}; a.play().catch(()=>{hablaOff();res()}); }); }
 async function playSeq(items){ stopVoice(); if(audPrueba){audPrueba.pause();audPrueba=null} const tok=++playSeq.t; for(const [acc,key] of items){ if(tok!==playSeq.t) return; await playClip(acc,key); await wait2(350); } }
 playSeq.t=0;
 // Botón «Probar audio»: cada toque suena uno distinto al azar (recortes reales, preguntas y respuestas, frases), sin repetir hasta agotarlos
@@ -462,11 +489,25 @@ function probarAudio(){
   if(!audBolsa.length){ audBolsa=audTodos(); for(let i=audBolsa.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [audBolsa[i],audBolsa[j]]=[audBolsa[j],audBolsa[i]]; } }
   playSeq(audBolsa.pop());
 }
+function buildRecSel(box){
+  const h=document.createElement("div"); h.style.cssText="margin:.6em 0 .2em;font-weight:700"; h.textContent="🎧 Recortes de andaluces: elige cuáles salen (36)"; box.appendChild(h);
+  const n=document.createElement("div"); n.className="note"; n.textContent="▶ para oír. Elige para cada uno: No sale · Sale · ⭐ Sale 4 veces más. Se guarda solo."; box.appendChild(n);
+  const w=document.createElement("div"); box.appendChild(w);
+  RECORTES.forEach(r=>{
+    const row=document.createElement("div"); row.style.cssText="display:flex;gap:.5em;align-items:center;flex-wrap:wrap;padding:.35em 0;border-bottom:1px solid #ffffff22";
+    const b=document.createElement("button"); b.className="sec"; b.textContent="▶"; b.onclick=()=>{ stopVoice(); if(audPrueba){audPrueba.pause()} const a=new Audio(`audio/jp/${r[0]}.mp3`); a.volume=S.vol; audPrueba=a; a.play().catch(()=>{}); };
+    const sel=document.createElement("select"); [["No sale",0],["Sale",1],["⭐ Más",2]].forEach(([t,v])=>{ const o=document.createElement("option"); o.value=v; o.textContent=t; sel.appendChild(o); });
+    sel.value=recNivel(r); sel.onchange=()=>{ const o=store.get("recSel",{}); o[r[0]]=+sel.value; store.set("recSel",o); row.style.opacity=sel.value==="0"?".5":"1"; }; row.style.opacity=sel.value==="0"?".5":"1";
+    const t=document.createElement("span"); t.style.cssText="flex:1 1 14em;font-size:.85em"; t.textContent=`${r[0]} · ${r[1]}`+(r[3]==="lb"?"  (tras línea/bingo)":"");
+    row.append(b,sel,t); w.appendChild(row);
+  });
+}
 function buildAudTest(){
   const box=$("audTest"); if(!box||typeof MARILO==="undefined") return; box.innerHTML="";
   const grupo=(titulo,items)=>{ const h=document.createElement("div"); h.style.cssText="margin:.6em 0 .2em;font-weight:700"; h.textContent=titulo; box.appendChild(h);
     const w=document.createElement("div"); w.style.cssText="display:flex;flex-wrap:wrap;gap:.35em"; box.appendChild(w);
     for(const [txt,seq] of items){ const b=document.createElement("button"); b.className="sec"; b.style.cssText="font-size:.8em;text-align:left"; b.textContent="▶ "+(txt.length>46?txt.slice(0,44)+"…":txt); b.onclick=()=>playSeq(seq); w.appendChild(b); } };
+  buildRecSel(box);
   grupo("🎤 Recortes con sus voces reales",[
     ...MARILO.reales.map(r=>["Mariló: "+r.t,[["ma",r.k]]]),
     ...INVITADOS.to.reales.map(r=>["Tomy: "+r.t,[["to",r.k]]]),
@@ -501,8 +542,11 @@ function marPique(){ if(!marPiques.length) marPiques=MARILO.piques.map((_,i)=>i)
 const marOn=()=>S.marilo&&A()!=="ma";
 // Recortes reales de andaluces: audio/jp/<id>.mp3. Si el archivo no está (p. ej. en la web pública), se salta sin decir nada.
 let recUlt=[];
+// Qué recortes salen: 0 = no, 1 = sí, 2 = ⭐ (4 veces más). Por defecto, los que se eligieron al principio; se cambia en «Recortes de andaluces: elige cuáles».
+const recNivel=r=>{ const v=store.get("recSel",{})[r[0]]; return v!==undefined?v:(r[4]===0?0:(r[2]?2:1)); };
 function recElige(tipo){
-  const L=RECORTES.filter(r=>r[3]===tipo&&!recUlt.includes(r[0])), pool=(L.length?L:RECORTES.filter(r=>r[3]===tipo)).flatMap(r=>r[2]?[r,r,r,r]:[r]);
+  const act=RECORTES.filter(r=>r[3]===tipo&&recNivel(r)>0); if(!act.length) return null;
+  const L=act.filter(r=>!recUlt.includes(r[0])), pool=(L.length?L:act).flatMap(r=>recNivel(r)===2?[r,r,r,r]:[r]);
   const r=pick(pool); recUlt.push(r[0]); if(recUlt.length>5) recUlt.shift(); return r;
 }
 function playReal(id,text){
@@ -514,7 +558,7 @@ function playReal(id,text){
     next();
   });
 }
-async function recorte(tipo,prob){ if(!S.recOn||!running&&tipo==="az"||Math.random()*100>=prob) return; const r=recElige(tipo); await wait2(300); await playReal(r[0],r[1]); }
+async function recorte(tipo,prob){ if(!S.recOn||!running&&tipo==="az"||Math.random()*100>=prob) return; const r=recElige(tipo); if(!r) return; await wait2(300); await playReal(r[0],r[1]); }
 const recorteAzar=()=>recorte("az",S.recP), recorteLB=()=>recorte("lb",35);
 async function mariloBola(n,c){
   if(!S.marilo||!running||c<3) return;

@@ -114,7 +114,23 @@ const RECORTES=[
   ["31","Mira, mira, mira, mira, mira, mira. Qué barbaridad.",1,"lb"],
   ["32","He tenido que venir yo a recordar aquí las cosas, viejo.",0,"az"],
   ["35","Porque en los barrios la vida no se privatiza, sino que se comparte.",0,"az"],
-  ["36","Y las cosas como son, un tendedero bien puesto es una cosa preciosa.",1,"az"]];
+  ["36","Y las cosas como son, un tendedero bien puesto es una cosa preciosa.",1,"az"],
+  ["01","Eres andaluz cerrado, illo.",0,"az",0],
+  ["07","Dromedario, le pongo un cinco. No me gusta tanto.",0,"az",0],
+  ["09","Alcornoque. Tiene toda la cabeza un alcornoque. Esta está increíble.",0,"az",0],
+  ["11","Yo la voy a puntuar, ¿eh? Y la que más me guste la anclo.",0,"az",0],
+  ["12","Gazpacho. Croqueta. Croqueta, cuidado, ¿eh?",0,"az",0],
+  ["13","Pero furgoneta. No, no, no.",0,"az",0],
+  ["17","La pesca es paciencia.",0,"az",0],
+  ["18","Está viciado, está viciado.",0,"az",0],
+  ["20","Me gusta, me gusta, me gusta. Dura bastante más.",0,"az",0],
+  ["21","Pues ya se me ha partido. No ha durado lo que yo me esperaba.",0,"az",0],
+  ["22","Menos mal que no he ido a pescar con esta caña.",0,"az",0],
+  ["23","Mejor que yo no.",0,"az",0],
+  ["24","Pero yo tengo una pregunta: ¿cómo se remolunea en una cocina sin cocina?",0,"az",0],
+  ["30","¿Tú estás viendo alguna línea existente?",0,"az",0],
+  ["33","¿Hay algo más chivato que un tendedero?",0,"az",0],
+  ["34","Si hay muchos pijamas, malamente. Y si hay muchos uniformes, un dolor.",0,"az",0]];
 const GENERO={f:["diana","marilo","berta","bea","lola","oli"],m:["andres","tomy","beni","abuelopepe","david","ale"]};
 // Menores (Ale adolescente, Oli 8, Beni y Berta 11): sin bromas de alcohol en las frases con su nombre
 const MENORES=["ale","oli","beni","berta"], NAMED_SOLO_ADULTOS={ar:[8],an:[]};
