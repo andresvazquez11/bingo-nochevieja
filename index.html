@@ -273,7 +273,7 @@ function loadVoices(){
 }
 if("speechSynthesis" in window){ speechSynthesis.onvoiceschanged=loadVoices; loadVoices(); }
 
-function tts(text,acc){ if(acc==="ma"||acc==="to") acc="an"; else if(acc==="di") acc="ar";
+function tts(text,acc){ if(acc==="ma"||acc==="to") acc="an"; else if(acc==="di"||acc==="ad") acc="ar";
   return new Promise(res=>{
     if(!("speechSynthesis" in window)){res();return}
     const u=new SpeechSynthesisUtterance(spokenText(acc,text));
@@ -363,7 +363,7 @@ async function drawNext(){
   busy=false; render();
 }
 /* ============ Panel para probar los audios de nosotros ============ */
-const NOM_VOZ={ma:"Mariló",to:"Tomy",di:"Diana",ar:"Tomás"};
+const NOM_VOZ={ma:"Mariló",to:"Tomy",di:"Diana",ad:"Andrés",ar:"Tomás"};
 let audPrueba=null;
 function playClip(acc,key){ return new Promise(res=>{ const a=new Audio(`audio/${acc}/${key}.mp3`); a.volume=S.vol; audPrueba=a; a.onended=a.onerror=()=>res(); a.play().catch(()=>res()); }); }
 async function playSeq(items){ stopVoice(); if(audPrueba){audPrueba.pause();audPrueba=null} const tok=++playSeq.t; for(const [acc,key] of items){ if(tok!==playSeq.t) return; await playClip(acc,key); await wait2(350); } }
@@ -374,12 +374,13 @@ function audTodos(){
   const L=[];
   MARILO.reales.forEach(r=>L.push([["ma",r.k]]));
   INVITADOS.to.reales.concat(INVITADOS.di.reales).forEach((r,i)=>L.push([[i<INVITADOS.to.reales.length?"to":"di",r.k]]));
+  INVITADOS.ad.reales.forEach(r=>L.push([["ad",r.k]]));
   ["real_bulla","real_calentoncito","real_pagar","real_chisme"].forEach(k=>L.push([[k==="real_bulla"?"to":"di",k]]));
   INVITADOS.piques.forEach(([a,,b,,real],i)=>{ L.push([[a,"ip"+i+"a"],[b,real||"ip"+i+"b"]]); L.push([[a,"ip"+i+"a"],[b,real||"ip"+i+"b"]]); });
   Object.keys(MARILO.cor).forEach(n=>L.push([["ma","cor"+n]]));
   MARILO.piques.forEach((_,i)=>L.push([["ar","pq"+i+"t"],["ma","pq"+i+"m"]]));
   MARILO.gen.forEach((_,i)=>L.push([["ma","mgen"+i]]));
-  INVITADOS.to.gen.forEach((_,i)=>L.push([["to","togen"+i]])); INVITADOS.di.gen.forEach((_,i)=>L.push([["di","digen"+i]]));
+  INVITADOS.to.gen.forEach((_,i)=>L.push([["to","togen"+i]])); INVITADOS.di.gen.forEach((_,i)=>L.push([["di","digen"+i]])); INVITADOS.ad.gen.forEach((_,i)=>L.push([["ad","adgen"+i]]));
   return L;
 }
 function probarAudio(){
@@ -395,6 +396,7 @@ function buildAudTest(){
     ...MARILO.reales.map(r=>["Mariló: "+r.t,[["ma",r.k]]]),
     ...INVITADOS.to.reales.map(r=>["Tomy: "+r.t,[["to",r.k]]]),
     ...INVITADOS.di.reales.map(r=>["Diana: "+r.t,[["di",r.k]]]),
+    ...INVITADOS.ad.reales.map(r=>["Andrés: "+r.t,[["ad",r.k]]]),
     ["Tomy: Me he venido de bulla a recoger a Berta, tío.",[["to","real_bulla"]]],
     ["Diana: Dale un calentamiento, un calentoncito…",[["di","real_calentoncito"]]],
     ["Diana: No, tenés que pagar siempre.",[["di","real_pagar"]]],
@@ -405,6 +407,7 @@ function buildAudTest(){
   grupo("🍤 Mariló: comentarios y momentos",[...MARILO.gen.map((t,i)=>[t,[["ma","mgen"+i]]]),...Object.entries(MARILO.hito).map(([c,t])=>["Bola "+c+": "+t,[["ma","mhito"+c]]]),["Línea: "+MARILO.linea,[["ma","mlinea"]]],["Bingo: "+MARILO.bingo,[["ma","mbingo"]]],["Pausa: "+MARILO.pausa,[["ma","mpausa"]]]]);
   grupo("🎙️ Tomy",INVITADOS.to.gen.map((t,i)=>[t,[["to","togen"+i]]]));
   grupo("🎙️ Diana",INVITADOS.di.gen.map((t,i)=>[t,[["di","digen"+i]]]));
+  grupo("🎙️ Andrés",INVITADOS.ad.gen.map((t,i)=>[t,[["ad","adgen"+i]]]));
 }
 /* ============ MARILO: intervenciones de comedia ============ */
 let marBolsa=[];
@@ -434,7 +437,7 @@ async function mariloBola(n,c){
 let invBolsa=[];
 function invSaca(marilo){ // bolsa sin repetir con frases, recortes reales y piques de Tomy y Diana
   if(!invBolsa.length){
-    invBolsa=[...["to","di"].flatMap(q=>[...INVITADOS[q].gen.map((t,i)=>({q,k:q+"gen"+i,t})), ...INVITADOS[q].reales.map(x=>({q,k:x.k,t:x.t}))]),
+    invBolsa=[...["to","di","ad"].flatMap(q=>[...INVITADOS[q].gen.map((t,i)=>({q,k:q+"gen"+i,t})), ...INVITADOS[q].reales.map(x=>({q,k:x.k,t:x.t}))]),
       ...INVITADOS.piques.map((p,i)=>({pq:i,p}))];
     for(let i=invBolsa.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [invBolsa[i],invBolsa[j]]=[invBolsa[j],invBolsa[i]]; } }
   for(let tries=invBolsa.length;tries>0;tries--){ const x=invBolsa.pop(); if(!x.pq&&x.pq!==0) return x; if(marilo) return x; }

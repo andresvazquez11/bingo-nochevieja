@@ -32,7 +32,9 @@ function andaluz(t){
 }
 // Pronunciación: «Marilo» lleva el acento en la O final (Mariló). Solo afecta a lo que se dice, no al texto en pantalla.
 const pron=t=>t.replace(/\bMarilo\b/g,"Mariló");
-const spokenText=(acc,t)=>pron((acc==="an"||acc==="ma"||acc==="to")?andaluz(t):t);
+// Rioplatense (Andrés): «yo»→«sho», «ya»→«sha», «ll»→«sh», para que la voz clonada no suene a otro acento.
+const rioplatense=t=>t.replace(/\bll/gi,m=>m[0]==="L"?"Sh":"sh").replace(/(?<=\w)ll/g,"sh").replace(/\by(?=[aeiouáéíóú])/gi,m=>m==="Y"?"Sh":"sh");
+const spokenText=(acc,t)=>pron(acc==="ad"?rioplatense(t):(acc==="an"||acc==="ma"||acc==="to")?andaluz(t):t);
 
 // Frases (por acento). Las que llevan {n} se sustituyen por el nombre de un jugador (esas no se pregeneran).
 const P={
@@ -171,10 +173,23 @@ const INVITADOS={
     "Vos tenés que marcar el número, no mirarlo, ¿eh?",
     "Estoy con tiempo, así que sigan jugando tranquilos."],
    reales:[{k:"real_chisme",t:"Les tengo un recontra rechisme, pero chisme placa de crónica, placa roja con la musiquita que diga…"},{k:"real_calentoncito",t:"Dale un calentamiento, un calentoncito, fijate que no se te queme."}]},
+  ad:{gen:[
+    "Che, yo armé todo esto y todavía no gano ni una línea. Qué injusticia.",
+    "Mariló, más despacito con las correcciones, que el programador soy yo.",
+    "Si algo falla, la culpa es del wifi. Siempre es del wifi.",
+    "Esto lo armé con mucho cariño y un poquito de ayuda, ¿eh?",
+    "¿Escuchan eso? Es el sonido de mi cartón sin ganar, ¿viste?",
+    "Ojo, que acá todo se graba y todo se usa en vuestra contra."],
+   reales:[
+    {k:"real_chanchullos",t:"Lo podés usar para alguno de tus chanchullos."},
+    {k:"real_helicoptero",t:"O subí a todo el equipo de fútbol ahí arriba del helicóptero o podés mandar tres o cuatro nenitos que griten en inglés o una cosa de esas."},
+    {k:"real_vacaciones",t:"Qué bien le sientan las vacaciones a Tomy, ¿eh? Se lo ve descansado, tiene otra cara, mirá."},
+    {k:"real_martillo",t:"Se golpeó con un martillo un dedo y estuvo un mes y medio sin trabajar."}]},
   piques:[   // [quién, qué dice, quién contesta, qué contesta]; Marilo no puede estar si ella es la anfitriona
     ["to","En Córdoba esto se canta mejor, primo.","ma","Sí, con cuarenta y cinco grados y un salmorejo. Aquí en Málaga se canta con brisa y con boquerones."],
     ["ma","El salmorejo es sopa fría, Tomy, que lo sepas.","to","Y el espeto es pescado quemao con arena, Marilo."],
     ["di","Marilo, vos hablás raro, no se te entiende nada.","ma","Mira quién habla, la que dice «vos tenés». Anda ya."],
+    ["ma","¿Quién me ha robado el cartón?","ad","Igual eso me imagino que fue alguien que te conocía, ¿no?","real_conocia"],
     ["ma","¿Y el bingo deja dinero?","di","No, tenés que pagar siempre.","real_pagar"],
     ["ar","¿Quién se tira en tirolina?","ma","Yo no estoy pa tirarme en Superman.","real_superman"],
     ["to","¿Y por qué está todo tan barato?","ma","Por eso nadie lo coge. Por eso está en rebajas.","real_rebajas"],
@@ -189,7 +204,7 @@ const INVITADOS={
 };
 function catalogoInvitados(){
   const out=[];
-  for(const q of ["to","di"]) INVITADOS[q].gen.forEach((t,i)=>out.push({acc:q,key:q+"gen"+i,text:t}));
+  for(const q of ["to","di","ad"]) INVITADOS[q].gen.forEach((t,i)=>out.push({acc:q,key:q+"gen"+i,text:t}));
   INVITADOS.piques.forEach(([a,ta,b,tb,real],i)=>{ out.push({acc:a,key:"ip"+i+"a",text:ta}); if(!real) out.push({acc:b,key:"ip"+i+"b",text:tb}); });
   return out;
 }
