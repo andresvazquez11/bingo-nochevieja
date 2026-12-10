@@ -111,6 +111,11 @@
         <label>Animación: <b id="chatVal">40</b>%</label>
         <input type="range" id="chatty" min="0" max="100" value="40">
       </div>
+      <details>
+        <summary>🎧 Probar los audios de Mariló, Tomy y Diana</summary>
+        <div class="note">Toca para escuchar. Las parejas (pregunta y respuesta) suenan seguidas.</div>
+        <div id="audTest"></div>
+      </details>
       <details open>
         <summary>📸 Fotos de los jugadores</summary>
         <div class="row">
@@ -356,6 +361,32 @@ async function drawNext(){
   if(S.called.length>=90){ running=false; await sayPool("end"); }
   busy=false; render();
 }
+/* ============ Panel para probar los audios de nosotros ============ */
+const NOM_VOZ={ma:"Mariló",to:"Tomy",di:"Diana",ar:"Tomás"};
+let audPrueba=null;
+function playClip(acc,key){ return new Promise(res=>{ const a=new Audio(`audio/${acc}/${key}.mp3`); a.volume=S.vol; audPrueba=a; a.onended=a.onerror=()=>res(); a.play().catch(()=>res()); }); }
+async function playSeq(items){ stopVoice(); if(audPrueba){audPrueba.pause();audPrueba=null} const tok=++playSeq.t; for(const [acc,key] of items){ if(tok!==playSeq.t) return; await playClip(acc,key); await wait2(350); } }
+playSeq.t=0;
+function buildAudTest(){
+  const box=$("audTest"); if(!box||typeof MARILO==="undefined") return; box.innerHTML="";
+  const grupo=(titulo,items)=>{ const h=document.createElement("div"); h.style.cssText="margin:.6em 0 .2em;font-weight:700"; h.textContent=titulo; box.appendChild(h);
+    const w=document.createElement("div"); w.style.cssText="display:flex;flex-wrap:wrap;gap:.35em"; box.appendChild(w);
+    for(const [txt,seq] of items){ const b=document.createElement("button"); b.className="sec"; b.style.cssText="font-size:.8em;text-align:left"; b.textContent="▶ "+(txt.length>46?txt.slice(0,44)+"…":txt); b.onclick=()=>playSeq(seq); w.appendChild(b); } };
+  grupo("🎤 Recortes con sus voces reales",[
+    ...MARILO.reales.map(r=>["Mariló: "+r.t,[["ma",r.k]]]),
+    ...INVITADOS.to.reales.map(r=>["Tomy: "+r.t,[["to",r.k]]]),
+    ...INVITADOS.di.reales.map(r=>["Diana: "+r.t,[["di",r.k]]]),
+    ["Tomy: Me he venido de bulla a recoger a Berta, tío.",[["to","real_bulla"]]],
+    ["Diana: Dale un calentamiento, un calentoncito…",[["di","real_calentoncito"]]],
+    ["Diana: No, tenés que pagar siempre.",[["di","real_pagar"]]],
+    ["Diana: Les tengo un recontra rechisme…",[["di","real_chisme"]]] ]);
+  grupo("💬 Preguntas y respuestas",INVITADOS.piques.map(([a,ta,b,tb,real],i)=>[`${NOM_VOZ[a]}: ${ta}`,[[a,"ip"+i+"a"],[b,real||"ip"+i+"b"]]]));
+  grupo("🍤 Mariló corrige a Tomás",Object.entries(MARILO.cor).map(([n,t])=>["Bola "+n+": "+t,[["ma","cor"+n]]]));
+  grupo("🍤 Mariló: piques de acento",MARILO.piques.map(([ta,tm],i)=>["Tomás: "+ta+" → Mariló: "+tm,[["ar","pq"+i+"t"],["ma","pq"+i+"m"]]]));
+  grupo("🍤 Mariló: comentarios y momentos",[...MARILO.gen.map((t,i)=>[t,[["ma","mgen"+i]]]),...Object.entries(MARILO.hito).map(([c,t])=>["Bola "+c+": "+t,[["ma","mhito"+c]]]),["Línea: "+MARILO.linea,[["ma","mlinea"]]],["Bingo: "+MARILO.bingo,[["ma","mbingo"]]],["Pausa: "+MARILO.pausa,[["ma","mpausa"]]]]);
+  grupo("🎙️ Tomy",INVITADOS.to.gen.map((t,i)=>[t,[["to","togen"+i]]]));
+  grupo("🎙️ Diana",INVITADOS.di.gen.map((t,i)=>[t,[["di","digen"+i]]]));
+}
 /* ============ MARILO: intervenciones de comedia ============ */
 let marBolsa=[];
 function marSaca(){ // bolsa sin repetir: comentarios sueltos + recortes reales (Superman y rebajas entran dos veces)
@@ -396,7 +427,7 @@ async function invitado(acc){
   await say(x.t,x.k,x.q); return true;
 }
 async function mariloHito(c){ if(!marOn()||!running) return; if(MARILO.hito[c]&&Math.random()<0.7) await say(MARILO.hito[c],"mhito"+c,"ma"); }
-async function mariloLB(kind){ if(!marOn()) return; await wait2(600); await say(MARILO[kind],"m"+kind,"ma"); }
+async function mariloLB(kind){ if(!marOn()) return; await wait2(600); await say(MARILO[kind],"m"+kind,"ma"); if(Math.random()<0.4){ await wait2(300); await say("Por favor. Aleluya.","real_aleluya","ma"); } }
 const wait2=ms=>new Promise(r=>setTimeout(r,ms));
 function wait(ms){ return new Promise(r=>{ waitResolve=r; waitTimer=setTimeout(()=>{waitTimer=null;waitResolve=null;r()},ms)}); }
 function cancelWait(){ if(waitTimer){clearTimeout(waitTimer);waitTimer=null} if(waitResolve){waitResolve();waitResolve=null} }
@@ -726,6 +757,7 @@ $("btnFotoTest").onclick=()=>{ if(!photosReady()){alert("Primero carga las fotos
 $("chistesOn").checked=S.chistesOn; $("chistesOn").onchange=e=>{S.chistesOn=e.target.checked;store.set("chistesOn",S.chistesOn)};
 $("mariloOn").checked=S.marilo; $("mariloOn").onchange=e=>{S.marilo=e.target.checked;store.set("marilo",S.marilo)};
 bind("marP","marP","marPVal","num"); bind("invP","invP","invPVal","num");
+buildAudTest();
 $("invOn").checked=S.invOn; $("invOn").onchange=e=>{S.invOn=e.target.checked;store.set("invOn",S.invOn)};
 $("bromasOn").checked=S.bromasOn; $("bromasOn").onchange=e=>{S.bromasOn=e.target.checked;store.set("bromasOn",S.bromasOn)};
 function avisoServidor(faltan){

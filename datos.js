@@ -134,6 +134,7 @@ const MARILO={
     {k:"real_tonterias",t:"Vamos, a mí que no me digan tonterías.",w:1},
     {k:"real_aleluya",t:"Por favor. Aleluya.",w:1},
     {k:"real_trabajos",t:"Ya yo no voy a hacer más trabajos del colegio. Andrés, te los voy a derivar a ti.",w:1},
+    {k:"real_tirolina",t:"Yo tirolina sentá.",w:1},
     {k:"real_traumatizada",t:"Es que estoy aquí traumatizada, vamos.",w:1},
     {k:"real_imserso",t:"Es como de Imserso, como yo le digo.",w:1}
   ],
@@ -161,7 +162,7 @@ const INVITADOS={
     "Los cordobeses llegamos tarde, pero llegamos con arte.",
     "Ahora me llego yo a cantar bingo. Tardo tres minutos. Bueno, cinco.",
     "Apunta, apunta, que luego dicen que no lo dije."],
-   reales:[{k:"real_bulla",t:"Me he venido de bulla a recoger a Berta, tío."}]},
+   reales:[]},
   di:{gen:[
     "Che, tengo un chisme buenísimo, pero no lo cuento hasta que alguien cante bingo.",
     "Ojo, que yo vi quién está copiando el cartón y no voy a decir nombres. Bueno, sí.",
@@ -174,7 +175,16 @@ const INVITADOS={
     ["to","En Córdoba esto se canta mejor, primo.","ma","Sí, con cuarenta y cinco grados y un salmorejo. Aquí en Málaga se canta con brisa y con boquerones."],
     ["ma","El salmorejo es sopa fría, Tomy, que lo sepas.","to","Y el espeto es pescado quemao con arena, Marilo."],
     ["di","Marilo, vos hablás raro, no se te entiende nada.","ma","Mira quién habla, la que dice «vos tenés». Anda ya."],
-    ["ma","¿Y el bingo deja dinero?","di","No, tenés que pagar siempre.","real_pagar"],   // la respuesta es el recorte real
+    ["ma","¿Y el bingo deja dinero?","di","No, tenés que pagar siempre.","real_pagar"],
+    ["ar","¿Quién se tira en tirolina?","ma","Yo no estoy pa tirarme en Superman.","real_superman"],
+    ["to","¿Y por qué está todo tan barato?","ma","Por eso nadie lo coge. Por eso está en rebajas.","real_rebajas"],
+    ["di","Mariló, ¿qué tal el spinning?","ma","Es que estoy aquí traumatizada, vamos.","real_traumatizada"],
+    ["ar","Mariló, hay que hacer un trabajo para el colegio de Berta.","ma","Ya yo no voy a hacer más trabajos del colegio. Andrés, te los voy a derivar a ti.","real_trabajos"],
+    ["to","¿Y ese gimnasio nuevo?","ma","Es como de Imserso, como yo le digo.","real_imserso"],
+    ["di","Mariló, dicen que esto se gana por suerte…","ma","Vamos, a mí que no me digan tonterías.","real_tonterias"],
+    ["ma","¿Alguien tiene un chisme?","di","Les tengo un recontra rechisme, pero chisme placa de crónica, placa roja con la musiquita que diga…","real_chisme"],
+    ["ma","¿Cómo caliento el rebujito?","di","Dale un calentamiento, un calentoncito, fíjate que no se te queme.","real_calentoncito"],
+    ["ma","Tomy, ¿dónde estás?","to","Me he venido de bulla a recoger a Berta, tío.","real_bulla"],   // la respuesta es el recorte real
     ["to","Yo con el acento cordobés me entiendo perfectamente.","di","Y yo con el argentino, y nadie nos entiende, así que estamos iguales."]]
 };
 function catalogoInvitados(){
