@@ -112,8 +112,8 @@
         <input type="range" id="chatty" min="0" max="100" value="40">
       </div>
       <details>
-        <summary>🎧 Probar los audios de Mariló, Tomy y Diana</summary>
-        <div class="note">Toca para escuchar. Las parejas (pregunta y respuesta) suenan seguidas.</div>
+        <summary>🎧 Lista de todos los audios de Mariló, Tomy y Diana</summary>
+        <div class="note">Para oír uno al azar, usa el botón «🎧 Probar audio» de arriba. Aquí puedes elegir uno concreto; las parejas (pregunta y respuesta) suenan seguidas.</div>
         <div id="audTest"></div>
       </details>
       <details open>
@@ -136,6 +136,7 @@
           <button class="sec" id="btnFotos">📂 Cargar fotos…</button>
           <input type="file" id="fotosFile" accept="image/*" multiple style="display:none">
           <button class="sec" id="btnFotoTest">📸 Probar foto</button>
+          <button class="sec" id="btnAudioTest">🎧 Probar audio</button>
           <button class="sec" id="btnPuzzle">🧩 Nuevo puzzle</button>
           <button class="sec" id="btnCaras">👥 Elegir y nombrar caras</button>
           <button class="sec" id="btnFavs">⭐ Elegir fotos favoritas</button>
@@ -367,6 +368,24 @@ let audPrueba=null;
 function playClip(acc,key){ return new Promise(res=>{ const a=new Audio(`audio/${acc}/${key}.mp3`); a.volume=S.vol; audPrueba=a; a.onended=a.onerror=()=>res(); a.play().catch(()=>res()); }); }
 async function playSeq(items){ stopVoice(); if(audPrueba){audPrueba.pause();audPrueba=null} const tok=++playSeq.t; for(const [acc,key] of items){ if(tok!==playSeq.t) return; await playClip(acc,key); await wait2(350); } }
 playSeq.t=0;
+// Botón «Probar audio»: cada toque suena uno distinto al azar (recortes reales, preguntas y respuestas, frases), sin repetir hasta agotarlos
+let audBolsa=[];
+function audTodos(){
+  const L=[];
+  MARILO.reales.forEach(r=>L.push([["ma",r.k]]));
+  INVITADOS.to.reales.concat(INVITADOS.di.reales).forEach((r,i)=>L.push([[i<INVITADOS.to.reales.length?"to":"di",r.k]]));
+  ["real_bulla","real_calentoncito","real_pagar","real_chisme"].forEach(k=>L.push([[k==="real_bulla"?"to":"di",k]]));
+  INVITADOS.piques.forEach(([a,,b,,real],i)=>{ L.push([[a,"ip"+i+"a"],[b,real||"ip"+i+"b"]]); L.push([[a,"ip"+i+"a"],[b,real||"ip"+i+"b"]]); });
+  Object.keys(MARILO.cor).forEach(n=>L.push([["ma","cor"+n]]));
+  MARILO.piques.forEach((_,i)=>L.push([["ar","pq"+i+"t"],["ma","pq"+i+"m"]]));
+  MARILO.gen.forEach((_,i)=>L.push([["ma","mgen"+i]]));
+  INVITADOS.to.gen.forEach((_,i)=>L.push([["to","togen"+i]])); INVITADOS.di.gen.forEach((_,i)=>L.push([["di","digen"+i]]));
+  return L;
+}
+function probarAudio(){
+  if(!audBolsa.length){ audBolsa=audTodos(); for(let i=audBolsa.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [audBolsa[i],audBolsa[j]]=[audBolsa[j],audBolsa[i]]; } }
+  playSeq(audBolsa.pop());
+}
 function buildAudTest(){
   const box=$("audTest"); if(!box||typeof MARILO==="undefined") return; box.innerHTML="";
   const grupo=(titulo,items)=>{ const h=document.createElement("div"); h.style.cssText="margin:.6em 0 .2em;font-weight:700"; h.textContent=titulo; box.appendChild(h);
@@ -753,6 +772,7 @@ $("fotosFile").onchange=async e=>{
   if(r.bad) $("fotosInfo").textContent+=` (${r.bad} archivos no se pudieron leer: las fotos HEIC del iPhone hay que usarlas ya convertidas, como las de la carpeta fotos/).`;
   if(r.ok&&!Fotos.puzzleFoto()) newPuzzle(); e.target.value="";
 };
+$("btnAudioTest").onclick=probarAudio;
 $("btnFotoTest").onclick=()=>{ if(!photosReady()){alert("Primero carga las fotos.");return} Fotos.pop({ms:5000,acc:A()}); };
 $("chistesOn").checked=S.chistesOn; $("chistesOn").onchange=e=>{S.chistesOn=e.target.checked;store.set("chistesOn",S.chistesOn)};
 $("mariloOn").checked=S.marilo; $("mariloOn").onchange=e=>{S.marilo=e.target.checked;store.set("marilo",S.marilo)};
