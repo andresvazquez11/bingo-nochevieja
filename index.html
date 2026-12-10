@@ -153,7 +153,7 @@
             <label>Frecuencia de Mariló: <b id="marPVal">22</b>% <input type="range" id="marP" min="0" max="100" value="22"></label>
             <label><input type="checkbox" id="invOn" checked> 🎙️ Tomy, Diana, Andrés, Pepe, Bea, David (y Oli y Berta con su voz real) también intervienen</label>
             <label>Cuánto entran ellos (de las veces que interviene alguien): <b id="invPVal">25</b>% <input type="range" id="invP" min="0" max="100" value="25"></label>
-            <label><input type="checkbox" id="cantaInv" checked> 🎤 En la «Mezcla», también cantan números Tomy, Diana, Andrés, Pepe, Bea y David (solo en el Mac)</label>
+            <label><input type="checkbox" id="cantaInv" checked> 🎤 En la «Mezcla», también cantan números Tomy, Diana, Andrés, Pepe, Bea y David </label>
             <label>Cuántos números cantan ellos: <b id="cantPVal">40</b>% <input type="range" id="cantP" min="0" max="100" value="40"></label>
           </div>
           <div class="row">
@@ -294,7 +294,7 @@
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="qrcode.js"></script>
-<script src="datos.js?v=20261211b"></script>
+<script src="datos.js?v=20261211c"></script>
 <script src="bolillero.js?v=20261210b"></script>
 <script type="importmap">{"imports":{"three":"./lib/three/three.module.js","three/addons/":"./lib/three/addons/"}}</script>
 <script src="bolahistorias.js?v=20261210b"></script>
@@ -536,16 +536,16 @@ async function mariloBola(n,c){
 // «Mezcla»: a veces el número lo canta un invitado (Tomy, Diana, Andrés, Pepe, Bea, David) en vez del presentador. Nunca el mismo dos bolas seguidas.
 let cantorUlt=null;
 function cantorElige(n){
-  if(S.acc!=="mix"||!LOCALMODE||!S.cantaInv||persModo==="normal"||Math.random()*100>=S.cantP||typeof cantoresDe!=="function") return null;
+  if(S.acc!=="mix"||!S.cantaInv||persModo==="normal"||Math.random()*100>=S.cantP||typeof cantoresDe!=="function") return null;
   const L=cantoresDe(n).filter(c=>c.a!==cantorUlt), c=pick(L.length?L:cantoresDe(n)); cantorUlt=c.a; return c;
 }
 let invBolsa=[];
 function invSaca(marilo){ // bolsa sin repetir con frases, recortes reales y piques de Tomy y Diana
   if(!invBolsa.length){
-    const qs=LOCALMODE?["to","di","ad","pe","be","da","ol","bt","bn"]:["to","di","ad"], nuevo=q=>VOCES_NUEVAS.includes(q);
+    const qs=["to","di","ad","pe","be","da","ol","bt","bn"];
     invBolsa=[...qs.flatMap(q=>[...INVITADOS[q].gen.map((t,i)=>({q,k:q+"gen"+i,t})), ...INVITADOS[q].reales.map(x=>({q,k:x.k,t:x.t}))]),
-      ...INVITADOS.piques.map((p,i)=>({pq:i,p})).filter(x=>LOCALMODE||!(nuevo(x.p[0])||nuevo(x.p[2])))];
-    if(LOCALMODE) invBolsa.push(...invBolsa.filter(x=>x.q==="pe"||(x.pq!==undefined&&x.p.includes("pe"))));   // el abuelo Pepe sale el doble
+      ...INVITADOS.piques.map((p,i)=>({pq:i,p}))];
+    invBolsa.push(...invBolsa.filter(x=>x.q==="pe"||(x.pq!==undefined&&x.p.includes("pe"))));   // el abuelo Pepe sale el doble
     for(let i=invBolsa.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [invBolsa[i],invBolsa[j]]=[invBolsa[j],invBolsa[i]]; } }
   for(let tries=invBolsa.length;tries>0;tries--){ const x=invBolsa.pop(); if(!x.pq&&x.pq!==0) return x; if(marilo) return x; }
   return invBolsa.pop();
@@ -556,7 +556,7 @@ async function invitado(acc){
   await say(x.t,x.k,x.q); return true;
 }
 async function mariloHito(c){ if(!marOn()||!running) return; if(MARILO.hito[c]&&Math.random()<0.7) await say(MARILO.hito[c],"mhito"+c,"ma"); }
-async function oliFelicita(){ if(LOCALMODE&&S.invOn&&persModo!=="normal"&&Math.random()<0.4){ await wait2(500); await say("Felicidades, Tito Tommy.","real_felicidades","ol"); } }
+async function oliFelicita(){ if(S.invOn&&persModo!=="normal"&&Math.random()<0.4){ await wait2(500); await say("Felicidades, Tito Tommy.","real_felicidades","ol"); } }
 async function mariloLB(kind){ await oliFelicita(); if(!marOn()) return; await wait2(600); await say(MARILO[kind],"m"+kind,"ma"); if(Math.random()<0.4){ await wait2(300); await say("Por favor. Aleluya.","real_aleluya","ma"); } }
 const wait2=ms=>new Promise(r=>setTimeout(r,ms));
 function wait(ms){ return new Promise(r=>{ waitResolve=r; waitTimer=setTimeout(()=>{waitTimer=null;waitResolve=null;r()},ms)}); }
