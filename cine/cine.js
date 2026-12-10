@@ -13,7 +13,7 @@ import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { Reflector } from "three/addons/objects/Reflector.js";
 
-const COLS = ["#ff2d2d", "#ff8a00", "#ffd400", "#17b94a", "#00b8d9", "#2f7bff", "#8a3dff", "#ff2d8a", "#a0643c"];   // más vivos para que la bola destaque
+const COLS = ["#ff2d2d", "#ff8a00", "#ffd400", "#17b94a", "#00b8d9", "#2f7bff", "#8a3dff", "#ff2d8a", "#12d4b4"];   // más vivos para que la bola destaque
 const colOf = n => COLS[Math.min(8, Math.floor((n - 1) / 10))];
 const mulberry = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * t * (t * (t * 6 - 15) + 10); };
@@ -462,11 +462,12 @@ export function createCine(canvas, opts = {}) {
     // 1) la escena coloca todo
     camera.position.set(0, 1, 5); cur.upd(t); cur.cam(t); camera.position.copy(camP); camera.lookAt(camL); camera.fov = camF; camera.updateProjectionMatrix();
     // 2) plano héroe: la bola se gira hacia la cámara, foco propio y halo de su color
-    const ball = b0.p, hb = sstep(T.hero - 0.5, T.hero + 0.4, t), face = sstep(T.off + 0.5, T.hero + 0.3, t), sc = b0.mesh.scale.x;
-    if (face > 0) { dum.position.copy(ball); dum.lookAt(camera.position.x, ball.y, camera.position.z); faceQ.copy(dum.quaternion); b0.mesh.quaternion.copy(b0.q).slerp(faceQ, face); }
+    const ball = b0.p, hb = sstep(T.hero - 0.5, T.hero + 0.4, t), face = sstep(T.off - 0.7, T.off + 0.3, t), sc = b0.mesh.scale.x;
     if (hb > 0) { const ang = lerp(-0.62, 0.42, sstep(T.hero, T.end, t)), dist = 0.95 * (1 + (sc - 1) * 0.9) * lerp(1.25, 0.9, sstep(T.hero, T.end, t));
       hp.copy(ball).add(tmpB.set(Math.sin(ang) * dist, 0.16 + 0.1 * sstep(T.hero, T.end, t), Math.cos(ang) * dist)); hl.copy(ball); hl.y += 0.02;
       camera.position.lerp(hp, hb); const look = camL.clone().lerp(hl, hb); camera.lookAt(look); camera.fov = lerp(camF, lerp(27, 22, sstep(T.hero, T.end, t)), hb); camera.updateProjectionMatrix(); }
+    // la bola se gira hacia la cámara FINAL (ya con el plano héroe aplicado), enseguida y sin quedarse de lado
+    if (face > 0) { dum.position.copy(ball); dum.lookAt(camera.position.x, ball.y, camera.position.z); faceQ.copy(dum.quaternion); b0.mesh.quaternion.copy(b0.q).slerp(faceQ, face); }
     faceMs.forEach(m => { if (m.visible) m.lookAt(camera.position); }); b0.mesh.material.emissiveIntensity = 0.16 * hb;
     const col = new THREE.Color(colOf(b0.n || chosenN)); halo.material.color.copy(col); halo.material.opacity = 0.55 * hb; halo.position.copy(ball).addScaledVector(camera.position.clone().sub(ball).normalize(), -0.12); halo.scale.setScalar(0.85 * sc * (1 + 0.05 * Math.sin(t * 3)));
     heroSpot.position.copy(ball).add(tmpB.set(0.5, 1.8, 1.4)); heroSpot.target.position.copy(ball); heroSpot.intensity = 6 * hb; heroSpot.color.set(0xfff4e4);
