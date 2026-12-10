@@ -392,9 +392,11 @@ async function drawNext(){
   if(p.milestone[c]){ if(plan&&plan.tema==="polaroids"&&(c===30||c===60)&&plan.rest>=3&&photosReady()&&S.fotoOn){ plan.rest-=3; store.set("plan",plan); Fotos.collage(3,5500,A()); mostrarPlan(); } await say(p.milestone[c],"m"+c); await mariloHito(c); }
   else if(Math.random()*100<S.chatty){
     const names=S.bromasOn?playerNames():[];
-    if(names.length && Math.random()<0.4){ const nm=pick(names), acc=A(), g=generoDe(slugAudio(nm).replace("@",""));
+    if(names.length && Math.random()<0.4){ const nm=pick(names), acc=A(), sl=slugAudio(nm).replace("@",""), g=generoDe(sl);
       if(acc==="ma"){ const i=Math.floor(Math.random()*MARILO.nombres.length); await say(MARILO.nombres[i].replace("{n}",nm),nombreKey(nm,i)); }          // Mariló tiene sus propias frases con nombre
-      else { const ok=p.named.map((_,j)=>j).filter(j=>namedOk(acc,j,g)), i=pick(ok); await say(namedText(acc,i,g,nm),nombreKey(nm,i)); } }
+      else { const hob=(MARILO.perso[sl]||[]).filter(x=>x.a===acc);     // frases según lo que hace (nadador, artista…)
+        if(hob.length && Math.random()<0.5){ const h=pick(hob); await say(h.t,h.k,h.a); }
+        else { const ok=p.named.map((_,j)=>j).filter(j=>namedOk(acc,j,g,sl)), i=pick(ok); await say(namedText(acc,i,g,nm),nombreKey(nm,i)); } } }
     else if(S.chistesOn && Math.random()<0.3) await sayPool("chiste");
     else await sayPool("chat");
   }
@@ -470,7 +472,8 @@ async function mariloBola(n,c){
   if(acc==="ar" && r<0.3){ const i=marPique(), [t,m]=MARILO.piques[i]; await say(t,"pq"+i+"t","ar"); await say(m,"pq"+i+"m","ma"); return; }   // pique de acentos
   const names=S.bromasOn?playerNames():[];
   if(names.length && r<0.5){ const nm=pick(names), k=slugAudio(nm);
-    if(k==="berta" && Math.random()<0.7){ const b=pick(MARILO.berta); await say(b.t,b.k,b.a); return; }       // Berta es la hija de Mariló y Tomy
+    { const acc=A(), L=k==="berta"?MARILO.berta:(MARILO.perso[k]||[]).filter(x=>x.a===acc);       // Berta: sus padres; Beni, Ale y Oli: según lo que hacen
+      if(L.length && Math.random()<0.7){ const b=pick(L); await say(b.t,b.k,b.a); return; } }
     if(MARILO.nombresAudio[k]){ const i=Math.floor(Math.random()*MARILO.nombres.length); await say(MARILO.nombres[i].replace("{n}",MARILO.nombresAudio[k]),`nombres/${k}_${i}`,"ma"); return; } }
   const x=marSaca(); await say(x.t,x.k,"ma");
 }

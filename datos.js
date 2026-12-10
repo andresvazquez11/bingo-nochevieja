@@ -75,14 +75,16 @@ P.ma=P.an;
 
 /* Género de los nombres: las frases que llevan adjetivos (distraído, calladito, atento…) tienen versión femenina.
    Nombres que no están en la lista (o dudosos como Ale y Oli) solo usan las frases sin género. */
-const GENERO={f:["diana","marilo","berta","bea","lola"],m:["andres","tomy","beni","abuelopepe","david"]};
+const GENERO={f:["diana","marilo","berta","bea","lola","oli"],m:["andres","tomy","beni","abuelopepe","david","ale"]};
+// Menores (Ale adolescente, Oli 8, Beni y Berta 11): sin bromas de alcohol en las frases con su nombre
+const MENORES=["ale","oli","beni","berta"], NAMED_SOLO_ADULTOS={ar:[8],an:[]};
 const NAMED_F={
   ar:{0:"{n}, ¿vos tenés este número o te hacés la distraída?",3:"¡Ojo con {n}, que está calladita y seguro que va ganando!",4:"{n}, ¿estás tachando o estás soñando despierta?"},
   an:{1:"¡Ojo con {n}, que está mu calladita y seguro que va ganando!",3:"¡Atenta, {n}, que te la estás perdiendo!"}
 };
 const generoDe=slug=>GENERO.f.includes(slug)?"f":GENERO.m.includes(slug)?"m":"n";
 const accN=a=>a==="ma"?"an":a;
-const namedOk=(acc,i,g)=>g!=="n"||!(NAMED_F[accN(acc)]||{})[i];
+const namedOk=(acc,i,g,slug)=>!(MENORES.includes(slug)&&(NAMED_SOLO_ADULTOS[accN(acc)]||[]).includes(i))&&(g!=="n"||!(NAMED_F[accN(acc)]||{})[i]);
 const namedText=(acc,i,g,nombre)=>((g==="f"&&(NAMED_F[accN(acc)]||{})[i])||P[accN(acc)].named[i]).replace("{n}",nombre);
 
 // Catálogo completo de audios pregenerables: [{key, text}]. La clave es el nombre del MP3 (audio/<acento>/<key>.mp3).
@@ -156,7 +158,23 @@ const MARILO={
     {a:"ma",k:"fam_berta_0",t:"Berta, hija mía, tacha, que tu madre se lo juega todo a este cartón."},
     {a:"ma",k:"fam_berta_1",t:"Berta, si cantas línea, te dejo ver YouTube. Cinco minutitos, que luego se te queda la cara tonta."},
     {a:"to",k:"fam_berta_2",t:"Berta, que llevo toda la noche sin cantar una línea. Échame una mano."},
-    {a:"to",k:"fam_berta_3",t:"Berta, a ver si has salido a tu madre y cantas bingo a la primera."}],
+    {a:"to",k:"fam_berta_3",t:"Berta, a ver si has salido a tu madre y cantas bingo a la primera."},
+    {a:"ma",k:"fam_berta_4",t:"Berta, bailarina, tacha con ese arte que tienes, que el bingo también se baila."},
+    {a:"to",k:"fam_berta_5",t:"Berta, bailarina, ¡baila un poquito cada vez que salga tu número!"}],
+  // Frases según lo que hace cada uno (Beni y Ale nadadores, Oli artista); las dicen los presentadores (a = acento)
+  perso:{
+    beni:[{a:"ar",k:"fam_beni_ar0",t:"Beni, nadador, ¡a ver si tachás los números tan rápido como nadás los cien metros!"},
+          {a:"ar",k:"fam_beni_ar1",t:"Beni, concentrate como en la salida del bloque: ¡preparados, listos, a tachar!"},
+          {a:"an",k:"fam_beni_an0",t:"Beni, nadador, a ver si tachas los números tan rápido como nadas los cien metros, miarma."},
+          {a:"an",k:"fam_beni_an1",t:"Beni, concéntrate como en la salida del poyete: ¡preparados, listos, a tachar!"}],
+    ale:[{a:"ar",k:"fam_ale_ar0",t:"Ale, con esa brazada que tenés, ¡seguro que tachás el cartón entero sin respirar!"},
+         {a:"ar",k:"fam_ale_ar1",t:"Ale, ojo, que el bingo no tiene viraje: si te distraés, te pasan por la calle de al lado."},
+         {a:"an",k:"fam_ale_an0",t:"Ale, con esa brazada que tienes, seguro que tachas el cartón entero sin respirar."},
+         {a:"an",k:"fam_ale_an1",t:"Ale, ojo, que el bingo no tiene viraje: si te despistas, te pasan por la calle de al lado."}],
+    oli:[{a:"ar",k:"fam_oli_ar0",t:"Oli, artista, ¡dibujá una carita en cada número que tachés!"},
+         {a:"ar",k:"fam_oli_ar1",t:"Oli, ¡qué artista! Cuando termine el bingo quiero ver el cartón firmado y con dibujitos."},
+         {a:"an",k:"fam_oli_an0",t:"Oli, artista, dibuja una carita en cada número que tachas."},
+         {a:"an",k:"fam_oli_an1",t:"Oli, qué artista eres. Cuando acabe el bingo quiero ver el cartón firmado y con dibujitos."}]},
   nombresAudio:{andres:"Andrés",tomy:"Tomy",diana:"Diana",marilo:"Marilo",beni:"Beni",ale:"Ale",berta:"Berta",bea:"Bea",abuelopepe:"Abuelo Pepe",lola:"Lola",oli:"Oli",david:"David"}
 };
 // Audios de las intervenciones: [{acc, dir, key, text}] (acc = voz que lo dice; dir = carpeta dentro de audio/<acc>/)
@@ -168,6 +186,7 @@ function catalogoMarilo(){
   for(const [n,t] of Object.entries(M.hito)) out.push({acc:"ma",key:"mhito"+n,text:t});
   out.push({acc:"ma",key:"mpausa",text:M.pausa},{acc:"ma",key:"mlinea",text:M.linea},{acc:"ma",key:"mbingo",text:M.bingo});
   M.berta.forEach(b=>out.push({acc:b.a,key:b.k,text:b.t}));
+  Object.values(M.perso).flat().forEach(b=>out.push({acc:b.a,key:b.k,text:b.t}));
   for(const [slug,nom] of Object.entries(M.nombresAudio)) M.nombres.forEach((t,i)=>out.push({acc:"ma",key:`nombres/${slug}_${i}`,text:t.replace("{n}",nom)}));
   return out;
 }
