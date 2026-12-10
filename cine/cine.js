@@ -323,11 +323,131 @@ export function createCine(canvas, opts = {}) {
       faceMs.forEach((m, i) => { if (i > 4) return; const a = i * 1.3 + 2.2 + t * 0.06; place(m, Math.cos(a) * 3.4, 1.9 + Math.sin(i * 1.7) * 0.8, Math.sin(a) * 1.4 - 1.5, 0.45); }); },
     cam(t) { const a = lerp(-1.1, 0.6, sstep(0.9, 4.3, t)), r = lerp(2.6, 1.9, sstep(0.9, 4.3, t)); camP.set(Math.sin(a) * r, 1.25 + 0.15 * Math.sin(a), Math.cos(a) * r); camL.set(0, 1.2, 0); camF = 34; } };
 
-  const SCENES = { bombo: sBombo, indy: sIndy, jaws: sJaws, starwars: sStar, matrix: sMatrix };
+
+  /* ================= MÁS ESCENAS (infantiles y actuales) ================= */
+  const extras = [], reg = o => { o.visible = false; extras.push(o); return o; };
+  const skyTex = stops => { const c = document.createElement("canvas"); c.width = 4; c.height = 256; const g = c.getContext("2d"), gr = g.createLinearGradient(0, 0, 0, 256); stops.forEach(([p, col]) => gr.addColorStop(p, col)); g.fillStyle = gr; g.fillRect(0, 0, 4, 256); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
+  const sunL = reg(new THREE.DirectionalLight(0xffffff, 2.4)); sunL.position.set(3, 6, 4); scene.add(sunL);
+  const flashS = reg(new THREE.Sprite(new THREE.SpriteMaterial({ map: dotTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0, color: 0xffffff, toneMapped: false }))); scene.add(flashS);
+  const ballLight = reg(new THREE.PointLight(0xbfd8ff, 0, 7, 1.6)); scene.add(ballLight);
+  const plane = (w, h, col, rough = 0.9) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), matBox(col, rough)); m.rotation.x = -Math.PI / 2; m.receiveShadow = true; return m; };
+  const arcY = (a, b, k, h) => lerp(a, b, k) + Math.sin(k * Math.PI) * h;
+  const crowd = (t, n, f) => faceMs.forEach((m, i) => { if (i >= n) return; const p = f(i); place(m, p[0], p[1] + Math.abs(Math.sin(t * 6 + i * 1.7)) * 0.08, p[2], p[3]); });
+
+  /* --- mario --- */
+  const qC = document.createElement("canvas"); qC.width = qC.height = 128; { const g = qC.getContext("2d"); g.fillStyle = "#f6b800"; g.fillRect(0, 0, 128, 128); g.strokeStyle = "#9a5a00"; g.lineWidth = 8; g.strokeRect(4, 4, 120, 120); g.fillStyle = "#fff2b0"; g.font = "900 90px Arial"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("?", 64, 70); }
+  const qTex = new THREE.CanvasTexture(qC); qTex.colorSpace = THREE.SRGBColorSpace;
+  const marioG = reg(new THREE.Group()); scene.add(marioG);
+  const pipeM = matBox(0x1fa339, 0.45), coins = [], blocks = [];
+  { const gr = new THREE.Mesh(new THREE.BoxGeometry(16, 0.6, 12), matBox(0x7a4a22, 0.9)); gr.position.set(0, -0.3, -3); gr.receiveShadow = true; const gt = new THREE.Mesh(new THREE.BoxGeometry(16, 0.12, 12), matBox(0x4db33d, 0.8)); gt.position.set(0, 0.06, -3); gt.receiveShadow = true;
+    const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 1.1, 28), pipeM); pipe.position.set(0, 0.55, -2.4); pipe.castShadow = true; const lip = new THREE.Mesh(new THREE.CylinderGeometry(0.47, 0.47, 0.24, 28), pipeM); lip.position.set(0, 1.12, -2.4); lip.castShadow = true;
+    marioG.add(gr, gt, pipe, lip);
+    [[-1.0, 1.9], [1.0, 1.9], [0, 3.0]].forEach(([x, y]) => { const b = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 0.5), new THREE.MeshStandardMaterial({ map: qTex, roughness: 0.6 })); b.position.set(x, y, -2.5); b.userData.y0 = y; b.castShadow = true; marioG.add(b); blocks.push(b); });
+    for (let i = 0; i < 8; i++) { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.025, 20), new THREE.MeshStandardMaterial({ color: 0xffd23a, metalness: 0.8, roughness: 0.25, emissive: 0xaa7a00, emissiveIntensity: 0.5 })); c.rotation.x = Math.PI / 2; c.userData.i = i; marioG.add(c); coins.push(c); }
+    [[-5, 0.6, -7, 1.8], [4.5, 0.4, -8, 2.4], [0.5, 0.2, -11, 3]].forEach(([x, y, z, r]) => { const h = new THREE.Mesh(new THREE.SphereGeometry(r, 24, 16), matBox(0x58c448, 0.9)); h.position.set(x, y - r * 0.4, z); marioG.add(h); });
+    [[-3, 3.4, -8], [3.5, 4.0, -9]].forEach(([x, y, z]) => { for (let k = 0; k < 4; k++) { const c = new THREE.Mesh(new THREE.SphereGeometry(0.5 + (k % 2) * 0.2, 14, 10), new THREE.MeshBasicMaterial({ color: 0xffffff })); c.position.set(x + k * 0.55, y + (k % 2) * 0.2, z); marioG.add(c); } }); }
+  const mySky = skyTex([[0, "#3f84ff"], [0.6, "#9cd0ff"], [1, "#d6ecff"]]);
+  const sMario = { id: "mario", T: { off: 3.9, hero: 4.7, confetti: 5.0, end: 7.5 }, title: "🎬 SÚPER BOLA BROS",
+    caps: [{ a: 0, b: 1.6, t: "🎬 SÚPER BOLA BROS", c: "tit" }, { a: 2.2, b: 3.9, t: "«¡¡Mamma mía!! ¡Un número!»" }],
+    enter() { }, show() { marioG.visible = true; sunL.visible = true; sunL.color.set(0xfff6e0); scene.background = mySky; scene.fog = new THREE.FogExp2(0xbfe0ff, 0.02); },
+    upd(t) { const a = clamp((t - 1.3) / 1.1, 0, 1), b = clamp((t - 2.4) / 1.4, 0, 1), post = Math.max(0, t - 3.8); b0.mesh.visible = t > 1.25;
+      const y = a < 1 ? lerp(0.9, 2.5, Math.sin(a * Math.PI / 2)) : lerp(2.5, BR + 0.1, b * b) + (b >= 1 ? Math.abs(Math.sin(post * 5)) * 0.12 * Math.exp(-post * 2) : 0);
+      b0.p.set(0, y, lerp(-2.4, 0.2, sstep(0, 1, b))); b0.q.setFromEuler(new THREE.Euler(t * 2, t * 1.4, 0)); b0.mesh.position.copy(b0.p); b0.mesh.quaternion.copy(b0.q);
+      const hit = Math.max(0, Math.sin((t - 2.0) * 9)) * (t > 2.0 && t < 2.35 ? 1 : 0); blocks[2].position.y = blocks[2].userData.y0 + 0.14 * hit;
+      coins.forEach((c, i) => { const e = (t - 2.1 - i * 0.04); const k = clamp(e / 0.9, 0, 1), base = t < 2.1; c.visible = base || k < 1; if (base) c.position.set(-1.6 + i * 0.46, 1.3 + Math.sin(i * 0.9) * 0.3, -1.6); else c.position.set(-0.3 + i * 0.09, 3.0 + Math.sin(k * Math.PI) * 1.2 - k * 1.5, -2.3 + k * 1.4); c.rotation.y = t * 5 + i; c.rotation.x = Math.PI / 2; });
+      crowd(t, 3, i => { const x = lerp(-3.5, 3.5, ((t * 0.28 + i / 3) % 1)); return [x, 0.2, -1.4, 0.3]; }); },
+    cam(t) { camP.set(Math.sin(t * 0.3) * 0.3, 1.3 + 0.05 * t, 3.6); camL.set(0, 1.2, -2); camF = 38; } };
+
+  /* --- pokemon: ¡yo te elijo! --- */
+  const pokeG = reg(new THREE.Group()); scene.add(pokeG);
+  const pb = new THREE.Group(), lid = new THREE.Group(), pbTop = new THREE.Mesh(new THREE.SphereGeometry(0.2, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshPhysicalMaterial({ color: 0xe5201d, roughness: 0.25, clearcoat: 1 })), pbBot = new THREE.Mesh(new THREE.SphereGeometry(0.2, 32, 16, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), new THREE.MeshPhysicalMaterial({ color: 0xf4f4f4, roughness: 0.25, clearcoat: 1 }));
+  { pbTop.position.z = 0.2; lid.position.z = -0.2; lid.add(pbTop); pb.add(lid, pbBot); const band = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.012, 8, 40), new THREE.MeshStandardMaterial({ color: 0x111111 })); band.rotation.x = Math.PI / 2; pb.add(band);
+    const btn = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.03, 20), new THREE.MeshStandardMaterial({ color: 0xffffff })); btn.rotation.x = Math.PI / 2; btn.position.set(0, 0, 0.2); pb.add(btn); pb.traverse(o => { if (o.isMesh) o.castShadow = true; });
+    const gr = plane(30, 30, 0x3d9a3a, 0.9); const flw = new THREE.Group(); const fr = mulberry(8); for (let i = 0; i < 60; i++) { const f = new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.18, 5), matBox([0xff5a7a, 0xffd23a, 0xffffff][i % 3], 0.8)); f.position.set((fr() - .5) * 9, 0.09, (fr() - .8) * 7); flw.add(f); }
+    pokeG.add(gr, flw, pb); }
+  const pkSky = skyTex([[0, "#5aa8ff"], [0.6, "#bfe3ff"], [1, "#e8f6ff"]]);
+  const sPoke = { id: "pokemon", T: { off: 3.7, hero: 4.5, confetti: 4.8, end: 7.3 }, title: "🎬 CAZABOLAS",
+    caps: [{ a: 0, b: 1.6, t: "🎬 CAZABOLAS", c: "tit" }, { a: 1.9, b: 3.5, t: "«¡Yo te elijo… a ti!»" }],
+    enter() { }, show() { pokeG.visible = true; sunL.visible = true; sunL.color.set(0xfff2d8); scene.background = pkSky; scene.fog = new THREE.FogExp2(0xdcefff, 0.02); },
+    upd(t) { const th = clamp((t - 0.7) / 1.1, 0, 1), open = sstep(2.2, 2.5, t), gone = 1 - sstep(3.3, 3.7, t);
+      pb.visible = gone > 0.01 && t > 0.6; pb.position.set(lerp(-1.6, 0, th), th < 1 ? arcY(1.5, 0.2, th, 0.9) : 0.2 + Math.abs(Math.sin((t - 1.8) * 9)) * 0.12 * Math.exp(-(t - 1.8) * 4) * (t < 2.2 ? 1 : 0), lerp(2.2, 0.3, th));
+      pb.rotation.set(th < 1 ? t * 9 : Math.sin(t * 18) * 0.12 * (t < 2.2 ? 1 : 0), 0, 0); pb.scale.setScalar(gone); lid.rotation.x = -open * 1.7;
+      const e = sstep(2.3, 3.4, t); b0.mesh.visible = t > 2.3; b0.mesh.scale.setScalar(Math.max(0.01, e)); b0.p.set(0, lerp(0.25, 0.8, e) + (t > 3.4 ? Math.sin(t * 2.5) * 0.015 : 0), 0.3); b0.q.setFromEuler(new THREE.Euler(0, t * 2.2 * (1 - e) + t * 0.3, 0)); b0.mesh.position.copy(b0.p); b0.mesh.quaternion.copy(b0.q);
+      flashS.visible = true; flashS.position.set(0, 0.6, 0.5); flashS.scale.setScalar(3.2); flashS.material.opacity = 0.95 * Math.max(0, 1 - Math.abs(t - 2.4) / 0.35);
+      crowd(t, 4, i => [(i < 2 ? -1 : 1) * (1.7 + (i % 2) * 0.9), 0.2, -0.3 - (i % 2) * 0.4, 0.34]); },
+    cam(t) { camP.set(0, 0.95, 3.4 - 0.15 * t); camL.set(0, 0.45, 0.2); camF = 36; } };
+
+  /* --- frozen: la bola de hielo --- */
+  const frozenG = reg(new THREE.Group()); scene.add(frozenG);
+  const iceM = new THREE.MeshPhysicalMaterial({ color: 0x9fe6ff, roughness: 0.08, metalness: 0, transparent: true, opacity: 0.5, clearcoat: 1, emissive: 0x2a8cff, emissiveIntensity: 0.25 });
+  const ice = new THREE.Mesh(new THREE.IcosahedronGeometry(0.4, 0), iceM), shards = [];
+  { const sn = plane(30, 30, 0x9db8d8, 0.7); frozenG.add(sn, ice);
+    const fr = mulberry(12); for (let i = 0; i < 14; i++) { const c = new THREE.Mesh(new THREE.ConeGeometry(0.1 + fr() * 0.14, 0.7 + fr() * 1.3, 6), new THREE.MeshPhysicalMaterial({ color: 0x8fdcff, roughness: 0.1, transparent: true, opacity: 0.7, emissive: 0x1a6cff, emissiveIntensity: 0.5 })); const a = fr() * 6.283, d = 2 + fr() * 3; c.position.set(Math.cos(a) * d, 0.35 + fr() * 0.4, -0.5 + Math.sin(a) * d * 0.8 - 1.5); c.rotation.z = (fr() - .5) * 0.5; frozenG.add(c); }
+    for (let i = 0; i < 30; i++) { const m = new THREE.Mesh(new THREE.TetrahedronGeometry(0.035 + (i % 4) * 0.012), iceM); m.userData.v = new THREE.Vector3((fr() - .5) * 3, 1 + fr() * 2.4, (fr() - .5) * 3); frozenG.add(m); shards.push(m); } }
+  const snowN = 260, snowG = new THREE.BufferGeometry(), snowB = new Float32Array(snowN * 3); { const r = mulberry(31); for (let i = 0; i < snowN * 3; i += 3) { snowB[i] = (r() - .5) * 9; snowB[i + 1] = r() * 5; snowB[i + 2] = (r() - .5) * 8 - 1; } }
+  snowG.setAttribute("position", new THREE.BufferAttribute(new Float32Array(snowB), 3)); const snow = reg(new THREE.Points(snowG, new THREE.PointsMaterial({ map: dotTex, size: 0.07, transparent: true, depthWrite: false, color: 0xffffff }))); scene.add(snow);
+  const frSky = skyTex([[0, "#07102a"], [0.5, "#1c3f78"], [1, "#6fb4e8"]]);
+  const sFrozen = { id: "frozen", T: { off: 3.4, hero: 4.3, confetti: 4.6, end: 7.2 }, title: "🎬 LA BOLA DE HIELO",
+    caps: [{ a: 0, b: 1.6, t: "🎬 LA BOLA DE HIELO", c: "tit" }, { a: 1.7, b: 3.4, t: "«¡Libre soy! ¡Libre soy!»" }],
+    enter() { }, show() { frozenG.visible = true; snow.visible = true; sunL.visible = true; sunL.color.set(0x9fc8ff); sunL.intensity = 1.6; scene.background = frSky; scene.fog = new THREE.FogExp2(0x16355a, 0.035); },
+    upd(t) { const br = t >= 2.3, k = Math.max(0, t - 2.3); ice.visible = !br; ice.rotation.y = t * 0.2; shards.forEach(m => { m.visible = br && k < 2.4; const v = m.userData.v; m.position.set(v.x * k * 0.7, 0.55 + v.y * k - 3.2 * k * k, 0.3 + v.z * k * 0.7); m.rotation.set(k * 6, k * 4, 0); m.scale.setScalar(1 - sstep(1.5, 2.4, k)); });
+      const a = a2 => a2; b0.mesh.visible = true; const jit = !br && t > 1.5 ? Math.sin(t * 60) * 0.008 * (t - 1.5) : 0; b0.p.set(jit, 0.55 + (br ? Math.sin(Math.min(k, 1) * Math.PI) * 0.18 + sstep(0, 1, k) * 0.12 : 0), 0.3); b0.q.setFromEuler(new THREE.Euler(0, br ? t * 3 * Math.exp(-k) + 0.3 * t : 0.3, 0)); b0.mesh.position.copy(b0.p); b0.mesh.quaternion.copy(b0.q); void a;
+      const sp = snowG.attributes.position.array; for (let i = 0; i < snowN; i++) { sp[i * 3] = snowB[i * 3] + Math.sin(t * 0.8 + i) * 0.2; sp[i * 3 + 1] = ((snowB[i * 3 + 1] - t * (0.4 + (i % 5) * 0.12)) % 5 + 5) % 5; sp[i * 3 + 2] = snowB[i * 3 + 2]; } snowG.attributes.position.needsUpdate = true;
+      flashS.visible = true; flashS.position.set(0, 0.6, 0.6); flashS.scale.setScalar(3.6); flashS.material.color.set(0xbfeaff); flashS.material.opacity = 0.9 * Math.max(0, 1 - Math.abs(t - 2.3) / 0.3);
+      crowd(t, 4, i => [(i < 2 ? -1 : 1) * (1.5 + (i % 2) * 0.9), 0.3, -0.6 - (i % 2) * 0.3, 0.34]); },
+    cam(t) { camP.set(Math.sin(t * 0.25) * 0.25, 0.85, 3.3 - 0.2 * t); camL.set(0, 0.55, 0.3); camF = 34; } };
+
+  /* --- titanic --- */
+  const titG = reg(new THREE.Group()); scene.add(titG);
+  { const deck = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.9, 4), matBox(0x2e3340, 0.6)); deck.position.set(0, 0.45, -1.85); deck.castShadow = true; const bow = new THREE.Mesh(new THREE.ConeGeometry(0.85, 1.3, 4), matBox(0x2e3340, 0.6)); bow.rotation.set(-Math.PI / 2, 0, Math.PI / 4); bow.scale.set(0.9, 1, 1); bow.position.set(0, 0.45, 0.8); bow.castShadow = true;
+    const railM = matBox(0xe8e2d4, 0.4); const rl = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.04, 2.6), railM); rl.position.set(-0.7, 1.15, -1.6); const rr = rl.clone(); rr.position.x = 0.7; const rf = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.04, 0.04), railM); rf.position.set(0, 1.15, 0.0);
+    titG.add(deck, bow, rl, rr, rf); for (let i = 0; i < 6; i++) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.25, 6), railM); p.position.set(i < 3 ? -0.7 : 0.7, 1.02, -0.4 - (i % 3) * 1.0); titG.add(p); } }
+  const tiSky = skyTex([[0, "#2a2f66"], [0.3, "#a05a7a"], [0.46, "#ffb062"], [0.5, "#ffd9a0"], [0.52, "#8a5a50"], [1, "#2a2330"]]);
+  const sunSpr = reg(new THREE.Sprite(new THREE.SpriteMaterial({ map: dotTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, color: 0xffb870, opacity: 0.8, toneMapped: false }))); sunSpr.position.set(0, 1.4, -16); sunSpr.scale.setScalar(12); scene.add(sunSpr);
+  const updSea = t => { const a = seaPos.array; for (let i = 0; i < a.length; i += 3) a[i + 1] = waveH(seaBase[i], seaBase[i + 2], t) * 1.4; seaPos.needsUpdate = true; seaGeo.computeVertexNormals(); };
+  const sTitanic = { id: "titanic", T: { off: 3.7, hero: 4.5, confetti: 4.8, end: 7.4 }, title: "🎬 TITANIC",
+    caps: [{ a: 0, b: 1.6, t: "🎬 TITANIC", c: "tit" }, { a: 1.9, b: 3.7, t: "«¡Estoy volando, Jack!»" }],
+    enter() { }, show() { titG.visible = true; jawsG.visible = true; fin.visible = wake.visible = false; sunSpr.visible = true; sunL.visible = true; sunL.color.set(0xffc890); sunL.position.set(0, 3, -8); scene.background = tiSky; scene.fog = new THREE.FogExp2(0xa86a58, 0.03); },
+    upd(t) { updSea(t); fin.visible = wake.visible = false; titG.position.y = Math.sin(t * 1.1) * 0.03; const e = sstep(1.6, 3.6, t); b0.mesh.visible = true; b0.p.set(0, 1.4 + e * 0.25 + Math.sin(t * 2) * 0.03, 0.15 + e * 0.3); b0.q.setFromEuler(new THREE.Euler(0, t * 0.4, 0)); b0.mesh.position.copy(b0.p); b0.mesh.quaternion.copy(b0.q);
+      crowd(t, 3, i => [(i - 1) * 1.2, 2.0 + (i % 2) * 0.3, -1.6, 0.34]); },
+    cam(t) { const o = lerp(-0.6, 0.35, sstep(0.3, 3.8, t)); camP.set(Math.sin(o) * 3.8, 1.0 + 0.2 * Math.sin(t * 0.7), Math.cos(o) * 3.8 + 0.2); camL.set(0, 1.5, -0.3); camF = 36; } };
+
+  /* --- e.t.: la bola cruza la luna --- */
+  const etG = reg(new THREE.Group()); scene.add(etG);
+  { const moon = new THREE.Mesh(new THREE.SphereGeometry(3.4, 48, 32), new THREE.MeshBasicMaterial({ color: 0xfff1cf, toneMapped: false })); moon.position.set(0, 3.4, -13); etG.add(moon);
+    const mh = new THREE.Sprite(new THREE.SpriteMaterial({ map: dotTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, color: 0xffe9b0, opacity: 0.45, toneMapped: false })); mh.scale.setScalar(15); mh.position.set(0, 3.4, -13.5); etG.add(mh);
+    const hm = new THREE.MeshBasicMaterial({ color: 0x03040a }); [[-6, -1.5, -8, 4], [5.5, -1.8, -9, 4.6], [0, -2.6, -6, 3.6], [-2.5, -2.2, -4.5, 2.2]].forEach(([x, y, z, r]) => { const h = new THREE.Mesh(new THREE.SphereGeometry(r, 24, 16), hm); h.position.set(x, y, z); etG.add(h); });
+    const fr = mulberry(40); for (let i = 0; i < 22; i++) { const c = new THREE.Mesh(new THREE.ConeGeometry(0.28 + fr() * 0.2, 1.4 + fr() * 1.2, 6), hm); c.position.set((fr() - .5) * 14, 0.3, -2.5 - fr() * 5); etG.add(c); } }
+  const etSky = skyTex([[0, "#02030c"], [0.5, "#0d1a3a"], [1, "#1d3a66"]]);
+  const etPath = (u, o) => { o.set(lerp(-6, 0, sstep(0, 1, u)), 3.2 - 2.0 * Math.pow(u, 1.5) + Math.sin(u * 7) * 0.2 * (1 - u), lerp(-9, 0.3, Math.pow(u, 1.2))); return o; };
+  const sET = { id: "et", T: { off: 4.1, hero: 4.9, confetti: 5.2, end: 7.6 }, title: "🎬 LA BOLA, LLAMAR CASA",
+    caps: [{ a: 0, b: 1.8, t: "🎬 LA BOLA, LLAMAR CASA", c: "tit" }, { a: 2.0, b: 3.9, t: "«Bola… llamar… casa…»" }],
+    enter() { }, show() { etG.visible = true; stars.visible = true; ballLight.visible = true; sunL.visible = true; sunL.color.set(0x8fb0ff); sunL.intensity = 1.1; sunL.position.set(0, 4, -6); scene.background = etSky; scene.fog = new THREE.FogExp2(0x0a1430, 0.012); },
+    upd(t) { const u = clamp((t - 0.3) / 3.8, 0, 1); b0.mesh.visible = true; etPath(u, b0.p); b0.mesh.scale.setScalar(lerp(2.2, 1, sstep(3.0, 4.3, t))); b0.q.setFromEuler(new THREE.Euler(t * 1.2, t * 0.9, 0)); b0.mesh.position.copy(b0.p); b0.mesh.quaternion.copy(b0.q); ballLight.position.copy(b0.p).add(tmpB.set(0.5, 0.4, 0.9)); ballLight.intensity = 5;
+      faceMs.forEach((m, i) => { if (i > 2) return; const q = etPath(clamp(u - 0.05 * (i + 1), 0, 1), tmp.set(0, 0, 0)); place(m, q.x - 0.15 * (i + 1), q.y - 0.12 + Math.sin(t * 5 + i) * 0.04, q.z, 0.32 * (1 - sstep(4.0, 4.5, t)) + 0.001); }); },
+    cam(t) { camP.set(Math.sin(t * 0.2) * 0.2, 1.2, 3.2 - 0.1 * t); camL.set(0, lerp(2.4, 1.2, sstep(2, 4.5, t)), lerp(-6, -1, sstep(2, 4.5, t))); camF = 40; } };
+
+  /* --- rocky: la escalera --- */
+  const rockG = reg(new THREE.Group()); scene.add(rockG);
+  const NSTEP = 10, stepTop = i => (i + 1) * 0.17, stepZ = i => 1.8 - i * 0.5;
+  { for (let i = 0; i < NSTEP; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(3.0, stepTop(i), 0.5), matBox(0xb9b2a4, 0.85)); b.position.set(0, stepTop(i) / 2, stepZ(i)); b.castShadow = b.receiveShadow = true; rockG.add(b); }
+    const top = new THREE.Mesh(new THREE.BoxGeometry(6, 0.17 * NSTEP, 3), matBox(0xb9b2a4, 0.85)); top.position.set(0, 0.17 * NSTEP / 2, stepZ(NSTEP - 1) - 1.7); top.receiveShadow = true; rockG.add(top);
+    const base = plane(20, 14, 0x8c8578, 0.9); base.position.set(0, 0.001, 0); rockG.add(base); }
+  const rkSky = skyTex([[0, "#3a4a8c"], [0.35, "#e8826a"], [0.5, "#ffc878"], [1, "#ffe6b8"]]);
+  const sRocky = { id: "rocky", T: { off: 4.2, hero: 5.0, confetti: 5.3, end: 7.6 }, title: "🎬 ROCKY BOLA",
+    caps: [{ a: 0, b: 1.6, t: "🎬 ROCKY BOLA", c: "tit" }, { a: 2.2, b: 4.2, t: "«¡¡ADRIAAAN!!»" }],
+    enter() { }, show() { rockG.visible = true; sunSpr.visible = true; sunL.visible = true; sunL.color.set(0xffd2a0); sunL.position.set(0, 3, -8); scene.background = rkSky; scene.fog = new THREE.FogExp2(0xe8a070, 0.018); },
+    upd(t) { const hop = 0.33, k = Math.max(0, (t - 0.4) / hop), i = Math.min(NSTEP - 1, Math.floor(k)), f = k >= NSTEP ? 1 : k - Math.floor(k), prevY = i === 0 ? 0 : stepTop(i - 1), prevZ = i === 0 ? stepZ(0) + 0.9 : stepZ(i - 1);
+      const done = k >= NSTEP; b0.mesh.visible = true; b0.p.set(0, done ? stepTop(NSTEP - 1) + BR + Math.abs(Math.sin((t - 0.4 - NSTEP * hop) * 4)) * 0.1 * Math.exp(-(t - 0.4 - NSTEP * hop) * 1.2) : arcY(prevY, stepTop(i), f, 0.28) + BR, done ? stepZ(NSTEP - 1) : lerp(prevZ, stepZ(i), f));
+      b0.mesh.scale.setScalar(1.5); b0.p.y += BR * 0.5; b0.q.setFromEuler(new THREE.Euler(-t * 5, 0, 0)); b0.mesh.position.copy(b0.p); b0.mesh.quaternion.copy(b0.q);
+      crowd(t, 6, i2 => { const s = i2 % 2 ? 1 : -1, r = Math.floor(i2 / 2); return [s * (1.9 + (r % 2) * 0.3), stepTop(2 + r * 3) + 0.25, stepZ(2 + r * 3), 0.36]; }); },
+    cam(t) { const u = clamp((t - 0.4) / (NSTEP * 0.33), 0, 1); camP.set(0, 0.5 + u * 0.5, 3.4); camL.set(0, lerp(0.7, 1.7, u), lerp(0.5, -2.2, u)); camF = 38; } };
+
+  const SCENES = { bombo: sBombo, mario: sMario, pokemon: sPoke, frozen: sFrozen, titanic: sTitanic, et: sET, rocky: sRocky, indy: sIndy, jaws: sJaws, starwars: sStar, matrix: sMatrix };
   let cur = sBombo, lastT = 0, baseBG = scene.background, baseFog = scene.fog;
   function hideAll() { bombo.visible = false; stage.visible = false; beam.visible = false; indyG.visible = false; torches.forEach(l => l.visible = false); jawsG.visible = false; splash.visible = false; stars.visible = false; crawl.visible = false; ships.forEach(s => s.visible = false);
     rainMs.forEach(m => m.visible = false); bullets.forEach(g => g.visible = false); mxLight.visible = false; mxLight.intensity = 0; faceMs.forEach(m => m.visible = false); pols.forEach(g => g.visible = false); balls.forEach(b => b.mesh.visible = false);
-    b0.mesh.scale.setScalar(1); moonL.visible = false; scene.background = baseBG; scene.fog = baseFog; dust.visible = true; }
+    b0.mesh.scale.setScalar(1); extras.forEach(o => o.visible = false); sunL.intensity = 2.4; sunL.position.set(3, 6, 4); flashS.material.color.set(0xffffff); moonL.visible = false; scene.background = baseBG; scene.fog = baseFog; dust.visible = true; }
   function setScene(id, n) {
     cur = SCENES[id] || sBombo; chosenN = n || chosenN; hideAll(); assign(chosenN, cur === sBombo); if (cur === sBombo) resetSim(); else { b0.mode = 0; } cur.enter(); cur.show(); lastT = 1e9;
     dust.visible = cur === sBombo || cur === sIndy; beam.visible = cur === sBombo; key.intensity = 75;
