@@ -279,11 +279,69 @@ const INVITADOS={
     ["ma","Tomy, ¿dónde estás?","to","Me he venido de bulla a recoger a Berta, tío.","real_bulla"],   // la respuesta es el recorte real
     ["to","Yo con el acento cordobés me entiendo perfectamente.","di","Y yo con el argentino, y nadie nos entiende, así que estamos iguales."]]
 };
+/* Más voces (11-dic-2026, SOLO LOCAL): Pepe (abuelo), Bea y David con voz clonada; Oli y Berta (menores) SOLO con recortes de su voz real. */
+Object.assign(INVITADOS,{
+  pe:{gen:[
+    "Yo vengo a jugar un ratito, pero llámame un poquito antes, que tengo que echar las papas.",
+    "A ver si este bingo va más rápido que las películas del ordenador, que vienen muy flojas.",
+    "De internet no entiendo mucho, pero de tachar números, ahí no me gana nadie.",
+    "Que no me cuenten cuentos: a mí el cartón me sale siempre el último.",
+    "Cuando yo jugaba, el bingo se cantaba sin micrófono y se oía igual de bien.",
+    "Avísame cuando salga mi número, que estoy pendiente de las papas.",
+    "Esto del bingo está muy bien, pero si no hay papas fritas, no es bingo."],
+   reales:[{k:"real_peliculas",t:"Para bajar películas y eso, que estoy bajando en el ordenador y algunas vienen muy flojas."},
+           {k:"real_papas",t:"Llámame pa echar las papas. Llámame un poquito antes, cuando vayas a salir."}]},
+  be:{gen:[
+    "Bea al habla: si alguien sabe dónde comprar un tapón de gasolina, que levante la mano.",
+    "Yo busco el tapón en Amazon y me sale de todo menos el tapón. Con el bingo me pasa igual.",
+    "Tachad rápido, que yo ya voy tarde, ¿eh?"],
+   reales:[{k:"real_tapon",t:"Mira, a mi padre se le ha roto el tapón de la gasolina."},
+           {k:"real_dichoso",t:"Yo no sé si tú entiendes de este tema o conoces a alguien que pueda entender dónde podemos buscar ese dichoso tapón."}]},
+  da:{gen:[
+    "En este bingo, como en las fotos, yo salgo siempre destrozado.",
+    "Esto lo digo sin compromiso ninguno: ojo con el número que viene.",
+    "David por aquí. Si ganáis, que sea con la foto bien hecha."],
+   reales:[{k:"real_foto",t:"La foto es de las pocas que salgo bien. De las poquillas que salgo bien, porque las demás salgo destrozado perdido."},
+           {k:"real_compromiso",t:"Que es sin compromiso."}]},
+  bn:{gen:[],reales:[{k:"real_arcoiris",t:"Este es de arcoíris, este es el de fuego."},
+                     {k:"real_meteoro",t:"Este es de meteoro."},
+                     {k:"real_muchos",t:"Y ahí hay muchos más."},
+                     {k:"real_mario",t:"Este le va a gustar a Mario, a Marito."},
+                     {k:"real_marito",t:"¡Marito!"},
+                     {k:"real_luces",t:"Y ahora tiene un montón de luces."}]},
+  ol:{gen:[],reales:[{k:"real_oli_papas",t:"Tommy, dice el abuelo que a qué hora vas a estar aquí pa que vaya friendo las papas."},
+                     {k:"real_felicidades",t:"Felicidades, Tito Tommy."}]},
+  bt:{gen:[],reales:[{k:"real_aranas",t:"Tengo un pánico a las arañas, ¿es falsa o verdadera?"},
+                     {k:"real_girl",t:"¿Lo podrías poner que ponga «Berta» en grande y abajo un chiquitito que ponga «niña» en inglés, o sea, «girl»?"},
+                     {k:"real_llavero",t:"Benicio, ¿me puedes hacer a mí un llavero que ponga Berta?"}]}
+});
+// piques nuevos: [quién, qué dice, quién contesta, qué contesta, recorte real de la respuesta, recorte real de quien pregunta]
+INVITADOS.piques.push(
+  ["ar","Abuelo Pepe, ¿para qué quieres que te llame?","pe","Para bajar películas y eso, que estoy bajando en el ordenador y algunas vienen muy flojas.","real_peliculas"],
+  ["ar","Abuelo Pepe, ¿cuándo te aviso para las papas?","pe","Llámame pa echar las papas. Llámame un poquito antes, cuando vayas a salir.","real_papas"],
+  ["ol","Tommy, dice el abuelo que a qué hora vas a estar aquí pa que vaya friendo las papas.","pe","Llámame pa echar las papas. Llámame un poquito antes, cuando vayas a salir.","real_papas","real_oli_papas"],
+  ["ma","Pepe, ¿y el bingo cuánto lo alargamos?","pe","Hasta que se enfríen las papas, Marilo."],
+  ["ma","Bea, ¿qué andas buscando por Amazon?","be","Mira, a mi padre se le ha roto el tapón de la gasolina.","real_tapon"],
+  ["ar","David, ¿qué tal salió la foto?","da","La foto es de las pocas que salgo bien. De las poquillas que salgo bien, porque las demás salgo destrozado perdido.","real_foto"],
+  ["ma","Berta, ¿tú le tienes miedo a algo?","bt","Tengo un pánico a las arañas, ¿es falsa o verdadera?","real_aranas"],
+  ["ar","Berta, ¿qué le pedimos a Benicio?","bt","Benicio, ¿me puedes hacer a mí un llavero que ponga Berta?","real_llavero"],
+  ["ma","Benicio, ¿qué le pasó a tu corazón?","bn","Y ahora tiene un montón de luces.","real_luces"],
+  ["ar","Benicio, ¿qué efectos tiene tu proyecto?","bn","Este es de arcoíris, este es el de fuego.","real_arcoiris"]);
+const VOCES_NUEVAS=["pe","be","da","ol","bt","bn"];   // solo existen en el Mac (audio/<q>/…)
 function catalogoInvitados(){
   const out=[];
-  for(const q of ["to","di","ad"]) INVITADOS[q].gen.forEach((t,i)=>out.push({acc:q,key:q+"gen"+i,text:t}));
-  INVITADOS.piques.forEach(([a,ta,b,tb,real],i)=>{ out.push({acc:a,key:"ip"+i+"a",text:ta}); if(!real) out.push({acc:b,key:"ip"+i+"b",text:tb}); });
+  for(const q of ["to","di","ad","pe","be","da"]) INVITADOS[q].gen.forEach((t,i)=>out.push({acc:q,key:q+"gen"+i,text:t}));
+  INVITADOS.piques.forEach(([a,ta,b,tb,real,realA],i)=>{ if(!realA) out.push({acc:a,key:"ip"+i+"a",text:ta}); if(!real) out.push({acc:b,key:"ip"+i+"b",text:tb}); });
   return out;
 }
+/* Cantores invitados: en la «Mezcla», cada número lo puede cantar uno de estos (cada número tiene 2 cantores posibles; cada voz canta 30). */
+const CANTORES_TXT={
+  to:w=>`¡El ${w}, primo!`, di:w=>`¡El ${w}, che!`, ad:w=>`Número ${w}.`,
+  pe:w=>`El ${w}. Apúntalo, apúntalo.`, be:w=>`¡${w[0].toUpperCase()+w.slice(1)}! A ver quién lo tiene.`, da:w=>`El ${w}, sin compromiso.` };
+function cantoresDe(n){
+  const L=Object.keys(CANTORES_TXT), a=(n*5+Math.floor(n/6))%6, b=(a+1+(n*7)%5)%6;
+  return [L[a],L[b]].map(q=>({a:q,k:"c"+n,t:CANTORES_TXT[q](words(n))}));
+}
+function catalogoCantores(){ const out=[]; for(let n=1;n<=90;n++) for(const c of cantoresDe(n)) out.push({acc:c.a,key:c.k,text:c.t}); return out; }
 
-if(typeof module!=="undefined") module.exports={words,nick,ballText,andaluz,spokenText,P,catalogo,MARILO,catalogoMarilo,INVITADOS,catalogoInvitados,GENERO,RECORTES,NAMED_F,generoDe,namedOk,namedText};
+if(typeof module!=="undefined") module.exports={words,cantoresDe,catalogoCantores,VOCES_NUEVAS,CANTORES_TXT,nick,ballText,andaluz,spokenText,P,catalogo,MARILO,catalogoMarilo,INVITADOS,catalogoInvitados,GENERO,RECORTES,NAMED_F,generoDe,namedOk,namedText};

@@ -151,8 +151,10 @@
           <div class="row">
             <label><input type="checkbox" id="mariloOn" checked> 🍤 Mariló interviene (correcciones, piques, recortes con su voz; también canta bolas en la mezcla)</label>
             <label>Frecuencia de Mariló: <b id="marPVal">22</b>% <input type="range" id="marP" min="0" max="100" value="22"></label>
-            <label><input type="checkbox" id="invOn" checked> 🎙️ Tomy, Diana y Andrés también intervienen</label>
+            <label><input type="checkbox" id="invOn" checked> 🎙️ Tomy, Diana, Andrés, Pepe, Bea, David (y Oli y Berta con su voz real) también intervienen</label>
             <label>Cuánto entran ellos (de las veces que interviene alguien): <b id="invPVal">25</b>% <input type="range" id="invP" min="0" max="100" value="25"></label>
+            <label><input type="checkbox" id="cantaInv" checked> 🎤 En la «Mezcla», también cantan números Tomy, Diana, Andrés, Pepe, Bea y David (solo en el Mac)</label>
+            <label>Cuántos números cantan ellos: <b id="cantPVal">40</b>% <input type="range" id="cantP" min="0" max="100" value="40"></label>
           </div>
           <div class="row">
             <label><input type="checkbox" id="recOn" checked> 🎧 Recortes reales de andaluces (⭐ favoritos salen 4 veces más)</label>
@@ -292,7 +294,7 @@
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="qrcode.js"></script>
-<script src="datos.js"></script>
+<script src="datos.js?v=20261211b"></script>
 <script src="bolillero.js?v=20261210b"></script>
 <script type="importmap">{"imports":{"three":"./lib/three/three.module.js","three/addons/":"./lib/three/addons/"}}</script>
 <script src="bolahistorias.js?v=20261210b"></script>
@@ -313,7 +315,7 @@ let S={
   bromasOn:store.get("bromasOn",true), chistesOn:store.get("chistesOn",false), fotoBud:store.get("fotoBud",8), tema:store.get("tema","auto"), fotoOn:store.get("fotoOn",true), fotoPuzzle:store.get("fotoPuzzle",true),
   fxOn:store.get("fxOn",true), cineOn:store.get("cineOn",true), cineEsc:store.get("cineEsc","auto"), cineMus:store.get("cineMus",true), fxMs:store.get("fxMs2",7000),
   useAudio:store.get("useAudio",true), players:store.get("players",""),
-  voiceAr:store.get("voiceAr",""), voiceAn:store.get("voiceAn",""), marilo:store.get("marilo",true), marP:store.get("marP",22), invOn:store.get("invOn",true), invP:store.get("invP",25), histOn:store.get("histOn",true), recOn:store.get("recOn",true), recP:store.get("recP",15)
+  voiceAr:store.get("voiceAr",""), voiceAn:store.get("voiceAn",""), marilo:store.get("marilo",true), marP:store.get("marP",22), invOn:store.get("invOn",true), cantaInv:store.get("cantaInv",true), cantP:store.get("cantP",40), invP:store.get("invP",25), histOn:store.get("histOn",true), recOn:store.get("recOn",true), recP:store.get("recP",15)
 };
 let running=false, busy=false, loopTok=0, waitTimer=null, waitResolve=null, curAudio=null, wake=null, lastSay="";
 
@@ -367,7 +369,8 @@ function sayPool(pool){ const arr=P[A()][pool], i=Math.floor(Math.random()*arr.l
 const slugN=n=>n.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"").slice(0,24);
 // Nombres con audio ya generado. Si escribes «Pepe» y el audio es de «Abuelo Pepe» (o al revés), se usa ese audio en vez de la voz del sistema.
 const NOMBRES_AUDIO=["andres","tomy","diana","marilo","beni","ale","berta","bea","abuelopepe","lola","oli","david"];
-const LOCAL=location.protocol==="http:"?"":"http://localhost:8000";        // servidor local (iniciar-bingo.command)
+const LOCAL=location.protocol==="http:"?"":"http://localhost:8000";
+const LOCALMODE=location.protocol==="http:";   // las voces de Pepe, Bea, David, Oli y Berta solo existen en el Mac (servidor local)        // servidor local (iniciar-bingo.command)
 function nombresGen(){ return store.get("nombresGen",[]); }                  // nombres cuyas voces se generaron en este Mac
 function slugAudio(n){ const s=slugN(n), gen=nombresGen(), todos=[...new Set([...NOMBRES_AUDIO,...gen])];
   let k=s; if(!todos.includes(s)){ const m=todos.filter(x=>s.length>=3&&(x.endsWith(s)||x.startsWith(s)||s.endsWith(x)||s.startsWith(x))); if(m.length===1) k=m[0]; }
@@ -414,7 +417,8 @@ async function drawNext(){
   window.FX_FAV_PROB=0;
   S.called.push(n); render(true);
   if(ev==="pol") popPhoto();
-  await say(ballText(A(),n),"n"+n);
+  const cant=cantorElige(n);
+  await (cant?say(cant.t,cant.k,cant.a):say(ballText(A(),n),"n"+n));
   const c=S.called.length, p=P[A()];
   await mariloBola(n,c);
   if(c>=2) await recorteAzar();
@@ -433,7 +437,7 @@ async function drawNext(){
   busy=false; render();
 }
 /* ============ Panel para probar los audios de nosotros ============ */
-const NOM_VOZ={ma:"Mariló",to:"Tomy",di:"Diana",ad:"Andrés",ar:"Tomás"};
+const NOM_VOZ={ma:"Mariló",to:"Tomy",di:"Diana",ad:"Andrés",ar:"Tomás",pe:"Abuelo Pepe",be:"Bea",da:"David",ol:"Oli",bt:"Berta",bn:"Benicio"};
 let audPrueba=null;
 function playClip(acc,key){ return new Promise(res=>{ const a=new Audio(`audio/${acc}/${key}.mp3`); a.volume=S.vol; audPrueba=a; a.onended=a.onerror=()=>res(); a.play().catch(()=>res()); }); }
 async function playSeq(items){ stopVoice(); if(audPrueba){audPrueba.pause();audPrueba=null} const tok=++playSeq.t; for(const [acc,key] of items){ if(tok!==playSeq.t) return; await playClip(acc,key); await wait2(350); } }
@@ -446,7 +450,8 @@ function audTodos(){
   INVITADOS.to.reales.concat(INVITADOS.di.reales).forEach((r,i)=>L.push([[i<INVITADOS.to.reales.length?"to":"di",r.k]]));
   INVITADOS.ad.reales.forEach(r=>L.push([["ad",r.k]]));
   ["real_bulla","real_calentoncito","real_pagar","real_chisme"].forEach(k=>L.push([[k==="real_bulla"?"to":"di",k]]));
-  INVITADOS.piques.forEach(([a,,b,,real],i)=>{ L.push([[a,"ip"+i+"a"],[b,real||"ip"+i+"b"]]); L.push([[a,"ip"+i+"a"],[b,real||"ip"+i+"b"]]); });
+  INVITADOS.piques.forEach(([a,,b,,real,realA],i)=>{ L.push([[a,realA||"ip"+i+"a"],[b,real||"ip"+i+"b"]]); L.push([[a,realA||"ip"+i+"a"],[b,real||"ip"+i+"b"]]); });
+  ["pe","be","da"].forEach(q=>{ INVITADOS[q].gen.forEach((_,i)=>L.push([[q,q+"gen"+i]])); INVITADOS[q].reales.forEach(r=>L.push([[q,r.k]])); }); ["ol","bt"].forEach(q=>INVITADOS[q].reales.forEach(r=>L.push([[q,r.k]])));
   Object.keys(MARILO.cor).forEach(n=>L.push([["ma","cor"+n]]));
   MARILO.piques.forEach((_,i)=>L.push([["ar","pq"+i+"t"],["ma","pq"+i+"m"]]));
   MARILO.gen.forEach((_,i)=>L.push([["ma","mgen"+i]]));
@@ -471,7 +476,12 @@ function buildAudTest(){
     ["Diana: Dale un calentamiento, un calentoncito…",[["di","real_calentoncito"]]],
     ["Diana: No, tenés que pagar siempre.",[["di","real_pagar"]]],
     ["Diana: Les tengo un recontra rechisme…",[["di","real_chisme"]]] ]);
-  grupo("💬 Preguntas y respuestas",INVITADOS.piques.map(([a,ta,b,tb,real],i)=>[`${NOM_VOZ[a]}: ${ta}`,[[a,"ip"+i+"a"],[b,real||"ip"+i+"b"]]]));
+  grupo("💬 Preguntas y respuestas",INVITADOS.piques.map(([a,ta,b,tb,real,realA],i)=>[`${NOM_VOZ[a]}: ${ta}`,[[a,realA||"ip"+i+"a"],[b,real||"ip"+i+"b"]]]));
+  grupo("🎤 Cantan números (Mezcla): ejemplos",[1,22,47,63,90].flatMap(n=>cantoresDe(n).map(c=>[`${NOM_VOZ[c.a]}: ${c.t}`,[[c.a,c.k]]])));
+  grupo("👴 Abuelo Pepe",[...INVITADOS.pe.gen.map((t,i)=>[t,[["pe","pegen"+i]]]),...INVITADOS.pe.reales.map(r=>["🎧 "+r.t,[["pe",r.k]]])]);
+  grupo("🎙️ Bea",[...INVITADOS.be.gen.map((t,i)=>[t,[["be","begen"+i]]]),...INVITADOS.be.reales.map(r=>["🎧 "+r.t,[["be",r.k]]])]);
+  grupo("🎙️ David",[...INVITADOS.da.gen.map((t,i)=>[t,[["da","dagen"+i]]]),...INVITADOS.da.reales.map(r=>["🎧 "+r.t,[["da",r.k]]])]);
+  grupo("🧒 Oli, Berta y Benicio (su voz real)",[...INVITADOS.bn.reales.map(r=>["Benicio: "+r.t,[["bn",r.k]]]),...INVITADOS.ol.reales.map(r=>["Oli: "+r.t,[["ol",r.k]]]),...INVITADOS.bt.reales.map(r=>["Berta: "+r.t,[["bt",r.k]]])]);
   grupo("🍤 Mariló corrige a Tomás",Object.entries(MARILO.cor).map(([n,t])=>["Bola "+n+": "+t,[["ma","cor"+n]]]));
   grupo("🍤 Mariló: piques de acento",MARILO.piques.map(([ta,tm],i)=>["Tomás: "+ta+" → Mariló: "+tm,[["ar","pq"+i+"t"],["ma","pq"+i+"m"]]]));
   grupo("🍤 Mariló: comentarios y momentos",[...MARILO.gen.map((t,i)=>[t,[["ma","mgen"+i]]]),...Object.entries(MARILO.hito).map(([c,t])=>["Bola "+c+": "+t,[["ma","mhito"+c]]]),["Línea: "+MARILO.linea,[["ma","mlinea"]]],["Bingo: "+MARILO.bingo,[["ma","mbingo"]]],["Pausa: "+MARILO.pausa,[["ma","mpausa"]]]]);
@@ -523,22 +533,31 @@ async function mariloBola(n,c){
     if(MARILO.nombresAudio[k]){ const i=Math.floor(Math.random()*MARILO.nombres.length); await say(MARILO.nombres[i].replace("{n}",MARILO.nombresAudio[k]),`nombres/${k}_${i}`,"ma"); return; } }
   const x=marSaca(); await say(x.t,x.k,"ma");
 }
+// «Mezcla»: a veces el número lo canta un invitado (Tomy, Diana, Andrés, Pepe, Bea, David) en vez del presentador. Nunca el mismo dos bolas seguidas.
+let cantorUlt=null;
+function cantorElige(n){
+  if(S.acc!=="mix"||!LOCALMODE||!S.cantaInv||persModo==="normal"||Math.random()*100>=S.cantP||typeof cantoresDe!=="function") return null;
+  const L=cantoresDe(n).filter(c=>c.a!==cantorUlt), c=pick(L.length?L:cantoresDe(n)); cantorUlt=c.a; return c;
+}
 let invBolsa=[];
 function invSaca(marilo){ // bolsa sin repetir con frases, recortes reales y piques de Tomy y Diana
   if(!invBolsa.length){
-    invBolsa=[...["to","di","ad"].flatMap(q=>[...INVITADOS[q].gen.map((t,i)=>({q,k:q+"gen"+i,t})), ...INVITADOS[q].reales.map(x=>({q,k:x.k,t:x.t}))]),
-      ...INVITADOS.piques.map((p,i)=>({pq:i,p}))];
+    const qs=LOCALMODE?["to","di","ad","pe","be","da","ol","bt","bn"]:["to","di","ad"], nuevo=q=>VOCES_NUEVAS.includes(q);
+    invBolsa=[...qs.flatMap(q=>[...INVITADOS[q].gen.map((t,i)=>({q,k:q+"gen"+i,t})), ...INVITADOS[q].reales.map(x=>({q,k:x.k,t:x.t}))]),
+      ...INVITADOS.piques.map((p,i)=>({pq:i,p})).filter(x=>LOCALMODE||!(nuevo(x.p[0])||nuevo(x.p[2])))];
+    if(LOCALMODE) invBolsa.push(...invBolsa.filter(x=>x.q==="pe"||(x.pq!==undefined&&x.p.includes("pe"))));   // el abuelo Pepe sale el doble
     for(let i=invBolsa.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [invBolsa[i],invBolsa[j]]=[invBolsa[j],invBolsa[i]]; } }
   for(let tries=invBolsa.length;tries>0;tries--){ const x=invBolsa.pop(); if(!x.pq&&x.pq!==0) return x; if(marilo) return x; }
   return invBolsa.pop();
 }
 async function invitado(acc){
   const marilo=A()!=="ma", x=invSaca(marilo); if(!x) return false;
-  if(x.pq!==undefined){ if(!marilo && x.p.includes("ma")) return false; const [a,ta,b,tb,real]=x.p; await say(ta,"ip"+x.pq+"a",a); await say(tb,real||"ip"+x.pq+"b",b); return true; }
+  if(x.pq!==undefined){ if(!marilo && x.p.includes("ma")) return false; const [a,ta,b,tb,real,realA]=x.p; await say(ta,realA||"ip"+x.pq+"a",a); await say(tb,real||"ip"+x.pq+"b",b); return true; }
   await say(x.t,x.k,x.q); return true;
 }
 async function mariloHito(c){ if(!marOn()||!running) return; if(MARILO.hito[c]&&Math.random()<0.7) await say(MARILO.hito[c],"mhito"+c,"ma"); }
-async function mariloLB(kind){ if(!marOn()) return; await wait2(600); await say(MARILO[kind],"m"+kind,"ma"); if(Math.random()<0.4){ await wait2(300); await say("Por favor. Aleluya.","real_aleluya","ma"); } }
+async function oliFelicita(){ if(LOCALMODE&&S.invOn&&persModo!=="normal"&&Math.random()<0.4){ await wait2(500); await say("Felicidades, Tito Tommy.","real_felicidades","ol"); } }
+async function mariloLB(kind){ await oliFelicita(); if(!marOn()) return; await wait2(600); await say(MARILO[kind],"m"+kind,"ma"); if(Math.random()<0.4){ await wait2(300); await say("Por favor. Aleluya.","real_aleluya","ma"); } }
 const wait2=ms=>new Promise(r=>setTimeout(r,ms));
 function wait(ms){ return new Promise(r=>{ waitResolve=r; waitTimer=setTimeout(()=>{waitTimer=null;waitResolve=null;r()},ms)}); }
 function cancelWait(){ if(waitTimer){clearTimeout(waitTimer);waitTimer=null} if(waitResolve){waitResolve();waitResolve=null} }
@@ -730,7 +749,10 @@ buildBoard(); render();
 /* ============ FOTOS ============ */
 function syncCaras(){
   window.FX_CARAS=!!S.fotoOn;
-  const sel=store.get("carasSel",null), nom=store.get("carasNom",{});
+  let sel=store.get("carasSel",null); const nom=store.get("carasNom",{}), todas=(window.CARAS_ALL||[]), conocidas=store.get("carasConocidas",null);
+  if(sel){ const nuevas=todas.filter(c=>conocidas?!conocidas.includes(c.u):!!c.nueva).map(c=>c.u).filter(u=>!sel.includes(u));   // las fotos nuevas entran marcadas solas
+    if(nuevas.length){ sel=[...sel,...nuevas]; store.set("carasSel",sel); } }
+  store.set("carasConocidas",todas.map(c=>c.u));
   window.CARAS=(window.CARAS_ALL||[]).filter(c=>!sel||sel.includes(c.u));   // sin selección guardada: todas
   window.CARAS_NOMBRES=nom;
   const cf=store.get("carasFav",[]); window.CARAS_FAVS=window.CARAS.filter(c=>cf.includes(c.u)).map(c=>c.u);
@@ -885,14 +907,15 @@ $("btnAudioTest").onclick=probarAudio;
 $("btnFotoTest").onclick=()=>{ if(!photosReady()){alert("Primero carga las fotos.");return} Fotos.pop({ms:5000,acc:A()}); };
 $("chistesOn").checked=S.chistesOn; $("chistesOn").onchange=e=>{S.chistesOn=e.target.checked;store.set("chistesOn",S.chistesOn)};
 $("mariloOn").checked=S.marilo; $("mariloOn").onchange=e=>{S.marilo=e.target.checked;store.set("marilo",S.marilo)};
-bind("marP","marP","marPVal","num"); bind("invP","invP","invPVal","num"); bind("recP","recP","recPVal","num");
+bind("marP","marP","marPVal","num"); bind("invP","invP","invPVal","num"); bind("cantP","cantP","cantPVal","num");
+$("cantaInv").checked=S.cantaInv; $("cantaInv").onchange=e=>{S.cantaInv=e.target.checked;store.set("cantaInv",S.cantaInv)}; bind("recP","recP","recPVal","num");
 $("recOn").checked=S.recOn; $("recOn").onchange=e=>{S.recOn=e.target.checked;store.set("recOn",S.recOn)};
 buildAudTest();
 $("invOn").checked=S.invOn; $("invOn").onchange=e=>{S.invOn=e.target.checked;store.set("invOn",S.invOn)};
 $("bromasOn").checked=S.bromasOn; $("bromasOn").onchange=e=>{S.bromasOn=e.target.checked;store.set("bromasOn",S.bromasOn)};
 
 /* ===== Bingo personalizado: normal / con todo / las que yo elija ===== */
-const PERS_IDS=["fotoOn","fotoPuzzle","bromasOn","chistesOn","mariloOn","invOn","recOn"];
+const PERS_IDS=["fotoOn","fotoPuzzle","bromasOn","chistesOn","mariloOn","invOn","cantaInv","recOn"];
 let persApl=false;
 const persLee=()=>Object.fromEntries(PERS_IDS.map(id=>[id,$(id).checked]));
 function persAplica(vals){ persApl=true; PERS_IDS.forEach(id=>{ const e=$(id), v=!!vals[id]; if(e.checked!==v){ e.checked=v; e.dispatchEvent(new Event("change")); } }); persApl=false; }
