@@ -76,6 +76,7 @@
   <div class="acc" id="accSel">
     <button class="sec" data-acc="ar">🇦🇷 Argentino</button>
     <button class="sec" data-acc="an">💃 Andaluz</button>
+    <button class="sec" data-acc="ma">🍤 Marilo</button>
     <button class="sec" data-acc="mix">🎭 Mezcla</button>
   </div>
   <div class="count" id="count">0 / 90 bolas</div>
@@ -176,6 +177,8 @@
       <div class="row">
         <label><input type="checkbox" id="bromasOn" checked> 😜 Bromas con los nombres de los jugadores</label>
         <label><input type="checkbox" id="chistesOn"> 🤣 Chistes cortos entre bolas</label>
+        <label><input type="checkbox" id="mariloOn" checked> 🍤 Marilo interviene (correcciones, piques y recortes con su voz)</label>
+        <label>Frecuencia de Marilo: <b id="marPVal">22</b>% <input type="range" id="marP" min="0" max="100" value="22"></label>
         <button class="sec" id="btnVocesNombres">🎙️ Preparar voces con los nombres</button>
       </div>
       <div id="srvAviso"></div>
@@ -243,7 +246,7 @@ let S={
   bromasOn:store.get("bromasOn",true), chistesOn:store.get("chistesOn",false), fotoBud:store.get("fotoBud",8), tema:store.get("tema","auto"), fotoOn:store.get("fotoOn",true), fotoPuzzle:store.get("fotoPuzzle",true),
   fxOn:store.get("fxOn",true), fxMs:store.get("fxMs2",7000),
   useAudio:store.get("useAudio",true), players:store.get("players",""),
-  voiceAr:store.get("voiceAr",""), voiceAn:store.get("voiceAn","")
+  voiceAr:store.get("voiceAr",""), voiceAn:store.get("voiceAn",""), marilo:store.get("marilo",true), marP:store.get("marP",22)
 };
 let running=false, busy=false, loopTok=0, waitTimer=null, waitResolve=null, curAudio=null, wake=null, lastSay="";
 
@@ -262,7 +265,7 @@ function loadVoices(){
 }
 if("speechSynthesis" in window){ speechSynthesis.onvoiceschanged=loadVoices; loadVoices(); }
 
-function tts(text,acc){
+function tts(text,acc){ if(acc==="ma") acc="an";
   return new Promise(res=>{
     if(!("speechSynthesis" in window)){res();return}
     const u=new SpeechSynthesisUtterance(spokenText(acc,text));
@@ -274,8 +277,8 @@ function tts(text,acc){
   });
 }
 // key: nombre del audio pregenerado (audio/<acento>/<key>.mp3). Si no existe, se usa la voz del sistema.
-function say(text,key){
-  const acc=A();
+function say(text,key,accOv){
+  const acc=accOv||A();
   $("say").textContent=text; lastSay=text; broadcast();
   return new Promise(res=>{
     if(S.useAudio && key){
@@ -340,7 +343,8 @@ async function drawNext(){
   if(ev==="pol") popPhoto();
   await say(ballText(A(),n),"n"+n);
   const c=S.called.length, p=P[A()];
-  if(p.milestone[c]){ if(plan&&plan.tema==="polaroids"&&(c===30||c===60)&&plan.rest>=3&&photosReady()&&S.fotoOn){ plan.rest-=3; store.set("plan",plan); Fotos.collage(3,5500,A()); mostrarPlan(); } await say(p.milestone[c],"m"+c); }
+  await mariloBola(n,c);
+  if(p.milestone[c]){ if(plan&&plan.tema==="polaroids"&&(c===30||c===60)&&plan.rest>=3&&photosReady()&&S.fotoOn){ plan.rest-=3; store.set("plan",plan); Fotos.collage(3,5500,A()); mostrarPlan(); } await say(p.milestone[c],"m"+c); await mariloHito(c); }
   else if(Math.random()*100<S.chatty){
     const names=S.bromasOn?playerNames():[];
     if(names.length && Math.random()<0.4){ const i=Math.floor(Math.random()*p.named.length), nm=pick(names); await say(p.named[i].replace("{n}",nm),nombreKey(nm,i)); }
@@ -350,6 +354,31 @@ async function drawNext(){
   if(S.called.length>=90){ running=false; await sayPool("end"); }
   busy=false; render();
 }
+/* ============ MARILO: intervenciones de comedia ============ */
+let marBolsa=[];
+function marSaca(){ // bolsa sin repetir: comentarios sueltos + recortes reales (Superman y rebajas entran dos veces)
+  if(!marBolsa.length){ marBolsa=[...MARILO.gen.map((t,i)=>({k:"mgen"+i,t})), ...MARILO.reales.flatMap(r=>Array(r.w).fill({k:r.k,t:r.t}))];
+    for(let i=marBolsa.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [marBolsa[i],marBolsa[j]]=[marBolsa[j],marBolsa[i]]; } }
+  return marBolsa.pop();
+}
+let marPiques=[];
+function marPique(){ if(!marPiques.length) marPiques=MARILO.piques.map((_,i)=>i).sort(()=>Math.random()-.5); return marPiques.pop(); }
+const marOn=()=>S.marilo&&S.acc!=="ma";
+async function mariloBola(n,c){
+  if(!marOn()||!running||c<3) return;
+  const acc=A(), cor=MARILO.cor[n];
+  if(acc==="ar" && cor && Math.random()<0.8){ await say(cor,"cor"+n,"ma"); return; }     // corrige el apodo argentino
+  if(Math.random()*100>=S.marP) return;
+  const r=Math.random();
+  if(acc==="ar" && r<0.3){ const i=marPique(), [t,m]=MARILO.piques[i]; await say(t,"pq"+i+"t","ar"); await say(m,"pq"+i+"m","ma"); return; }   // pique de acentos
+  const names=S.bromasOn?playerNames():[];
+  if(names.length && r<0.5){ const nm=pick(names), k=slugAudio(nm);
+    if(MARILO.nombresAudio[k]){ const i=Math.floor(Math.random()*MARILO.nombres.length); await say(MARILO.nombres[i].replace("{n}",MARILO.nombresAudio[k]),`nombres/${k}_${i}`,"ma"); return; } }
+  const x=marSaca(); await say(x.t,x.k,"ma");
+}
+async function mariloHito(c){ if(!marOn()||!running) return; if(MARILO.hito[c]&&Math.random()<0.7) await say(MARILO.hito[c],"mhito"+c,"ma"); }
+async function mariloLB(kind){ if(!marOn()) return; await wait2(600); await say(MARILO[kind],"m"+kind,"ma"); }
+const wait2=ms=>new Promise(r=>setTimeout(r,ms));
 function wait(ms){ return new Promise(r=>{ waitResolve=r; waitTimer=setTimeout(()=>{waitTimer=null;waitResolve=null;r()},ms)}); }
 function cancelWait(){ if(waitTimer){clearTimeout(waitTimer);waitTimer=null} if(waitResolve){waitResolve();waitResolve=null} }
 
@@ -375,8 +404,8 @@ $("btnStart").onclick=()=>{ if(!running&&!S.called.length&&S.bromasOn&&playerNam
 $("btnNext").onclick=async()=>{ if(running) await pauseLoop(); drawNext(); };
 $("btnRepeat").onclick=()=>{ const l=S.called[S.called.length-1]; if(!l)return; stopVoice(); say(ballText(A(),l),"n"+l); };
 $("btnUndo").onclick=()=>{ if(!S.called.length)return; if(!confirm("¿Anular la última bola ("+S.called[S.called.length-1]+")?"))return; stopVoice(); S.called.pop(); busy=false; render(); };
-$("btnLinea").onclick=async()=>{ await pauseLoop(); stopVoice(); pickAcc(); sayPool("linea"); confetti(80); broadcastEvent("linea"); const a=rainTake(false); if(a) Fotos.rain(a,5500); };
-$("btnBingo").onclick=async()=>{ await pauseLoop(); stopVoice(); pickAcc(); sayPool("bingo"); confetti(300); broadcastEvent("bingo"); if(photosReady()&&S.fotoOn){ const a=rainTake(true); if(a) Fotos.rain(a,8500); Fotos.puzzleReveal(10000); } };
+$("btnLinea").onclick=async()=>{ await pauseLoop(); stopVoice(); pickAcc(); sayPool("linea").then(()=>mariloLB("linea")); confetti(80); broadcastEvent("linea"); const a=rainTake(false); if(a) Fotos.rain(a,5500); };
+$("btnBingo").onclick=async()=>{ await pauseLoop(); stopVoice(); pickAcc(); sayPool("bingo").then(()=>mariloLB("bingo")); confetti(300); broadcastEvent("bingo"); if(photosReady()&&S.fotoOn){ const a=rainTake(true); if(a) Fotos.rain(a,8500); Fotos.puzzleReveal(10000); } };
 $("btnReset").onclick=async()=>{ if(!confirm("¿Empezar una partida nueva? Se borran las bolas.")) return; await pauseLoop(); stopVoice(); busy=false; S.called=[]; $("say").textContent=""; render(); newPuzzle(); planPartida(); };
 $("btnTest").onclick=()=>{ stopVoice(); say(ballText(A(),22),"n22"); };
 document.querySelectorAll("#accSel button").forEach(b=>b.onclick=()=>{ S.acc=b.dataset.acc; store.set("acc",S.acc); render(); });
@@ -465,8 +494,8 @@ function mostrarCanto(d){
     ov.remove(); cantoAbierto=null;
     if(a==="ok"){
       stopVoice(); pickAcc();
-      if(esBingo){ sayPool("bingo"); confetti(300); if(photosReady()&&S.fotoOn){ const n=rainTake(true); if(n) Fotos.rain(n,8500); Fotos.puzzleReveal(10000); } }
-      else { sayPool("linea"); confetti(80); const n=rainTake(false); if(n) Fotos.rain(n,5500); }
+      if(esBingo){ sayPool("bingo").then(()=>mariloLB("bingo")); confetti(300); if(photosReady()&&S.fotoOn){ const n=rainTake(true); if(n) Fotos.rain(n,8500); Fotos.puzzleReveal(10000); } }
+      else { sayPool("linea").then(()=>mariloLB("linea")); confetti(80); const n=rainTake(false); if(n) Fotos.rain(n,5500); }
       broadcastEvent(d.kind,nombre);
       bannerLocal(`${esBingo?"🎉 ¡BINGO de ":"👏 ¡LÍNEA de "}${nombre}!${esBingo?" 🎉":" 👏"}`);
     } else if(wasRunning) startLoop();
@@ -676,6 +705,8 @@ $("fotosFile").onchange=async e=>{
 };
 $("btnFotoTest").onclick=()=>{ if(!photosReady()){alert("Primero carga las fotos.");return} Fotos.pop({ms:5000,acc:A()}); };
 $("chistesOn").checked=S.chistesOn; $("chistesOn").onchange=e=>{S.chistesOn=e.target.checked;store.set("chistesOn",S.chistesOn)};
+$("mariloOn").checked=S.marilo; $("mariloOn").onchange=e=>{S.marilo=e.target.checked;store.set("marilo",S.marilo)};
+bind("marP","marP","marPVal","num");
 $("bromasOn").checked=S.bromasOn; $("bromasOn").onchange=e=>{S.bromasOn=e.target.checked;store.set("bromasOn",S.bromasOn)};
 function avisoServidor(faltan){
   const e=$("srvAviso"); e.style.display="block";

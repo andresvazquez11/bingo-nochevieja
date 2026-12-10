@@ -13,6 +13,7 @@ const NICK_ACC={
   ar:{13:"la mufa",15:"la quinceañera",22:"los dos cisnes"},
   an:{15:"la niña bonita, ozú",22:"los dos patitos, miarma"}
 };
+NICK_ACC.ma=NICK_ACC.an;   // "ma" = Marilo (voz clonada, mismo texto andaluz)
 const nick=(acc,n)=>NICK_ACC[acc][n]||NICK_BASE[n]||"";
 const cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
 
@@ -29,7 +30,7 @@ function andaluz(t){
           .replace(/z([aouáóú])/gi,(m,v)=>(m[0]==="Z"?"S":"s")+v)
           .replace(/z\b/gi,"s").replace(/ado\b/gi,"ao").replace(/ad\b/gi,"á");
 }
-const spokenText=(acc,t)=>acc==="an"?andaluz(t):t;
+const spokenText=(acc,t)=>(acc==="an"||acc==="ma")?andaluz(t):t;
 
 // Frases (por acento). Las que llevan {n} se sustituyen por el nombre de un jugador (esas no se pregeneran).
 const P={
@@ -66,6 +67,8 @@ P.an.named.push(...["{n}, ¿estás tachando o estás en la parra, quillo?", "¡E
 P.ar.chiste=["¿Qué hace un cartón de bingo en el gimnasio? ¡Tachar ejercicios!", "¿Cuál es el colmo de un jugador de bingo? Que le canten el número y se quede sin voz para gritar bingo.", "Dicen que el fernet con coca da suerte en el bingo. ¡Mentira! Pero da mucha más alegría.", "Mi abuela jugaba tan despacio al bingo que cuando cantó línea ya era el año que viene.", "¿Cuál es el animal más ganador del bingo? ¡El pulpo, porque tacha con ocho brazos!", "Un tipo le dice a otro: hoy no gano ni con trampa. Y el otro le dice: ¿con cuántos cartones jugás? Con veinte. ¡Ah, entonces la trampa ya la hiciste!", "Si el bingo fuera una persona, sería mi tío: canta los números, se ríe solo y nadie sabe quién ganó.", "La suerte es muy rara: nunca llega cuando la necesitás, pero llega justo cuando te fuiste al baño.", "El siete siempre sale cuando no lo tenés. Es un número muy bromista.", "¿Por qué el bingo es tan sano? Porque se tacha de a poquito y se celebra con brindis.", "Dicen que comer doce uvas trae suerte. ¡Pero tachar doce números seguidos es un milagro!", "¿Cuál es el número más tranquilo? El cero, porque nunca se apura en salir."];
 P.an.chiste=["¿Qué hace un cartón de bingo en el gimnasio? ¡Tachar ejercicios, quillo!", "¿Cuál es el colmo de un jugador de bingo? Que le canten el número y se quede sin voz pa gritar bingo.", "Dicen que el rebujito da suerte en el bingo. ¡Mentira! Pero da mucha más alegría, miarma.", "Mi abuela jugaba tan despacio al bingo que cuando cantó línea ya era el año que viene.", "¿Cuál es el animal más ganador del bingo? ¡El pulpo, porque tacha con ocho brazos, ozú!", "Un tío le dice a otro: hoy no gano ni con trampa. Y el otro: ¿con cuántos cartones juegas? Con veinte. ¡Pues entonces la trampa ya la has hecho!", "Si el bingo fuera una persona, sería mi cuñao: canta los números, se ríe solo y nadie sabe quién ha ganao.", "La suerte es mu rara: nunca llega cuando la necesitas, pero llega justo cuando te has ido al baño.", "El siete siempre sale cuando no lo tienes. ¡Es un número mu gracioso!", "¿Por qué el bingo es tan sano? Porque se tacha poquito a poco y se celebra con una tapita.", "Dicen que comer doce uvas trae suerte. ¡Pero tachar doce números seguidos es un milagro, ejcohe!", "¿Cuál es el número más tranquilo? El cero, porque nunca tiene prisa por salir."];
 
+P.ma=P.an;
+
 // Catálogo completo de audios pregenerables: [{key, text}]. La clave es el nombre del MP3 (audio/<acento>/<key>.mp3).
 function catalogo(acc){
   const out=[];
@@ -76,4 +79,74 @@ function catalogo(acc){
   return out;
 }
 
-if(typeof module!=="undefined") module.exports={words,nick,ballText,andaluz,spokenText,P,catalogo};
+
+/* ============ MARILO: intervenciones de comedia (voz clonada, andaluza de Málaga, sarcástica) ============
+   cor: corrige el apodo argentino que dijo Tomás (solo con acento «ar»). piques: [lo que dice Tomás, lo que contesta Marilo].
+   gen: comentarios sueltos. reales: recortes con su voz real (w = veces que entra en la bolsa; Superman y rebajas, más). */
+const MARILO={
+  cor:{
+    13:"¿La mufa? Eso es la mala suerte, niño, hablad cristiano.",
+    15:"Será la niña bonita, quillo. ¿Quinceañera? Qué cursilería.",
+    22:"Los dos patitos, illo. Cisnes… tú has visto muchos patitos pero ningún cisne.",
+    90:"El abuelo es el que lleva el bingo contigo, no lo insultes.",
+    69:"Y encima lo dice con esa cara. Qué poca vergüenza."
+  },
+  gen:[
+    "Ozú, qué manera de decir un número. Si es que no se le entiende ni la mitad.",
+    "Que sí, Tomás, que sí. Pero dilo despacito, que aquí hay gente con la cabeza en la feria.",
+    "Eso en Málaga se dice de otra manera, pero bueno, te perdono.",
+    "Venga, repite, que me he distraído mirando el cartón de la de al lado.",
+    "Mu bonito el acento, mu bonito. Pero aquí se canta con arte.",
+    "Tú sigue, hijo, tú sigue, que yo ya te corrijo luego.",
+    "Que no falte de nada, que luego viene la cuesta de enero.",
+    "Doce uvas, doce campanadas. Si te atragantas, no me llames a mí."
+  ],
+  piques:[
+    ["Pibes, atentos.","¿Pibes? Chavales, hijo, chavales."],
+    ["Qué quilombo.","Jaleo, se dice jaleo. Quilombo suena a otra cosa."],
+    ["Un fernet para todos.","Aquí se bebe rebujito o tinto de verano. El fernet déjalo para la nevera de tu abuela."],
+    ["Che, mirá.","Che, che, che. Tú cantas bingo, no estás llamando a un perro."],
+    ["Un mate y a jugar.","Pa mí un cafelito, que el mate no lo entiendo."],
+    ["Bolita.","Bolita, dice. Esto es una bola, miarma."],
+    ["¡Vamos, muchachos!","Muchachos, muchachos… yo aquí soy la única mujer con sentido común."],
+    ["¡Qué lindo!","Lindo, dice. En Málaga se dice «qué bonito» o «qué arte»."],
+    ["Boludo.","No se dice eso delante de la gente, Tomás. Un respeto."],
+    ["Ahora sí que se pone bueno.","Qué cosa más rara, si lo llevamos diciendo desde el principio."]
+  ],
+  hito:{
+    10:"Diez bolas y yo ya estoy cansada. Esto va a ser largo.",
+    30:"Treinta bolas. Aquí alguien se va a llevar un disgusto y no voy a ser yo.",
+    60:"Sesenta, ya queda poco. Preparaos para los gritos."
+  },
+  pausa:"Una pausa, que me tengo que servir un rebujito.",
+  linea:"¡LÍNEA! Ozú, ya era hora, que me estaba durmiendo.",
+  bingo:"¡BINGO! Por fin, que ya no sentía las piernas. Un aplauso pa esa persona.",
+  nombres:[
+    "{n}, ¿tú tienes este número o te has quedao mirando al techo?",
+    "{n}, hijo, tacha, que no te cuesta nada.",
+    "Ojo con {n}, que tiene cara de estar copiando el cartón del de al lado."
+  ],
+  reales:[
+    {k:"real_superman",t:"Yo no estoy pa tirarme en Superman.",w:2},
+    {k:"real_rebajas",t:"Por eso nadie lo coge. Por eso está en rebajas.",w:2},
+    {k:"real_tonterias",t:"Vamos, a mí que no me digan tonterías.",w:1},
+    {k:"real_aleluya",t:"Por favor. Aleluya.",w:1},
+    {k:"real_trabajos",t:"Ya yo no voy a hacer más trabajos del colegio. Andrés, te los voy a derivar a ti.",w:1},
+    {k:"real_traumatizada",t:"Es que estoy aquí traumatizada, vamos.",w:1},
+    {k:"real_imserso",t:"Es como de Imserso, como yo le digo.",w:1}
+  ],
+  nombresAudio:{andres:"Andrés",tomy:"Tomy",diana:"Diana",marilo:"Marilo",beni:"Beni",ale:"Ale",berta:"Berta",bea:"Bea",abuelopepe:"Abuelo Pepe",lola:"Lola",oli:"Oli",david:"David"}
+};
+// Audios de las intervenciones: [{acc, dir, key, text}] (acc = voz que lo dice; dir = carpeta dentro de audio/<acc>/)
+function catalogoMarilo(){
+  const out=[], M=MARILO;
+  for(const [n,t] of Object.entries(M.cor)) out.push({acc:"ma",key:"cor"+n,text:t});
+  M.gen.forEach((t,i)=>out.push({acc:"ma",key:"mgen"+i,text:t}));
+  M.piques.forEach(([a,b],i)=>{ out.push({acc:"ar",key:"pq"+i+"t",text:a}); out.push({acc:"ma",key:"pq"+i+"m",text:b}); });
+  for(const [n,t] of Object.entries(M.hito)) out.push({acc:"ma",key:"mhito"+n,text:t});
+  out.push({acc:"ma",key:"mpausa",text:M.pausa},{acc:"ma",key:"mlinea",text:M.linea},{acc:"ma",key:"mbingo",text:M.bingo});
+  for(const [slug,nom] of Object.entries(M.nombresAudio)) M.nombres.forEach((t,i)=>out.push({acc:"ma",key:`nombres/${slug}_${i}`,text:t.replace("{n}",nom)}));
+  return out;
+}
+
+if(typeof module!=="undefined") module.exports={words,nick,ballText,andaluz,spokenText,P,catalogo,MARILO,catalogoMarilo};
