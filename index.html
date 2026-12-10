@@ -468,6 +468,7 @@ async function mariloBola(n,c){
   if(acc==="ar" && r<0.3){ const i=marPique(), [t,m]=MARILO.piques[i]; await say(t,"pq"+i+"t","ar"); await say(m,"pq"+i+"m","ma"); return; }   // pique de acentos
   const names=S.bromasOn?playerNames():[];
   if(names.length && r<0.5){ const nm=pick(names), k=slugAudio(nm);
+    if(k==="berta" && Math.random()<0.7){ const b=pick(MARILO.berta); await say(b.t,b.k,b.a); return; }       // Berta es la hija de Mariló y Tomy
     if(MARILO.nombresAudio[k]){ const i=Math.floor(Math.random()*MARILO.nombres.length); await say(MARILO.nombres[i].replace("{n}",MARILO.nombresAudio[k]),`nombres/${k}_${i}`,"ma"); return; } }
   const x=marSaca(); await say(x.t,x.k,"ma");
 }
@@ -774,17 +775,29 @@ function planPartida(){
   if(t==="favoritas"&&!hayFavs()) t="polaroids";
   const B=Math.round(S.fotoBud*({caras:.5,tranqui:.4}[t]||1)), R=B<=0?0:Math.min(B,Math.max(2,Math.ceil(B*.4)));
   plan={tema:t,rest:Math.max(0,B-R),rain:R,cara:{caras:2,tranqui:.5}[t]||1};
+  plan.sched=makeSched(plan.rest,S.called.length);
   store.set("plan",plan); mostrarPlan();
 }
 function mostrarPlan(){
   if(!plan) return; window.FX_MIX={cara:plan.cara};
-  const e=$("temaInfo"); if(e) e.textContent=`🎬 Tema de esta partida: ${TEMAS[plan.tema]} · fotos que aún pueden salir: ${plan.rest+plan.rain}`;
+  const e=$("temaInfo"); if(e) e.textContent=`🎬 Tema de esta partida: ${TEMAS[plan.tema]} · fotos que aún pueden salir: ${plan.rest+plan.rain} (polaroids y favoritas en bolas concretas: ${(plan.sched||[]).length} pendientes)`;
 }
-// Antes de cada bola: ¿toca foto? Reparte lo que queda del presupuesto entre las bolas que faltan.
+// Reparte las fotos de la partida en bolas concretas, repartidas por igual (así las polaroids salen de verdad y no depende del azar)
+function makeSched(n,from){
+  const a=Math.max(from+1,2), b=88, out=[]; if(n<=0||a>b) return out;
+  const L=(b-a+1)/n;
+  for(let i=0;i<n;i++) out.push(Math.min(b,Math.floor(a+i*L+Math.random()*L)));
+  return [...new Set(out)];
+}
+// Antes de cada bola: ¿toca foto? Toca cuando el número de bola está en el calendario de la partida.
 function planBall(){
   window.FX_FAV_PROB=0;
-  if(!plan||!photosReady()||!S.fotoOn||plan.rest<=0) return null;
-  if(Math.random()>=plan.rest/Math.max(8,88-S.called.length)) return null;
+  if(!plan||!S.fotoOn||plan.rest<=0) return null;
+  if(!plan.sched) plan.sched=makeSched(plan.rest,S.called.length);
+  const c=S.called.length+1;
+  plan.sched=plan.sched.filter(x=>x>=c);
+  if(!photosReady()||!plan.sched.includes(c)) return null;
+  plan.sched=plan.sched.filter(x=>x!==c);
   const fav=(plan.tema==="favoritas"||(plan.tema==="mixto"&&Math.random()<.4))&&S.fxOn&&hayFavs();
   plan.rest--; store.set("plan",plan); mostrarPlan();
   if(fav){ window.FX_FAV_PROB=100; return "fav"; }
@@ -803,7 +816,7 @@ $("fotoOn").checked=S.fotoOn; $("fotoPuzzle").checked=S.fotoPuzzle; $("fotoBud")
 $("fotoOn").onchange=e=>{S.fotoOn=e.target.checked;syncCaras();store.set("fotoOn",S.fotoOn);newPuzzle()};
 $("fotoPuzzle").onchange=e=>{S.fotoPuzzle=e.target.checked;store.set("fotoPuzzle",S.fotoPuzzle);newPuzzle()};
 $("fotoBud").oninput=e=>{S.fotoBud=+e.target.value;store.set("fotoBud",S.fotoBud);$("fotoBudVal").textContent=S.fotoBud};
-$("fotoBud").onchange=()=>planPartida();
+$("fotoBud").onchange=()=>planPartida();     // al cambiar la cantidad se recalcula el calendario con las bolas que faltan
 $("tema").onchange=e=>{S.tema=e.target.value;store.set("tema",S.tema);planPartida()};
 $("btnFotos").onclick=()=>$("fotosFile").click();
 $("fotosFile").onchange=async e=>{

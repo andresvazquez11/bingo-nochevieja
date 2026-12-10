@@ -127,7 +127,7 @@ const MARILO={
   bingo:"¡BINGO! Por fin, que ya no sentía las piernas. Un aplauso pa esa persona.",
   nombres:[
     "{n}, ¿tú tienes este número o te has quedao mirando al techo?",
-    "{n}, hijo, tacha, que no te cuesta nada.",
+    "{n}, tacha, que no te cuesta nada.",
     "Ojo con {n}, que tiene cara de estar copiando el cartón del de al lado."
   ],
   reales:[
@@ -140,6 +140,11 @@ const MARILO={
     {k:"real_traumatizada",t:"Es que estoy aquí traumatizada, vamos.",w:1},
     {k:"real_imserso",t:"Es como de Imserso, como yo le digo.",w:1}
   ],
+  berta:[   // Berta es la hija de Mariló y Tomy: lo dice Mariló (ma) o Tomy (to)
+    {a:"ma",k:"fam_berta_0",t:"Berta, hija mía, tacha, que tu madre se lo juega todo a este cartón."},
+    {a:"ma",k:"fam_berta_1",t:"Berta, si cantas línea, te dejo ver YouTube. Cinco minutitos, que luego se te queda la cara tonta."},
+    {a:"to",k:"fam_berta_2",t:"Berta, hija, que tu padre lleva toda la noche sin cantar una línea. Échame una mano."},
+    {a:"to",k:"fam_berta_3",t:"Berta, a ver si has salido a tu madre y cantas bingo a la primera."}],
   nombresAudio:{andres:"Andrés",tomy:"Tomy",diana:"Diana",marilo:"Marilo",beni:"Beni",ale:"Ale",berta:"Berta",bea:"Bea",abuelopepe:"Abuelo Pepe",lola:"Lola",oli:"Oli",david:"David"}
 };
 // Audios de las intervenciones: [{acc, dir, key, text}] (acc = voz que lo dice; dir = carpeta dentro de audio/<acc>/)
@@ -150,6 +155,7 @@ function catalogoMarilo(){
   M.piques.forEach(([a,b],i)=>{ out.push({acc:"ar",key:"pq"+i+"t",text:a}); out.push({acc:"ma",key:"pq"+i+"m",text:b}); });
   for(const [n,t] of Object.entries(M.hito)) out.push({acc:"ma",key:"mhito"+n,text:t});
   out.push({acc:"ma",key:"mpausa",text:M.pausa},{acc:"ma",key:"mlinea",text:M.linea},{acc:"ma",key:"mbingo",text:M.bingo});
+  M.berta.forEach(b=>out.push({acc:b.a,key:b.k,text:b.t}));
   for(const [slug,nom] of Object.entries(M.nombresAudio)) M.nombres.forEach((t,i)=>out.push({acc:"ma",key:`nombres/${slug}_${i}`,text:t.replace("{n}",nom)}));
   return out;
 }
