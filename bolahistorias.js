@@ -120,12 +120,17 @@
         bubble("¡RIIING!", -S * .55, -S * .85, 1300, 700); bubble("¡Ya voy!", S * .4, -S * .75, 1750, 700); } }
     };
 
-    const ids = Object.keys(ESC); let id = forzada && ESC[forzada] ? forzada : null;
-    if (!id) { const rec = (play._rec = play._rec || []); const L = ids.filter(k => !rec.includes(k)); id = L[Math.floor(Math.random() * L.length)]; rec.push(id); if (rec.length > 6) rec.shift(); }
+    let id = forzada && ESC[forzada] ? forzada : pick();
     ESC[id].run();
     st._t = setTimeout(() => { st.innerHTML = ""; ball.style.willChange = ""; }, ESC[id].d + 400);
     return ESC[id].nombre;
   }
 
-  window.BolaHistorias = { play, ids: ["caer", "derrape", "chistera", "huevo", "pesca", "cohete", "gato", "puchero", "burbuja", "obrero", "portal", "piscina", "baile", "pintor", "despertador"] };
+  const DUR = { caer: 1100, derrape: 1500, chistera: 1900, huevo: 2000, pesca: 2200, cohete: 2400, gato: 2400, puchero: 2000, burbuja: 2300, obrero: 2500, portal: 1900, piscina: 2100, baile: 2200, pintor: 1900, despertador: 2600 };
+  const IDS = Object.keys(DUR);
+  function pick() { const rec = (play._rec = play._rec || []); const L = IDS.filter(k => !rec.includes(k)); const id = L[Math.floor(Math.random() * L.length)]; rec.push(id); if (rec.length > 6) rec.shift(); return id; }
+  if (!window.setBC) window.setBC = function (el, n) { const h = ["#e53935", "#fb8c00", "#fdd835", "#43a047", "#00acc1", "#1e88e5", "#5e35b1", "#d81b60", "#6d4c41"][Math.min(8, Math.floor((n - 1) / 10))], v = parseInt(h.slice(1), 16), r = v >> 16, g = (v >> 8) & 255, b = v & 255, mix = (k, t) => Math.round(k + (t - k) * 0.55);
+    el.style.setProperty("--bc", h); el.style.setProperty("--bl", `rgb(${mix(r, 255)},${mix(g, 255)},${mix(b, 255)})`); el.style.setProperty("--bd", `rgb(${Math.round(r * .45)},${Math.round(g * .45)},${Math.round(b * .45)})`);
+    el.style.setProperty("--b5", `rgba(${r},${g},${b},.55)`); el.style.setProperty("--b8", `rgba(${r},${g},${b},.8)`); el.style.setProperty("--b0", `rgba(${r},${g},${b},0)`); };
+  window.BolaHistorias = { play, pick, dur: id => DUR[id] || 1500, ids: ["caer", "derrape", "chistera", "huevo", "pesca", "cohete", "gato", "puchero", "burbuja", "obrero", "portal", "piscina", "baile", "pintor", "despertador"] };
 })();

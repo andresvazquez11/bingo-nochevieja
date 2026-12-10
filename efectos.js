@@ -60,8 +60,12 @@
 #fx .fx-in.shown .fx-top{opacity:1}
 #fx .fx-ball{position:relative;width:56vmin;height:56vmin;display:flex;align-items:center;justify-content:center;opacity:0;transform:scale(0)}
 #fx .fx-ball.enter{animation:fxIn .75s cubic-bezier(.2,1.5,.4,1) both}
-#fx .sphere{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff 0%,#ffe9a3 18%,#ffd24a 45%,#ff9f1c 100%);
-  box-shadow:0 0 12vmin #ff9f1caa,inset -3vmin -4vmin 8vmin #0003}
+#fx .sphere{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 32% 28%,var(--bl,#fff) 0%,var(--bl,#ffe9a3) 12%,var(--bc,#ffd24a) 48%,var(--bd,#ff9f1c) 100%);
+  box-shadow:0 0 12vmin var(--b8,#ff9f1caa),inset -3vmin -4vmin 8vmin #0003}
+#fx .fx-ball.st{opacity:1;transform:none}
+#fx .fx-ball.st:not(.alive) .chars{visibility:hidden}
+#fx .fx-ball.st .sphere::before{content:"";position:absolute;inset:17%;border-radius:50%;background:radial-gradient(circle at 40% 36%,#fff,#e9e4d6);box-shadow:inset -1vmin -1.4vmin 3vmin #0002}
+#fx .fx-ball.st .sphere::after{content:attr(data-n);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:var(--nfs,19vmin);color:#1a1208;font-family:ui-rounded,system-ui,sans-serif}
 #fx .fx-ball.alive .sphere{animation:sphereBurst .45s ease-out forwards}
 #fx .chars{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:.04em;font-size:var(--fs,34vmin);
   font-family:ui-rounded,"Segoe UI",system-ui,sans-serif;font-weight:900;line-height:1}
@@ -415,8 +419,12 @@
         cross = th.cross ? { ch: th.cross, s: Math.min(W, H) * 0.14, x: -120, y: H * 0.86, vx: Math.max(3, W / 160) } : null;
         t0 = performance.now(); if (raf) cancelAnimationFrame(raf);
         raf = reduced() ? null : requestAnimationFrame(loop);
-        const enterAt = quick ? 0 : 1500, popAt = quick ? 800 : 2900;
-        later(() => { ball.classList.add("enter"); inEl.classList.add("shown"); }, enterAt);
+        const enterAt = quick ? 0 : 1500;
+        // Con historias: la bola sale del bombo y le pasa algo (se esconde, la pescan, cae un casco…) antes de explotar en el número que baila
+        const hid = !quick && window.BolaHistorias && window.FX_HIST !== false ? BolaHistorias.pick() : null, hd = hid ? Math.max(1400, BolaHistorias.dur(hid)) : 1400;
+        const popAt = quick ? 800 : enterAt + hd;
+        if (hid) { const sp = ball.querySelector(".sphere"); sp.dataset.n = n; sp.style.setProperty("--nfs", n < 10 ? "28vmin" : "19vmin"); setBC(ball, n); ms += Math.max(0, hd - 1400); }
+        later(() => { if (hid) { ball.classList.add("st"); BolaHistorias.play(ball, n, hid); } else ball.classList.add("enter"); inEl.classList.add("shown"); }, enterAt);
         later(() => favShow(), enterAt + 300);
         later(settle, enterAt + 600);                                   // la bola ya se ve: ahora se puede cantar
         later(() => { ball.classList.add("alive"); inEl.classList.add("alive"); shell(W / 2, H / 2); burst(14, W / 2, H / 2); peekers(); }, popAt);
