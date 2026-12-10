@@ -198,7 +198,7 @@ const INVITADOS={
     ["to","¿Y ese gimnasio nuevo?","ma","Es como de Imserso, como yo le digo.","real_imserso"],
     ["di","Mariló, dicen que esto se gana por suerte…","ma","Vamos, a mí que no me digan tonterías.","real_tonterias"],
     ["ma","¿Alguien tiene un chisme?","di","Les tengo un recontra rechisme, pero chisme placa de crónica, placa roja con la musiquita que diga…","real_chisme"],
-    ["ma","¿Cómo caliento el rebujito?","di","Dale un calentamiento, un calentoncito, fíjate que no se te queme.","real_calentoncito"],
+    ["ma","¿Cómo caliento el puchero?","di","Dale un calentamiento, un calentoncito, fíjate que no se te queme.","real_calentoncito"],
     ["ma","Tomy, ¿dónde estás?","to","Me he venido de bulla a recoger a Berta, tío.","real_bulla"],   // la respuesta es el recorte real
     ["to","Yo con el acento cordobés me entiendo perfectamente.","di","Y yo con el argentino, y nadie nos entiende, así que estamos iguales."]]
 };
