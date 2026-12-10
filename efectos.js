@@ -49,7 +49,7 @@
   let root, cv, cx, inEl, ball, charsEl, nickEl, topEl, raf = null, parts = [], timers = [], resolveReveal = null;
   let t0 = 0, last = 0, style = "burst", emo = ["🎉"], burst2 = false, nextFw = 0, flashes = [0, 0, 0], th = null, quick = false;
   let drum = [], cross = null, W = 0, H = 0;
-  let capEl, capKey = "", cineFacesKey = null, cineHist = [], cineAcc = 0, cineN = 0, cineLast = 0, cineI = null, cineP = null, cineCv = null, cineOn = false, cineSlow = false;
+  let musA = null, capEl, capKey = "", cineFacesKey = null, cineHist = [], cineAcc = 0, cineN = 0, cineLast = 0, cineI = null, cineP = null, cineCv = null, cineOn = false, cineSlow = false;
 
   const CSS = `
 #fx{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;cursor:pointer;opacity:0;transition:opacity .45s;overflow:hidden;
@@ -227,6 +227,11 @@
     } catch (e) { console.warn("[cine]", e); }
     return cineP;
   };
+  function musicaStop(ms) { const a = musA; musA = null; if (!a) return; const v0 = a.volume, t0m = performance.now(); (function f() { const k = Math.min(1, (performance.now() - t0m) / (ms || 400)); a.volume = v0 * (1 - k); if (k < 1) requestAnimationFrame(f); else a.pause(); })(); }
+  function musicaPlay(id) {
+    musicaStop(100); if (window.FX_CINE_MUS === false) return;
+    try { const a = new Audio("audio/cine/" + id + ".mp3"); a.volume = 0.6; musA = a; a.play().catch(() => { }); } catch (e) { }
+  }
   function cineSetup(n) {                                              // elige escena, pasa las caras y fotos del bingo
     const esc = window.FX_CINE_ESC || "auto"; let id = esc;
     if (esc === "auto" || !cineI.ids.includes(esc)) {
@@ -236,7 +241,7 @@
     cineHist.push(id); if (cineHist.length > 6) cineHist.shift();
     const cs = window.CARAS; if (Array.isArray(cs) && cs.length && cineFacesKey !== cs) { cineFacesKey = cs; cineI.setFaces(cs.map(c => c.u)); }
     const fo = (window.FX_FAVS || []).map(f => f.u).concat((window.FOTOS || []).map(f => f.u)); if (fo.length) cineI.setPhotos(fo);
-    cineI.setNumber(n, id); capKey = "\u0001"; window.__fxEsc = id;
+    cineI.setNumber(n, id); musicaPlay(id); capKey = "\u0001"; window.__fxEsc = id;
   }
   function size() { if (cv) { W = cv.width = innerWidth; H = cv.height = innerHeight; } }
   const rnd = (a, b) => a + Math.random() * (b - a);
@@ -435,8 +440,8 @@
   function clearTimers() { timers.forEach(clearTimeout); timers = []; }
   function later(f, ms) { timers.push(setTimeout(f, ms)); }
   function settle() { if (resolveReveal) { const r = resolveReveal; resolveReveal = null; r(); } }
-  function stop() { cineOn = false; if (capEl) { capEl.className = "fx-cap"; capEl.textContent = ""; } if (root) { root.classList.remove("on"); root.querySelectorAll(".peek").forEach(e => e.remove()); clearFav(); } if (raf) cancelAnimationFrame(raf); raf = null; parts = []; cross = null; settle(); }
-  function hide() { if (!root) return; clearTimers(); settle(); root.classList.remove("vis"); later(stop, 480); }
+  function stop() { cineOn = false; musicaStop(150); if (capEl) { capEl.className = "fx-cap"; capEl.textContent = ""; } if (root) { root.classList.remove("on"); root.querySelectorAll(".peek").forEach(e => e.remove()); clearFav(); } if (raf) cancelAnimationFrame(raf); raf = null; parts = []; cross = null; settle(); }
+  function hide() { if (!root) return; musicaStop(500); clearTimers(); settle(); root.classList.remove("vis"); later(stop, 480); }
 
   window.fxShow = function (n, acc, ms, opts) {
     return new Promise(resolve => {
@@ -464,7 +469,7 @@
           const Tn = cineI.T; style = "none"; cross = null;
           later(() => { inEl.classList.add("shown"); }, 300);
           later(() => favShow(), Tn.off * 1000);
-          later(settle, (Tn.off + 0.3) * 1000);                            // la bola ya está fuera: se puede cantar
+          later(settle, (Tn.off + 0.3) * 1000); later(() => { if (musA) musA.volume = 0.28; }, (Tn.off + 0.3) * 1000);      // la música baja cuando canta la voz                            // la bola ya está fuera: se puede cantar
           later(() => { inEl.classList.add("alive"); peekers(); }, (Tn.hero - 0.2) * 1000);
           later(() => { shell(W * 0.5, H * 0.3); burst(9, W * 0.12, H * 0.72); burst(9, W * 0.88, H * 0.72); }, Tn.confetti * 1000);
           later(hide, ms); return;
