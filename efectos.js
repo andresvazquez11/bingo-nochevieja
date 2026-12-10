@@ -49,6 +49,7 @@
   let root, cv, cx, inEl, ball, charsEl, nickEl, topEl, raf = null, parts = [], timers = [], resolveReveal = null;
   let t0 = 0, last = 0, style = "burst", emo = ["🎉"], burst2 = false, nextFw = 0, flashes = [0, 0, 0], th = null, quick = false;
   let drum = [], cross = null, W = 0, H = 0;
+  let capEl, capKey = "", cineFacesKey = null, cineHist = [], cineAcc = 0, cineN = 0, cineLast = 0, cineI = null, cineP = null, cineCv = null, cineOn = false, cineSlow = false;
 
   const CSS = `
 #fx{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;cursor:pointer;opacity:0;transition:opacity .45s;overflow:hidden;
@@ -58,6 +59,18 @@
 #fx .fx-in{position:relative;display:flex;flex-direction:column;align-items:center;gap:1.5vmin;text-align:center;pointer-events:none}
 #fx .fx-top{font-size:4vmin;letter-spacing:.6vmin;color:#ffd24a;font-weight:800;text-transform:uppercase;text-shadow:0 0 2vmin #ff9f1c;opacity:0;transition:opacity .4s}
 #fx .fx-in.shown .fx-top{opacity:1}
+#fx.cine{background:#05040a;-webkit-backdrop-filter:none;backdrop-filter:none}
+#fx.cine .fx-in{position:absolute;inset:0;justify-content:space-between;padding:5vmin 0 6vmin;gap:0}
+#fx.cine .fx-ball{display:none}
+#fx.cine .fx-top{font-size:3.2vmin;text-shadow:0 .3vmin 1.2vmin #000}
+#fx.cine .fx-nick{font-size:8vmin;margin:0;text-shadow:0 .5vmin 2.4vmin #000,0 0 1vmin #000}
+#fx canvas.cinecv{z-index:0}
+#fx .fx-cap{display:none}
+#fx.cine .fx-cap{display:block;position:absolute;top:12vmin;left:5vw;right:5vw;text-align:center;font-size:5.2vmin;font-weight:800;color:#fff;line-height:1.15;opacity:0;transition:opacity .35s;text-shadow:0 .4vmin 1.6vmin #000,0 0 .8vmin #000;font-style:italic}
+#fx.cine .fx-cap.on{opacity:1}
+#fx.cine .fx-cap.tit{font-size:8vmin;font-style:normal;font-weight:900;letter-spacing:.5vmin;color:#ffd24a;text-transform:uppercase;text-shadow:0 .5vmin 2vmin #000,0 0 3vmin #b45f06}
+#fx.cine .fx-in.shown .nl{opacity:0;transform:translateY(3vmin)}
+#fx.cine .fx-in.alive .nl{opacity:1;transform:none}
 #fx .fx-ball{position:relative;width:56vmin;height:56vmin;display:flex;align-items:center;justify-content:center;opacity:0;transform:scale(0)}
 #fx .fx-ball.enter{animation:fxIn .75s cubic-bezier(.2,1.5,.4,1) both}
 #fx .sphere{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 32% 28%,var(--bl,#fff) 0%,var(--bl,#ffe9a3) 12%,var(--bc,#ffd24a) 48%,var(--bd,#ff9f1c) 100%);
@@ -194,14 +207,36 @@
     if (root) return;
     const st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);
     root = document.createElement("div"); root.id = "fx";
-    root.innerHTML = '<canvas></canvas><div class="fx-in"><div class="fx-top"></div><div class="fx-ball"><div class="sphere"></div><div class="chars"></div></div><div class="fx-nick"></div></div>';
+    root.innerHTML = '<canvas></canvas><div class="fx-in"><div class="fx-top"></div><div class="fx-cap"></div><div class="fx-ball"><div class="sphere"></div><div class="chars"></div></div><div class="fx-nick"></div></div>';
     document.body.appendChild(root);
     cv = root.querySelector("canvas"); cx = cv.getContext("2d");
     inEl = root.querySelector(".fx-in"); ball = root.querySelector(".fx-ball"); charsEl = root.querySelector(".chars");
-    nickEl = root.querySelector(".fx-nick"); topEl = root.querySelector(".fx-top");
+    nickEl = root.querySelector(".fx-nick"); topEl = root.querySelector(".fx-top"); capEl = root.querySelector(".fx-cap");
     root.addEventListener("click", hide);
     addEventListener("keydown", e => { if (e.key === "Escape") hide(); });
     addEventListener("resize", size);
+  }
+  /* ---- modo cinematográfico (solo el Mac): escena 3D en WebGL con three.js, cargada en segundo plano ---- */
+  window.fxCineObj = () => cineI;
+  window.fxCinePrep = function () {
+    if (cineP || cineSlow) return cineP;
+    try {
+      build(); const c = document.createElement("canvas"); c.className = "cinecv"; root.insertBefore(c, root.firstChild); cineCv = c;
+      cineP = import("./cine/cine.js").then(m => { cineI = m.createCine(c, { width: innerWidth, height: innerHeight, bars: 0, pixelRatio: 1, number: 34 }); cineI.warm(); return cineI; })
+        .catch(e => { cineP = null; cineI = null; if (cineCv) { cineCv.remove(); cineCv = null; } console.warn("[cine]", e); });
+    } catch (e) { console.warn("[cine]", e); }
+    return cineP;
+  };
+  function cineSetup(n) {                                              // elige escena, pasa las caras y fotos del bingo
+    const esc = window.FX_CINE_ESC || "auto"; let id = esc;
+    if (esc === "auto" || !cineI.ids.includes(esc)) {
+      const pool = []; cineI.ids.forEach(k => { const w = k === "bombo" ? 2 : 3; if (!cineHist.slice(-2).includes(k)) for (let i = 0; i < w; i++) pool.push(k); });
+      id = pool[Math.floor(Math.random() * pool.length)] || "bombo";
+    }
+    cineHist.push(id); if (cineHist.length > 6) cineHist.shift();
+    const cs = window.CARAS; if (Array.isArray(cs) && cs.length && cineFacesKey !== cs) { cineFacesKey = cs; cineI.setFaces(cs.map(c => c.u)); }
+    const fo = (window.FX_FAVS || []).map(f => f.u).concat((window.FOTOS || []).map(f => f.u)); if (fo.length) cineI.setPhotos(fo);
+    cineI.setNumber(n, id); capKey = "\u0001"; window.__fxEsc = id;
   }
   function size() { if (cv) { W = cv.width = innerWidth; H = cv.height = innerHeight; } }
   const rnd = (a, b) => a + Math.random() * (b - a);
@@ -288,7 +323,10 @@
 
   function loop(ts) {
     const t = ts - t0; cx.clearRect(0, 0, W, H);
-    if (!quick) drawDrum(t);
+    if (cineOn && cineI) {
+      try { cineI.seek(Math.min(t / 1000, cineI.duration)); const c = cineI.caption(t / 1000), k = c ? c.t : ""; if (k !== capKey) { capKey = k; capEl.textContent = k; capEl.className = "fx-cap" + (c && c.c ? " " + c.c : "") + (k ? " on" : ""); } } catch (e) { cineOn = false; cineSlow = true; }
+      if (t > 1200 && t < 3000) { cineAcc += ts - (cineLast || ts); cineN++; cineLast = ts; if (t > 2900 && cineN && cineAcc / cineN > 55) { cineSlow = true; console.warn("[cine] equipo lento: vuelvo a la animación clásica"); } } else cineLast = ts;
+    } else if (!quick) drawDrum(t);
     if (style === "waves") {
       cx.fillStyle = "rgba(80,160,255,.28)";
       for (let k = 0; k < 3; k++) { cx.beginPath(); cx.moveTo(0, H); for (let x = 0; x <= W; x += 20) cx.lineTo(x, H * (0.84 + k * 0.045) + Math.sin(x * 0.012 + t * 0.004 * (k + 1)) * 14); cx.lineTo(W, H); cx.fill(); }
@@ -350,7 +388,7 @@
     const L = window.FX_FAVS; favSide = "";
     if (quick || window.FX_CARAS === false || !Array.isArray(L) || !L.length || Math.random() * 100 >= (window.FX_FAV_PROB == null ? 30 : window.FX_FAV_PROB)) return;
     let f; for (let t = 0; t < 5; t++) { f = L[Math.floor(Math.random() * L.length)]; if (f.u !== favLast || L.length === 1) break; } favLast = f.u;
-    const modo = Math.random() < 0.5 ? "bg" : "big", lado = Math.random() < 0.5 ? "l" : "r";
+    const modo = cineOn ? "big" : Math.random() < 0.5 ? "bg" : "big", lado = Math.random() < 0.5 ? "l" : "r";
     renderFav(f, modo, lado);
     if (window.fxHook) window.fxHook({ k: "fav", u: f.u, fx: f.fx, fy: f.fy, cap: f.t || "", mode: modo, side: lado });
   }
@@ -397,7 +435,7 @@
   function clearTimers() { timers.forEach(clearTimeout); timers = []; }
   function later(f, ms) { timers.push(setTimeout(f, ms)); }
   function settle() { if (resolveReveal) { const r = resolveReveal; resolveReveal = null; r(); } }
-  function stop() { if (root) { root.classList.remove("on"); root.querySelectorAll(".peek").forEach(e => e.remove()); clearFav(); } if (raf) cancelAnimationFrame(raf); raf = null; parts = []; cross = null; settle(); }
+  function stop() { cineOn = false; if (capEl) { capEl.className = "fx-cap"; capEl.textContent = ""; } if (root) { root.classList.remove("on"); root.querySelectorAll(".peek").forEach(e => e.remove()); clearFav(); } if (raf) cancelAnimationFrame(raf); raf = null; parts = []; cross = null; settle(); }
   function hide() { if (!root) return; clearTimers(); settle(); root.classList.remove("vis"); later(stop, 480); }
 
   window.fxShow = function (n, acc, ms, opts) {
@@ -405,6 +443,9 @@
       try {
         build(); clearTimers(); settle(); resolveReveal = resolve; root.querySelectorAll(".peek").forEach(e => e.remove()); clearFav();
         acc = acc || "ar"; quick = !!(opts && opts.quick) || reduced(); ms = Math.max(ms || 7000, quick ? 3500 : 6500);
+        cineOn = !quick && !cineSlow && window.FX_CINE !== false && !!cineI; cineAcc = cineN = cineLast = 0;
+        root.classList.toggle("cine", cineOn); if (cineCv) cineCv.style.display = cineOn ? "" : "none";
+        if (cineOn) { cineSetup(n); if (cineCv.width !== Math.round(innerWidth) || cineCv.height !== Math.round(innerHeight)) cineI.resize(innerWidth, innerHeight); ms = Math.max(ms, cineI.duration * 1000 + 700); }
         th = theme(n, acc); style = th.style; emo = th.em;
         const digits = String(n).split("");
         charsEl.innerHTML = ""; digits.forEach((g, k) => charsEl.appendChild(mkChar(g, th, k)));
@@ -415,10 +456,19 @@
         topEl.textContent = n === 31 ? "¡Nochevieja!" : "Bola número";
         setNick(nk ? cap(nk) : (typeof words === "function" ? cap(words(n)) : ""));
         root.classList.add("on"); void root.offsetWidth; root.classList.add("vis");
-        size(); parts = []; last = 0; burst2 = false; nextFw = 0; flashes = [0, 0, 0]; initDrum(n);
+        size(); parts = []; last = 0; burst2 = false; nextFw = 0; flashes = [0, 0, 0]; if (!cineOn) initDrum(n);
         cross = th.cross ? { ch: th.cross, s: Math.min(W, H) * 0.14, x: -120, y: H * 0.86, vx: Math.max(3, W / 160) } : null;
         t0 = performance.now(); if (raf) cancelAnimationFrame(raf);
         raf = reduced() ? null : requestAnimationFrame(loop);
+        if (cineOn) {                                                   // ---- versión cinematográfica ----
+          const Tn = cineI.T; style = "none"; cross = null;
+          later(() => { inEl.classList.add("shown"); }, 300);
+          later(() => favShow(), Tn.off * 1000);
+          later(settle, (Tn.off + 0.3) * 1000);                            // la bola ya está fuera: se puede cantar
+          later(() => { inEl.classList.add("alive"); peekers(); }, (Tn.hero - 0.2) * 1000);
+          later(() => { shell(W * 0.5, H * 0.3); burst(9, W * 0.12, H * 0.72); burst(9, W * 0.88, H * 0.72); }, Tn.confetti * 1000);
+          later(hide, ms); return;
+        }
         const enterAt = quick ? 0 : 1500;
         // Con historias: la bola sale del bombo y le pasa algo (se esconde, la pescan, cae un casco…) antes de explotar en el número que baila
         const hid = !quick && window.BolaHistorias && window.FX_HIST !== false ? BolaHistorias.pick() : null, hd = hid ? Math.max(1400, BolaHistorias.dur(hid)) : 1400;
