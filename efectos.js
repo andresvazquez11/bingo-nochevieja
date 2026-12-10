@@ -227,10 +227,12 @@
     } catch (e) { console.warn("[cine]", e); }
     return cineP;
   };
-  function musicaStop(ms) { const a = musA; musA = null; if (!a) return; const v0 = a.volume, t0m = performance.now(); (function f() { const k = Math.min(1, (performance.now() - t0m) / (ms || 400)); a.volume = v0 * (1 - k); if (k < 1) requestAnimationFrame(f); else a.pause(); })(); }
+  function musicaStop(ms) { const a = musA; musA = null; window.FX_MUSON = false; if (!a) return; const v0 = a.volume, t0m = performance.now(); (function f() { const k = Math.min(1, (performance.now() - t0m) / (ms || 400)); a.volume = v0 * (1 - k); if (k < 1) requestAnimationFrame(f); else a.pause(); })(); }
+  // La música de la escena sube y baja suavemente: 0.4 normal, 0.2 cuando va a cantar la bola, 0.1 mientras habla alguien (window.FX_VOZ).
+  setInterval(() => { const a = musA; if (!a) return; const t = window.FX_VOZ ? 0.1 : (window.FX_MUSLOW ? 0.2 : 0.4); a.volume = Math.max(0, Math.min(1, a.volume + (t - a.volume) * 0.3)); }, 60);
   function musicaPlay(id) {
     musicaStop(100); if (window.FX_CINE_MUS === false) return;
-    try { const a = new Audio("audio/cine/" + id + ".mp3"); a.volume = 0.6; musA = a; a.play().catch(() => { }); } catch (e) { }
+    try { const a = new Audio("audio/cine/" + id + ".mp3"); a.volume = 0.4; musA = a; window.FX_MUSLOW = false; window.FX_MUSON = true; a.play().catch(() => { }); } catch (e) { }
   }
   function cineSetup(n) {                                              // elige escena, pasa las caras y fotos del bingo
     const esc = window.FX_CINE_ESC || "auto"; let id = esc;
@@ -469,7 +471,7 @@
           const Tn = cineI.T; style = "none"; cross = null;
           later(() => { inEl.classList.add("shown"); }, 300);
           later(() => favShow(), Tn.off * 1000);
-          later(settle, (Tn.off + 0.3) * 1000); later(() => { if (musA) musA.volume = 0.28; }, (Tn.off + 0.3) * 1000);      // la música baja cuando canta la voz                            // la bola ya está fuera: se puede cantar
+          later(settle, (Tn.off + 0.3) * 1000); later(() => { window.FX_MUSLOW = true; }, (Tn.off + 0.3) * 1000);      // la música baja cuando canta la voz                            // la bola ya está fuera: se puede cantar
           later(() => { inEl.classList.add("alive"); peekers(); }, (Tn.hero - 0.2) * 1000);
           later(() => { shell(W * 0.5, H * 0.3); burst(9, W * 0.12, H * 0.72); burst(9, W * 0.88, H * 0.72); }, Tn.confetti * 1000);
           later(hide, ms); return;

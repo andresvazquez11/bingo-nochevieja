@@ -157,7 +157,7 @@
             <label>Cuántos números cantan ellos: <b id="cantPVal">40</b>% <input type="range" id="cantP" min="0" max="100" value="40"></label>
           </div>
           <div class="row">
-            <label><input type="checkbox" id="recOn" checked> 🎧 Recortes reales de andaluces (⭐ favoritos salen 4 veces más)</label>
+            <label><input type="checkbox" id="recOn" checked> 🎧 Recortes reales: sobre todo los nuestros (Mariló, Tomy, Diana, Andrés, Pepe, Bea, David, Oli, Berta, Benicio) y, de vez en cuando, los de andaluces</label>
             <label>Frecuencia de los recortes: <b id="recPVal">15</b>% <input type="range" id="recP" min="0" max="60" value="15"></label>
           </div>
           <div class="row"><button class="sec" id="btnAudioTest">🎧 Probar audio</button> <span class="note">Cada toque suena uno distinto, al azar.</span></div>
@@ -217,6 +217,8 @@
         <label><input type="checkbox" id="fxOn" checked> Animación a pantalla completa al salir una bola</label>
         <label title="Escena 3D con bombo, física, luces y cámara. Solo en este ordenador; los móviles siguen con la clásica."><input type="checkbox" id="cineOn" checked> 🎬 Estilo cinematográfico (3D, solo en este ordenador)</label>
         <label><input type="checkbox" id="cineMus" checked> 🎵 Música de cada escena</label>
+        <label><input type="checkbox" id="bedOn" checked> 🎶 Música de fondo suave (baja sola cuando alguien habla)</label>
+        <label>Volumen de la música de fondo: <b id="bedVolVal">40</b>% <input type="range" id="bedVol" min="0" max="100" value="40"></label>
         <label>Escena <select id="cineEsc"><option value="auto">Sorpresa (todas)</option><option value="bombo">Solo el bombo</option><option value="indy">Indiana Pelotas</option><option value="jaws">Tiburón</option><option value="starwars">Guerra de bolas</option><option value="matrix">Matrix</option><option value="mario">Súper Bola Bros</option><option value="pokemon">Cazabolas</option><option value="frozen">La bola de hielo</option><option value="titanic">Titanic</option><option value="et">La bola, llamar casa</option><option value="rocky">Rocky Bola</option></select></label>
       </div>
       <div class="row">
@@ -294,11 +296,11 @@
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="qrcode.js"></script>
-<script src="datos.js?v=20261211f"></script>
+<script src="datos.js?v=20261211g"></script>
 <script src="bolillero.js?v=20261210b"></script>
 <script type="importmap">{"imports":{"three":"./lib/three/three.module.js","three/addons/":"./lib/three/addons/"}}</script>
 <script src="bolahistorias.js?v=20261210b"></script>
-<script src="efectos.js?v=20261210h"></script>
+<script src="efectos.js?v=20261211a"></script>
 <script src="fotos/lista.js"></script>
 <script src="fotos/caras.js"></script>
 <script>window.CARAS_ALL=(window.CARAS||[]).slice();</script>
@@ -315,7 +317,7 @@ let S={
   bromasOn:store.get("bromasOn",true), chistesOn:store.get("chistesOn",false), fotoBud:store.get("fotoBud",8), tema:store.get("tema","auto"), fotoOn:store.get("fotoOn",true), fotoPuzzle:store.get("fotoPuzzle",true),
   fxOn:store.get("fxOn",true), cineOn:store.get("cineOn",true), cineEsc:store.get("cineEsc","auto"), cineMus:store.get("cineMus",true), fxMs:store.get("fxMs2",7000),
   useAudio:store.get("useAudio",true), players:store.get("players",""),
-  voiceAr:store.get("voiceAr",""), voiceAn:store.get("voiceAn",""), marilo:store.get("marilo",true), marP:store.get("marP",22), invOn:store.get("invOn",true), cantaInv:store.get("cantaInv",true), cantP:store.get("cantP",40), invP:store.get("invP",25), histOn:store.get("histOn",true), recOn:store.get("recOn",true), recP:store.get("recP",15)
+  voiceAr:store.get("voiceAr",""), voiceAn:store.get("voiceAn",""), marilo:store.get("marilo",true), marP:store.get("marP",22), invOn:store.get("invOn",true), bedOn:store.get("bedOn",true), bedVol:store.get("bedVol",40), cantaInv:store.get("cantaInv",true), cantP:store.get("cantP",40), invP:store.get("invP",25), histOn:store.get("histOn",true), recOn:store.get("recOn",true), recP:store.get("recP",15)
 };
 let running=false, busy=false, loopTok=0, waitTimer=null, waitResolve=null, curAudio=null, wake=null, lastSay="";
 
@@ -351,13 +353,14 @@ function say(text,key,accOv){
   $("say").textContent=text; lastSay=text; broadcast();
   return new Promise(res=>{
     if(S.useAudio && key){
-      const a=new Audio(key[0]==="@"?`${LOCAL}/audio/${acc}/${key.slice(1)}.mp3`:`audio/${acc}/${key}.mp3`); a.volume=S.vol; curAudio=a;
-      let fell=false; const fb=()=>{ if(fell)return; fell=true; hablaOn(acc); tts(text,acc).then(()=>{hablaOff();res()}); };
-      a.onplaying=()=>hablaOn(acc); a.onended=()=>{hablaOff();res()}; a.onerror=fb; a.play().catch(fb);
-    } else { hablaOn(acc); tts(text,acc).then(()=>{hablaOff();res()}); }
+      const a=new Audio(key[0]==="@"?`${LOCAL}/audio/${acc}/${key.slice(1)}.mp3`:`audio/${acc}/${key}.mp3`); a.volume=volFor(acc); curAudio=a;
+      let on=false; const ini=()=>{ if(!on){on=true;vozIni(acc)} }, fin=()=>{ if(on){on=false;vozFin()} };
+      let fell=false; const fb=()=>{ if(fell)return; fell=true; ini(); tts(text,acc).then(()=>{fin();res()}); };
+      a.onplaying=ini; a.onended=()=>{fin();res()}; a.onerror=fb; a.play().catch(fb);
+    } else { vozIni(acc); tts(text,acc).then(()=>{vozFin();res()}); }
   });
 }
-function stopVoice(){ try{speechSynthesis.cancel()}catch(e){} if(curAudio){curAudio.pause();curAudio=null} hablaOff(); }
+function stopVoice(){ try{speechSynthesis.cancel()}catch(e){} if(curAudio){curAudio.pause();curAudio=null} vozN=0; window.FX_VOZ=false; hablaOff(); }
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 // Acento efectivo: en modo «Mezcla» cada bola (y su charla) sale con uno de los dos, variando sin repetir más de 2 seguidas.
 let curAcc="ar", streak=0;
@@ -378,6 +381,26 @@ function slugAudio(n){ const s=slugN(n), gen=nombresGen(), todos=[...new Set([..
   return (NOMBRES_AUDIO.includes(k)||location.protocol==="http:")?k:(gen.includes(k)?"@"+k:k); }
 function nombreKey(nm,i){ const k=slugAudio(nm); return k[0]==="@"?"@nombres/"+k.slice(1)+"_"+i:"nombres/"+k+"_"+i; }
 function playerNames(){ return S.players.split(",").map(s=>s.trim()).filter(Boolean); }
+
+/* ============ Mezcla de sonido: ganancia por voz, bajadas suaves y música de fondo ============ */
+// Cada voz suena a un nivel distinto (medido en LUFS); se iguala bajando las más fuertes.
+const VOZ_GAIN={ma:.74,to:.74,di:.67,ad:.56,pe:.94,be:.79,da:1,ol:.83,bt:.94,bn:.87,ar:1,an:1,jp:.74};
+const volFor=acc=>Math.min(1,S.vol*(VOZ_GAIN[acc]||1));
+let vozN=0;
+function vozIni(acc){ vozN++; window.FX_VOZ=true; hablaOn(acc); }
+function vozFin(){ vozN=Math.max(0,vozN-1); if(!vozN){ window.FX_VOZ=false; hablaOff(); } }
+const Bed={els:null,i:0,vol:0};
+function bedTick(){
+  const want=S.bedOn&&(running||busy)&&!document.hidden&&S.bedVol>0;
+  const tgt=want?S.bedVol/100*(vozN>0?0.4:(window.FX_MUSON?0.25:1)):0;
+  Bed.vol+=(tgt-Bed.vol)*0.12;
+  if(Bed.vol>0.004){
+    if(!Bed.els){ Bed.els=["fondo1","fondo2"].map(k=>{ const a=new Audio(`audio/fondo/${k}.mp3`); a.preload="auto"; return a; });
+      Bed.i=Math.random()<.5?0:1; Bed.els.forEach((a,j)=>{ a.onended=()=>{ Bed.i=1-j; Bed.els[Bed.i].currentTime=0; Bed.els[Bed.i].play().catch(()=>{}); }; }); }
+    const a=Bed.els[Bed.i]; a.volume=Math.min(1,Bed.vol); if(a.paused) a.play().catch(()=>{});
+  } else if(Bed.els){ const a=Bed.els[Bed.i]; if(!a.paused) a.pause(); }
+}
+setInterval(bedTick,80);
 
 /* ============ Quién habla: carita + micrófono + nombre en una esquina mientras suena su frase ============ */
 const HABLA={ma:{n:"Mariló",k:["marilo","mariloli"]},to:{n:"Tomy",k:["tomy","tommy"]},di:{n:"Diana",k:["diana"]},ad:{n:"Andrés",k:["andres"]},
@@ -466,7 +489,7 @@ async function drawNext(){
 /* ============ Panel para probar los audios de nosotros ============ */
 const NOM_VOZ={ma:"Mariló",to:"Tomy",di:"Diana",ad:"Andrés",ar:"Tomás",pe:"Abuelo Pepe",be:"Bea",da:"David",ol:"Oli",bt:"Berta",bn:"Benicio"};
 let audPrueba=null;
-function playClip(acc,key){ return new Promise(res=>{ const a=new Audio(`audio/${acc}/${key}.mp3`); a.volume=S.vol; audPrueba=a; a.onplaying=()=>hablaOn(acc); a.onended=a.onerror=()=>{hablaOff();res()}; a.play().catch(()=>{hablaOff();res()}); }); }
+function playClip(acc,key){ return new Promise(res=>{ const a=new Audio(`audio/${acc}/${key}.mp3`); a.volume=volFor(acc); audPrueba=a; let on=false; a.onplaying=()=>{ if(!on){on=true;vozIni(acc)} }; const fin=()=>{ if(on){on=false;vozFin()} res(); }; a.onended=a.onerror=fin; a.play().catch(fin); }); }
 async function playSeq(items){ stopVoice(); if(audPrueba){audPrueba.pause();audPrueba=null} const tok=++playSeq.t; for(const [acc,key] of items){ if(tok!==playSeq.t) return; await playClip(acc,key); await wait2(350); } }
 playSeq.t=0;
 // Botón «Probar audio»: cada toque suena uno distinto al azar (recortes reales, preguntas y respuestas, frases), sin repetir hasta agotarlos
@@ -552,13 +575,23 @@ function recElige(tipo){
 function playReal(id,text){
   return new Promise(res=>{
     const urls=[`audio/jp/${id}.mp3`,`${LOCAL}/audio/jp/${id}.mp3`]; let k=0;
-    const next=()=>{ if(k>=urls.length) return res(false); const a=new Audio(urls[k++]); a.volume=S.vol; curAudio=a;
-      a.onplaying=()=>{ $("say").textContent="🎧 "+text; lastSay=text; broadcast(); };
-      a.onended=()=>res(true); a.onerror=next; a.play().catch(next); };
+    const next=()=>{ if(k>=urls.length) return res(false); const a=new Audio(urls[k++]); a.volume=volFor("jp"); curAudio=a; let on=false; const fin=()=>{ if(on){on=false;vozFin()} };
+      a.onplaying=()=>{ $("say").textContent="🎧 "+text; lastSay=text; broadcast(); if(!on){on=true;vozIni("jp")} };
+      a.onended=()=>{fin();res(true)}; a.onerror=()=>{fin();next()}; a.play().catch(()=>{fin();next()}); };
     next();
   });
 }
-async function recorte(tipo,prob){ if(!S.recOn||!running&&tipo==="az"||Math.random()*100>=prob) return; const r=recElige(tipo); if(!r) return; await wait2(300); await playReal(r[0],r[1]); }
+// Recortes con voces reales de los nuestros (bolsa sin repetir). Los de andaluces de terceros salen solo ~1 de cada 4 veces.
+let nuestrosBolsa=[];
+function nuestroSaca(){
+  if(!nuestrosBolsa.length){
+    nuestrosBolsa=[...MARILO.reales.flatMap(r=>Array(r.w||1).fill({q:"ma",k:r.k,t:r.t})), ...["to","di","ad","pe","be","da","ol","bt","bn"].flatMap(q=>INVITADOS[q].reales.map(r=>({q,k:r.k,t:r.t})))];
+    for(let i=nuestrosBolsa.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [nuestrosBolsa[i],nuestrosBolsa[j]]=[nuestrosBolsa[j],nuestrosBolsa[i]]; } }
+  return nuestrosBolsa.pop();
+}
+async function recorte(tipo,prob){ if(!S.recOn||!running&&tipo==="az"||Math.random()*100>=prob) return;
+  if(Math.random()<0.75){ const x=nuestroSaca(); if(x){ await wait2(300); await say(x.t,x.k,x.q); return; } }
+  const r=recElige(tipo); if(!r) return; await wait2(300); await playReal(r[0],r[1]); }
 const recorteAzar=()=>recorte("az",S.recP), recorteLB=()=>recorte("lb",35);
 async function mariloBola(n,c){
   if(!S.marilo||!running||c<3) return;
@@ -951,7 +984,7 @@ $("btnAudioTest").onclick=probarAudio;
 $("btnFotoTest").onclick=()=>{ if(!photosReady()){alert("Primero carga las fotos.");return} Fotos.pop({ms:5000,acc:A()}); };
 $("chistesOn").checked=S.chistesOn; $("chistesOn").onchange=e=>{S.chistesOn=e.target.checked;store.set("chistesOn",S.chistesOn)};
 $("mariloOn").checked=S.marilo; $("mariloOn").onchange=e=>{S.marilo=e.target.checked;store.set("marilo",S.marilo)};
-bind("marP","marP","marPVal","num"); bind("invP","invP","invPVal","num"); bind("cantP","cantP","cantPVal","num");
+bind("marP","marP","marPVal","num"); bind("invP","invP","invPVal","num"); bind("cantP","cantP","cantPVal","num"); bind("bedVol","bedVol","bedVolVal","num"); $("bedOn").checked=S.bedOn; $("bedOn").onchange=e=>{S.bedOn=e.target.checked;store.set("bedOn",S.bedOn)};
 $("cantaInv").checked=S.cantaInv; $("cantaInv").onchange=e=>{S.cantaInv=e.target.checked;store.set("cantaInv",S.cantaInv)}; bind("recP","recP","recPVal","num");
 $("recOn").checked=S.recOn; $("recOn").onchange=e=>{S.recOn=e.target.checked;store.set("recOn",S.recOn)};
 buildAudTest();

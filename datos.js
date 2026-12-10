@@ -253,7 +253,7 @@ const INVITADOS={
     "Amigacho, a ver si cantáis ya una línea, que yo tengo prisa.",
     "Aquí en Córdoba esto lo hacíamos con salmorejo y sin tanto grito.",
     "Yo no digo nada, pero a mí el cartón me ha salido fatal otra vez.",
-    "Primo, canta otra, que me estoy durmiendo.",
+    "Canta otra, que me estoy durmiendo.",
     "Los cordobeses llegamos tarde, pero llegamos con arte.",
     "Ahora me llego yo a cantar bingo. Tardo tres minutos. Bueno, cinco.",
     "Apunta, apunta, que luego dicen que no lo dije."],
@@ -279,7 +279,7 @@ const INVITADOS={
     {k:"real_vacaciones",t:"Qué bien le sientan las vacaciones a Tomy, ¿eh? Se lo ve descansado, tiene otra cara, mirá."},
     {k:"real_martillo",t:"Se golpeó con un martillo un dedo y estuvo un mes y medio sin trabajar."}]},
   piques:[   // [quién, qué dice, quién contesta, qué contesta]; Marilo no puede estar si ella es la anfitriona
-    ["to","En Córdoba esto se canta mejor, primo.","ma","Sí, con cuarenta y cinco grados y un salmorejo. Aquí en Málaga se canta con brisa y con boquerones."],
+    ["to","En Córdoba esto se canta mejor.","ma","Sí, con cuarenta y cinco grados y un salmorejo. Aquí en Málaga se canta con brisa y con boquerones."],
     ["ma","El salmorejo es sopa fría, Tomy, que lo sepas.","to","Y el espeto es pescado quemao con arena, Marilo."],
     ["di","Marilo, vos hablás raro, no se te entiende nada.","ma","Mira quién habla, la que dice «vos tenés». Anda ya."],
     ["ma","¿Quién me ha robado el cartón?","ad","Igual eso me imagino que fue alguien que te conocía, ¿no?","real_conocia"],
@@ -381,7 +381,7 @@ function catalogoInvitados(){
 }
 /* Cantores invitados: en la «Mezcla», cada número lo puede cantar uno de estos (cada número tiene 2 cantores posibles; cada voz canta 30). */
 const CANTORES_TXT={
-  to:w=>`¡El ${w}, primo!`, di:w=>`¡El ${w}, che!`, ad:w=>`Número ${w}.`,
+  to:w=>`¡El ${w}!`, di:w=>`¡El ${w}, che!`, ad:w=>`Número ${w}.`,
   pe:w=>`El ${w}. Apúntalo, apúntalo.`, be:w=>`¡${w[0].toUpperCase()+w.slice(1)}! A ver quién lo tiene.`, da:w=>`El ${w}, sin compromiso.` };
 function cantoresDe(n){
   const L=Object.keys(CANTORES_TXT), a=(n*5+Math.floor(n/6))%6, b=(a+1+(n*7)%5)%6;
