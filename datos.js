@@ -289,11 +289,18 @@ Object.assign(INVITADOS,{
     "Cuando yo jugaba, el bingo se cantaba sin micrófono y se oía igual de bien.",
     "Avísame cuando salga mi número, que estoy pendiente de las papas.",
     "Esto del bingo está muy bien, pero si no hay papas fritas, no es bingo.",
-    "Aquí lo único que falta es un buen solo de guitarra de Ei-Si-Di-Si de fondo.",
+    "Aquí lo único que falta es un buen solo de guitarra de A-Ce-De-Ce de fondo.",
     "Esto se canta con la energía del rock: ¡a todo volumen y sin vergüenza!",
-    "Yo tacho los números al ritmo de Ei-Si-Di-Si. Highway to Hell, y que no pare la bola.",
+    "Yo tacho los números al ritmo de A-Ce-De-Ce. Highway to Hell, y que no pare la bola.",
     "Antes se cantaba el bingo con rock and roll de verdad, no con tanta pantalla.",
-    "Si sale el noventa, lo celebro con una guitarra al aire."],
+    "Si sale el noventa, lo celebro con una guitarra al aire.",
+    "Esto en mis tiempos se jugaba con pesetas, y con un duro ya os dabais por contentos.",
+    "Qué tiempos aquellos del Un, dos, tres, con Chicho Ibáñez Serrador. Aquello sí que era televisión.",
+    "Con el Seiscientos íbamos a todos lados, y cabíamos veinte.",
+    "El domingo, Cine de barrio y a merendar. Y ahora todo por internet.",
+    "Con Barón Rojo y Leño se cantaba mucho mejor que con tanta tontería de ahora.",
+    "Los veranos eran de Verano Azul y de bocadillo de tortilla en la playa.",
+    "Antes el bingo se jugaba con garbanzos sobre el cartón y sin tanta tecnología."],
    reales:[{k:"real_peliculas",t:"Para bajar películas y eso, que estoy bajando en el ordenador y algunas vienen muy flojas."},
            {k:"real_papas",t:"Llámame pa echar las papas. Llámame un poquito antes, cuando vayas a salir."}]},
   be:{gen:[
@@ -343,10 +350,12 @@ INVITADOS.piques.push(
   ["ar","Berta, ¿qué le pedimos a Benicio?","bt","Benicio, ¿me puedes hacer a mí un llavero que ponga Berta?","real_llavero"],
   ["ma","Benicio, ¿qué le pasó a tu corazón?","bn","Y ahora tiene un montón de luces.","real_luces"],
   ["ar","Benicio, ¿qué efectos tiene tu proyecto?","bn","Este es de arcoíris, este es el de fuego.","real_arcoiris"],
-  ["ma","Pepe, ¿qué música ponemos?","pe","Rock, Marilo, rock del bueno. Ei-Si-Di-Si a todo volumen."],
+  ["ma","Pepe, ¿qué música ponemos?","pe","Rock, Marilo, rock del bueno. A-Ce-De-Ce a todo volumen."],
   ["ar","Bea, pon orden en la clase, por favor.","be","A ver, niños, silencio, que va a salir el siguiente número."],
   ["ma","David, ¿qué tal el entreno?","da","Hoy toca nadar, correr y pedalear. Y luego bingo, que es el descanso del guerrero."],
-  ["ar","Pepe, ¿tu canción favorita para cantar bingo?","pe","Cualquiera de Ei-Si-Di-Si, que con eso se canta hasta la línea."]);
+  ["ar","Pepe, ¿tu canción favorita para cantar bingo?","pe","Cualquiera de A-Ce-De-Ce, que con eso se canta hasta la línea."],
+  ["ma","Pepe, ¿qué música escuchabas de joven?","pe","Rock, Marilo: Barón Rojo, Leño y los A-Ce-De-Ce de siempre."],
+  ["ar","Pepe, ¿cómo se jugaba antes al bingo?","pe","Con pesetas, con garbanzos en el cartón y con el transistor de fondo."]);
 const VOCES_NUEVAS=["pe","be","da","ol","bt","bn"];   // solo existen en el Mac (audio/<q>/…)
 function catalogoInvitados(){
   const out=[];
