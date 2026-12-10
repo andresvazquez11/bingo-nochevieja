@@ -49,6 +49,14 @@
   select,input[type=text],input[type=number]{background:var(--panel2);color:var(--text);border:1px solid #ffffff22;border-radius:10px;padding:8px 10px;font:inherit}
   input[type=range]{accent-color:var(--gold2)}
   details{margin-top:12px}
+  details.pers{border:2px solid var(--gold);border-radius:14px;padding:6px 12px 10px;background:#ffd24a12}
+  details.pers>summary{font-size:1.15em;letter-spacing:.5px}
+  details details{margin-left:8px;border-left:2px solid #ffffff22;padding-left:10px}
+  .persEstado{display:block;font-size:.7em;font-weight:600;color:var(--muted)}
+  details input[type=text]{max-width:100%;box-sizing:border-box}
+  .persModo{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+  .persModo button.act{outline:3px solid var(--gold);background:#ffd24a33}
+
   summary{cursor:pointer;color:var(--gold);font-weight:700}
   .acc{display:flex;gap:8px}
   .acc button{opacity:.55}
@@ -101,23 +109,48 @@
       </div>
     </div>
 
-    <details open>
+    <details open data-k="ajustes">
       <summary>Ajustes</summary>
+
+      <details class="pers" data-k="pers" open>
+        <summary>🎭 BINGO PERSONALIZADO <span id="persEstado" class="persEstado"></span></summary>
+        <div class="note">Elige cómo quieres jugar: el bingo normal (solo Tomás e Ismael, sin fotos ni bromas), con todas las personalizaciones, o solo las que marques abajo.</div>
+        <div class="persModo" id="persModo">
+          <button class="sec" data-modo="normal">⚪ Bingo normal</button>
+          <button class="sec" data-modo="todo">✨ Con todo</button>
+          <button class="sec" data-modo="eleccion">🎛 Las que yo elija</button>
+        </div>
+        <details data-k="p_jug" open>
+          <summary>👥 Jugadores y bromas</summary>
       <div class="row">
-        <label>Pausa entre bolas: <b id="intVal">12</b> s</label>
-        <input type="range" id="interval" min="4" max="30" value="12">
+        <label>Jugadores (separados por comas, para las bromas)</label>
+        <input type="text" id="players" size="40" placeholder="Ana, Luis, Marta…">
       </div>
-      <div class="row">
-        <label>Animación: <b id="chatVal">40</b>%</label>
-        <input type="range" id="chatty" min="0" max="100" value="40">
-      </div>
-      <details>
-        <summary>🎧 Lista de todos los audios de Mariló, Tomy y Diana</summary>
-        <div class="note">Para oír uno al azar, usa el botón «🎧 Probar audio» de arriba. Aquí puedes elegir uno concreto; las parejas (pregunta y respuesta) suenan seguidas.</div>
+          <div class="row">
+            <label><input type="checkbox" id="bromasOn" checked> 😜 Bromas con los nombres de los jugadores</label>
+            <label><input type="checkbox" id="chistesOn"> 🤣 Chistes cortos entre bolas</label>
+            <button class="sec" id="btnVocesNombres">🎙️ Preparar voces con los nombres</button>
+          </div>
+      <div id="srvAviso"></div>
+      <div class="note" id="vocesInfo">Escribe los nombres arriba y pulsa el botón: se generan con las voces de Tomás e Ismael (hace falta abrir el bingo con <code>iniciar-bingo.command</code>). Sin eso, las bromas usan la voz del sistema.</div>
+        </details>
+        <details data-k="p_per" open>
+          <summary>🍤 Mariló, Tomy, Diana y Andrés</summary>
+          <div class="row">
+            <label><input type="checkbox" id="mariloOn" checked> 🍤 Mariló interviene (correcciones, piques, recortes con su voz; también canta bolas en la mezcla)</label>
+            <label>Frecuencia de Mariló: <b id="marPVal">22</b>% <input type="range" id="marP" min="0" max="100" value="22"></label>
+            <label><input type="checkbox" id="invOn" checked> 🎙️ Tomy, Diana y Andrés también intervienen</label>
+            <label>Cuánto entran ellos (de las veces que interviene alguien): <b id="invPVal">25</b>% <input type="range" id="invP" min="0" max="100" value="25"></label>
+          </div>
+          <div class="row"><button class="sec" id="btnAudioTest">🎧 Probar audio</button> <span class="note">Cada toque suena uno distinto, al azar.</span></div>
+      <details data-k="audios">
+        <summary>📋 Lista de todos los audios (elegir uno concreto)</summary>
+        <div class="note">Las parejas (pregunta y respuesta) suenan seguidas. Para oír uno al azar, usa «🎧 Probar audio».</div>
         <div id="audTest"></div>
       </details>
-      <details open>
-        <summary>📸 Fotos de los jugadores</summary>
+        </details>
+      <details data-k="fotos">
+        <summary>📸 Fotos y caras</summary>
         <div class="row">
           <label><input type="checkbox" id="fotoOn" checked> Mostrar fotos durante la partida</label>
           <label><input type="checkbox" id="fotoPuzzle" checked> Foto-puzzle en el tablero</label>
@@ -136,7 +169,6 @@
           <button class="sec" id="btnFotos">📂 Cargar fotos…</button>
           <input type="file" id="fotosFile" accept="image/*" multiple style="display:none">
           <button class="sec" id="btnFotoTest">📸 Probar foto</button>
-          <button class="sec" id="btnAudioTest">🎧 Probar audio</button>
           <button class="sec" id="btnPuzzle">🧩 Nuevo puzzle</button>
           <button class="sec" id="btnCaras">👥 Elegir y nombrar caras</button>
           <button class="sec" id="btnFavs">⭐ Elegir fotos favoritas</button>
@@ -151,6 +183,18 @@
         <p class="note">Las fotos no salen de tu equipo: se leen del navegador y nunca se suben a internet. En el Mac del bingo ya vienen en la carpeta <code>fotos/</code>.
         Desde otro dispositivo o desde el enlace público, pulsa «Cargar fotos…» y elige las imágenes de esa carpeta.</p>
       </details>
+      </details>
+
+      <details data-k="ritmo" open>
+        <summary>⏱ Ritmo y animación</summary>
+      <div class="row">
+        <label>Pausa entre bolas: <b id="intVal">12</b> s</label>
+        <input type="range" id="interval" min="4" max="30" value="12">
+      </div>
+      <div class="row">
+        <label>Animación: <b id="chatVal">40</b>%</label>
+        <input type="range" id="chatty" min="0" max="100" value="40">
+      </div>
       <div class="row">
         <label><input type="checkbox" id="fxOn" checked> Animación a pantalla completa al salir una bola</label>
       </div>
@@ -159,6 +203,10 @@
         <input type="range" id="fxMs" min="5500" max="14000" step="500" value="7000">
         <button class="sec" id="btnFx">🎆 Probar animación</button>
       </div>
+      </details>
+
+      <details data-k="sonido">
+        <summary>🔊 Voz y sonido</summary>
       <div class="row">
         <label>Velocidad de voz: <b id="rateVal">1.0</b></label>
         <input type="range" id="rate" min="0.7" max="1.4" step="0.05" value="1">
@@ -176,22 +224,10 @@
       <div class="row">
         <label><input type="checkbox" id="useAudio" checked> Usar audios pregenerados (carpeta <code>audio/</code>) si existen</label>
       </div>
-      <div class="row">
-        <label>Jugadores (separados por comas, para las bromas)</label>
-        <input type="text" id="players" size="40" placeholder="Ana, Luis, Marta…">
-      </div>
-      <div class="row">
-        <label><input type="checkbox" id="bromasOn" checked> 😜 Bromas con los nombres de los jugadores</label>
-        <label><input type="checkbox" id="chistesOn"> 🤣 Chistes cortos entre bolas</label>
-        <label><input type="checkbox" id="mariloOn" checked> 🍤 Marilo, Tomy y Diana intervienen (correcciones, piques, recortes con sus voces; Marilo también canta bolas en la mezcla)</label>
-        <label>Frecuencia de Marilo: <b id="marPVal">22</b>% <input type="range" id="marP" min="0" max="100" value="22"></label>
-        <label><input type="checkbox" id="invOn" checked> 🎙️ Tomy y Diana también intervienen</label>
-        <label>Cuánto entran Tomy y Diana (de las veces que interviene alguien): <b id="invPVal">25</b>% <input type="range" id="invP" min="0" max="100" value="25"></label>
-        <button class="sec" id="btnVocesNombres">🎙️ Preparar voces con los nombres</button>
-      </div>
-      <div id="srvAviso"></div>
-      <div class="note" id="vocesInfo">Escribe los nombres arriba y pulsa el botón: se generan con las voces de Tomás e Ismael (hace falta abrir el bingo con <code>iniciar-bingo.command</code>). Sin eso, las bromas usan la voz del sistema.</div>
-      <details open>
+        <div class="row"><button class="sec" id="btnTest">🔊 Probar voz</button></div>
+      </details>
+
+      <details data-k="vivo" open>
         <summary>📡 Participantes en vivo (por internet y/o por wifi local)</summary>
         <p class="note">Puedes activar los dos a la vez: cada móvil usa el enlace que le funcione. <b>Internet</b>: cualquiera, estén donde estén. <b>Wifi local</b>: sin internet, solo en tu casa (abre la página con <code>iniciar-bingo.command</code>).</p>
         <div class="row">
@@ -212,9 +248,9 @@
         <div class="note" id="localLink" style="word-break:break-all"></div>
         <div id="localQR" style="background:#fff;padding:6px;border-radius:8px;margin-top:6px;display:none"></div>
       </details>
+
       <div class="row">
         <button class="sec" id="btnReset">🗑 Nueva partida</button>
-        <button class="sec" id="btnTest">🔊 Probar voz</button>
       </div>
       <p class="note">Espacio = siguiente bola / pausa. Tras una voz del sistema se puede cambiar a audios de IA sin tocar nada más.</p>
     </details>
@@ -300,7 +336,8 @@ function stopVoice(){ try{speechSynthesis.cancel()}catch(e){} if(curAudio){curAu
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 // Acento efectivo: en modo «Mezcla» cada bola (y su charla) sale con uno de los dos, variando sin repetir más de 2 seguidas.
 let curAcc="ar", streak=0;
-function A(){ return S.acc==="mix"?curAcc:S.acc; }
+let persModo=store.get("persModo","eleccion");   // «normal» = sin personalización; «todo»; «eleccion» = las casillas que marques
+function A(){ const a=S.acc==="mix"?curAcc:S.acc; return (a==="ma"&&persModo==="normal")?"ar":a; }
 function pickAcc(){ if(S.acc!=="mix") return; const L=S.marilo?["ar","an","ma"]:["ar","an"]; let n=pick(L); if(n===curAcc){ if(streak>=2){ n=pick(L.filter(x=>x!==curAcc)); curAcc=n; streak=1 } else streak++ } else {curAcc=n;streak=1} }
 // Dice una frase al azar de un grupo; la clave del audio es grupo+posición (p. ej. "chat3"), igual que en catalogo().
 function sayPool(pool){ const arr=P[A()][pool], i=Math.floor(Math.random()*arr.length); return say(arr[i],pool+i); }
@@ -783,6 +820,32 @@ bind("marP","marP","marPVal","num"); bind("invP","invP","invPVal","num");
 buildAudTest();
 $("invOn").checked=S.invOn; $("invOn").onchange=e=>{S.invOn=e.target.checked;store.set("invOn",S.invOn)};
 $("bromasOn").checked=S.bromasOn; $("bromasOn").onchange=e=>{S.bromasOn=e.target.checked;store.set("bromasOn",S.bromasOn)};
+
+/* ===== Bingo personalizado: normal / con todo / las que yo elija ===== */
+const PERS_IDS=["fotoOn","fotoPuzzle","bromasOn","chistesOn","mariloOn","invOn"];
+let persApl=false;
+const persLee=()=>Object.fromEntries(PERS_IDS.map(id=>[id,$(id).checked]));
+function persAplica(vals){ persApl=true; PERS_IDS.forEach(id=>{ const e=$(id), v=!!vals[id]; if(e.checked!==v){ e.checked=v; e.dispatchEvent(new Event("change")); } }); persApl=false; }
+function persUI(){
+  document.querySelectorAll("#persModo button").forEach(b=>b.classList.toggle("act",b.dataset.modo===persModo));
+  const n=PERS_IDS.filter(id=>$(id).checked).length;
+  $("persEstado").textContent=persModo==="normal"?"· apagado (bingo normal)":persModo==="todo"?"· todo activado":`· ${n} de ${PERS_IDS.length} activadas`;
+  const m=document.querySelector('#accSel [data-acc="ma"]'); if(m) m.style.display=persModo==="normal"?"none":"";
+}
+function persSet(m){
+  if(m===persModo){ persUI(); return; }
+  if(persModo==="eleccion") store.set("persElec",persLee());
+  persModo=m; store.set("persModo",m);
+  if(m==="normal") persAplica(Object.fromEntries(PERS_IDS.map(i=>[i,false])));
+  else if(m==="todo") persAplica(Object.fromEntries(PERS_IDS.map(i=>[i,true])));
+  else persAplica(store.get("persElec",persLee()));
+  persUI(); render();
+}
+document.querySelectorAll("#persModo button").forEach(b=>b.onclick=()=>persSet(b.dataset.modo));
+PERS_IDS.forEach(id=>$(id).addEventListener("change",()=>{ if(persApl) return; if(persModo!=="eleccion"){ persModo="eleccion"; store.set("persModo",persModo); } store.set("persElec",persLee()); persUI(); }));
+persUI();
+// Los apartados desplegables recuerdan si los dejaste abiertos o cerrados
+document.querySelectorAll("details[data-k]").forEach(d=>{ const k="det."+d.dataset.k, v=store.get(k,null); if(v!==null) d.open=v; d.addEventListener("toggle",()=>store.set(k,d.open)); });
 function avisoServidor(faltan){
   const e=$("srvAviso"); e.style.display="block";
   e.innerHTML=`<b>⚠️ Falta abrir el servidor local</b> para generar la voz de: <b>${faltan.join(", ")}</b>.<br>
