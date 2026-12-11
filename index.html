@@ -100,6 +100,7 @@
   </div>
   <button class="sec" id="btnEstilo" type="button" title="Cambiar entre estilo Fiesta y Gala" onclick="cambiarEstilo()">🎨 Estilo</button>
   <button class="sec" id="btnFS" type="button" title="Pantalla completa" style="padding:6px 10px;min-width:0">⛶</button>
+  <button class="sec" id="btnMarcador" type="button" title="Marcador de la noche y podio" style="padding:6px 10px;min-width:0">🏆 Marcador</button>
   <button class="sec" id="publiBtn" type="button" title="Activar o quitar la publicidad parodia y los memes" style="padding:6px 10px;min-width:0">📺 Publi: SÍ</button>
   <div class="count" id="count">0 / 90 bolas</div>
 </header>
@@ -291,6 +292,7 @@
       <div class="row">
         <input type="text" id="cardNums" size="40" placeholder="Números separados por espacio (o coma, o lo que quieras): 4 17 33 52 71">
         <button class="sec" id="btnCheck">Comprobar</button>
+        <button class="sec" id="btnCamCheck" type="button">📷 Leer con la cámara</button>
       </div>
       <div class="checker-res" id="checkRes"></div>
     </details>
@@ -305,6 +307,7 @@
 <script src="bolahistorias.js?v=20261210b"></script>
 <script src="efectos.js?v=20261211c"></script>
 <script src="publi.js?v=20261211a"></script>
+<script src="marcador.js?v=20261212a"></script>
 <script src="fotos/lista.js"></script>
 <script src="fotos/caras.js"></script>
 <script>window.CARAS_ALL=(window.CARAS||[]).slice();</script>
@@ -705,8 +708,8 @@ $("btnStart").onclick=()=>{ if(!running&&!S.called.length&&S.bromasOn&&playerNam
 $("btnNext").onclick=async()=>{ if(running) await pauseLoop(); drawNext(); };
 $("btnRepeat").onclick=()=>{ const l=S.called[S.called.length-1]; if(!l)return; stopVoice(); { const c=cantorElige(l); if(c) say(c.t,c.k,c.a); else say(ballText(A(),l),"n"+l); } };
 $("btnUndo").onclick=()=>{ if(!S.called.length)return; if(!confirm("¿Anular la última bola ("+S.called[S.called.length-1]+")?"))return; stopVoice(); S.called.pop(); busy=false; render(); };
-$("btnLinea").onclick=async()=>{ await pauseLoop(); stopVoice(); pickAcc(); sayPool("linea").then(()=>mariloLB("linea").then(()=>recorteLB())); confetti(80); broadcastEvent("linea"); const a=rainTake(false); if(a) Fotos.rain(a,5500); };
-$("btnBingo").onclick=async()=>{ await pauseLoop(); stopVoice(); pickAcc(); sayPool("bingo").then(()=>mariloLB("bingo").then(()=>recorteLB())); confetti(300); broadcastEvent("bingo"); if(photosReady()&&S.fotoOn){ const a=rainTake(true); if(a) Fotos.rain(a,8500); Fotos.puzzleReveal(10000); } };
+$("btnLinea").onclick=async()=>{ await pauseLoop(); stopVoice(); pickAcc(); sayPool("linea").then(()=>mariloLB("linea").then(()=>recorteLB())); confetti(80); broadcastEvent("linea"); const a=rainTake(false); if(a) Fotos.rain(a,5500); if(window.Marcador) setTimeout(()=>Marcador.premiar("linea"),900); };
+$("btnBingo").onclick=async()=>{ await pauseLoop(); stopVoice(); pickAcc(); sayPool("bingo").then(()=>mariloLB("bingo").then(()=>recorteLB())); confetti(300); broadcastEvent("bingo"); if(photosReady()&&S.fotoOn){ const a=rainTake(true); if(a) Fotos.rain(a,8500); Fotos.puzzleReveal(10000); } if(window.Marcador) setTimeout(()=>Marcador.premiar("bingo"),900); };
 (function(){ const b=$("btnFS"), de=document.documentElement;
   const on=()=>document.fullscreenElement||document.webkitFullscreenElement;
   b.onclick=()=>{ try{ if(on()){ (document.exitFullscreen||document.webkitExitFullscreen).call(document); } else { (de.requestFullscreen||de.webkitRequestFullscreen).call(de); } }catch(e){} };
@@ -811,6 +814,7 @@ function mostrarCanto(d){
       if(esBingo){ sayPool("bingo").then(()=>mariloLB("bingo").then(()=>recorteLB())); confetti(300); if(photosReady()&&S.fotoOn){ const n=rainTake(true); if(n) Fotos.rain(n,8500); Fotos.puzzleReveal(10000); } }
       else { sayPool("linea").then(()=>mariloLB("linea").then(()=>recorteLB())); confetti(80); const n=rainTake(false); if(n) Fotos.rain(n,5500); }
       broadcastEvent(d.kind,nombre);
+      if(window.Marcador) setTimeout(()=>Marcador.premiar(d.kind,d.name),900);
       bannerLocal(`${esBingo?"🎉 ¡BINGO de ":"👏 ¡LÍNEA de "}${nombre}!${esBingo?" 🎉":" 👏"}`);
     } else if(wasRunning) startLoop();
   };
