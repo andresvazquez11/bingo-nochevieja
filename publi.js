@@ -14,7 +14,9 @@
   const MEMES = [
     { v: "publi/meme1_viva_espana.mp4" }, { v: "publi/meme2_mi_hijo.mp4" }, { v: "publi/meme3_enchufado.mp4" },
     { v: "publi/meme4_paco.mp4" }, { v: "publi/meme5_cabra.mp4" },
-    { i: "publi/img1.jpg", a: "publi/img1.mp3" }, { i: "publi/img2.jpg", a: "publi/img2.mp3" }, { i: "publi/img3.jpg", a: "publi/img3.mp3" }
+    { i: "publi/img1.jpg", a: ["to", "ad", "di", "ma", "bn"].map(v => "publi/img1_" + v + ".mp3") },
+    { i: "publi/img2.jpg", a: ["ma", "di", "to", "ad", "bt"].map(v => "publi/img2_" + v + ".mp3") },
+    { i: "publi/img3.jpg", a: ["ad", "to", "di", "ma", "bn"].map(v => "publi/img3_" + v + ".mp3") }
   ];
   const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
   const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -43,10 +45,11 @@
   document.head.appendChild(css);
 
   function duck(v) { window.PUBLI_ON = v; }
+  function sinCara() { try { if (window.hablaOff) window.hablaOff(); const b = document.getElementById("hablaBox"); if (b) b.classList.remove("on"); } catch (e) { } }
 
   function playAd(ad) {
     return new Promise(async res => {
-      playing = true; duck(true);
+      playing = true; duck(true); sinCara();
       const o = document.createElement("div"); o.id = "publiAd";
       o.innerHTML = '<div class="rays"></div><div class="tv"><video playsinline></video></div>';
       document.body.appendChild(o);
@@ -65,7 +68,7 @@
 
   function playMeme(m) {
     return new Promise(async res => {
-      playing = true;
+      playing = true; sinCara();
       const pos = [{ right: "2vw", bottom: "4vh", from: "translateX(120%)" }, { left: "2vw", bottom: "4vh", from: "translateX(-120%)" },
         { right: "2vw", top: "12vh", from: "translateY(-140%)" }, { left: "2vw", top: "12vh", from: "translateY(-140%)" }][rnd(0, 3)];
       const el = document.createElement("div"); el.id = "publiMeme";
@@ -89,7 +92,7 @@
         media.onload = () => {
           requestAnimationFrame(show);
           if (m.a) {   // locución del meme: se oye mientras se ve la foto, y se va 1,2 s después de acabar
-            duck(true); const au = new Audio(m.a); au.volume = 1;
+            duck(true); const au = new Audio(vozMeme(m.a)); au.volume = 1;
             au.onended = () => setTimeout(fin, 1200); au.onerror = () => setTimeout(fin, 4000);
             au.play().catch(() => setTimeout(fin, 4000));
           } else setTimeout(fin, 6500);
@@ -99,6 +102,9 @@
     });
   }
 
+  // Rota las voces de las locuciones: nunca repite la misma voz dos memes seguidos (ni la misma que el meme anterior)
+  let ultimaVoz = "";
+  function vozMeme(l) { const v = (l.filter(x => x.split("_").pop() !== ultimaVoz)); const u = (v.length ? v : l)[rnd(0, (v.length ? v : l).length - 1)]; ultimaVoz = u.split("_").pop(); return u; }
   function nextMeme() { if (!memeQ.length) memeQ = shuffle(MEMES); return memeQ.pop(); }
 
   function newPlan() {

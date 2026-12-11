@@ -422,6 +422,7 @@ function hablaOn(acc){
   const c=hablaCara(acc), nombre=(c&&c.n)||h.n;
   hablaBox.innerHTML=`<div class="hb-f">${c?`<img src="${c.u}" alt="">`:'<span class="hb-e">🎙️</span>'}<svg class="hb-m" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="var(--gold,#f0d58a)"/><rect x="9" y="4.5" width="6" height="10" rx="3" fill="#1a1530"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0M12 17v3M9 20h6" fill="none" stroke="#1a1530" stroke-width="1.6" stroke-linecap="round"/></svg></div><div class="hb-n"></div>`;
   hablaBox.querySelector(".hb-n").textContent=nombre; hablaBox.classList.add("on");
+  clearTimeout(window.hablaMax); window.hablaMax=setTimeout(()=>{ vozN=0; window.FX_VOZ=false; hablaBox&&hablaBox.classList.remove("on"); },45000);   // seguro: nunca se queda la cara más de 45 s
 }
 function hablaOff(){ clearTimeout(hablaTm); hablaTm=setTimeout(()=>{ if(hablaBox) hablaBox.classList.remove("on"); },180); }
 (function(){ const st=document.createElement("style"); st.textContent=`#hablaBox{position:fixed;right:2.2vmin;bottom:2.2vmin;z-index:99990;display:flex;flex-direction:column;align-items:center;gap:.6vmin;pointer-events:none;opacity:0;transform:translateY(3vmin) scale(.85);transition:opacity .22s,transform .28s cubic-bezier(.2,1.4,.4,1)}
@@ -496,7 +497,8 @@ async function drawNext(){
   }
   }
   if(S.called.length>=90){ running=false; await sayPool("end"); }
-  else if(window.Publi&&busy){ try{ await Publi.tick(S.called.length); }catch(e){} }
+  vozN=0; window.FX_VOZ=false; hablaOff();   // acabó el turno: la cara del que hablaba se quita siempre
+  if(window.Publi&&busy&&S.called.length<90){ try{ await Publi.tick(S.called.length); }catch(e){} }
   busy=false; render();
 }
 /* ============ Panel para probar los audios de nosotros ============ */
