@@ -153,8 +153,6 @@
             <label>Frecuencia de Mariló: <b id="marPVal">22</b>% <input type="range" id="marP" min="0" max="100" value="22"></label>
             <label><input type="checkbox" id="invOn" checked> 🎙️ Tomy, Diana, Andrés, Pepe, Bea, David (y Oli, Berta y Benicio con su voz real) también intervienen</label>
             <label>Cuánto entran ellos (de las veces que interviene alguien): <b id="invPVal">25</b>% <input type="range" id="invP" min="0" max="100" value="25"></label>
-            <label><input type="checkbox" id="cantaInv" checked> 🎤 En la «Mezcla», también cantan números Tomy, Diana, Andrés, Pepe, Bea y David </label>
-            <label>Cuántos números cantan ellos: <b id="cantPVal">40</b>% <input type="range" id="cantP" min="0" max="100" value="40"></label>
           </div>
           <div class="row">
             <label><input type="checkbox" id="recOn" checked> 🎧 Recortes reales: sobre todo los nuestros (Mariló, Tomy, Diana, Andrés, Pepe, Bea, David, Oli, Berta, Benicio) y, de vez en cuando, los de andaluces</label>
@@ -298,7 +296,7 @@
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="qrcode.js"></script>
-<script src="datos.js?v=20261211h"></script>
+<script src="datos.js?v=20261211i"></script>
 <script src="bolillero.js?v=20261210b"></script>
 <script type="importmap">{"imports":{"three":"./lib/three/three.module.js","three/addons/":"./lib/three/addons/"}}</script>
 <script src="bolahistorias.js?v=20261210b"></script>
@@ -368,9 +366,10 @@ const pick=a=>a[Math.floor(Math.random()*a.length)];
 let curAcc="ar", streak=0;
 let persModo=store.get("persModo","eleccion");   // «normal» = sin personalización; «todo»; «eleccion» = las casillas que marques
 function A(){ const a=S.acc==="mix"?curAcc:S.acc; return (a==="ma"&&persModo==="normal")?"ar":a; }
-function pickAcc(){ if(S.acc!=="mix") return; const L=S.marilo?["ar","an","ma"]:["ar","an"]; let n=pick(L); if(n===curAcc){ if(streak>=2){ n=pick(L.filter(x=>x!==curAcc)); curAcc=n; streak=1 } else streak++ } else {curAcc=n;streak=1} }
+const mixP=()=>S.acc==="mix"&&persModo!=="normal";   // Mezcla: hablamos solo nosotros (sin Tomás ni Ismael). En «bingo normal» siguen los presentadores.
+function pickAcc(){ if(S.acc!=="mix") return; if(mixP()){ curAcc="an"; streak=0; return; } const L=["ar","an"]; let n=pick(L); if(n===curAcc){ if(streak>=2){ n=pick(L.filter(x=>x!==curAcc)); curAcc=n; streak=1 } else streak++ } else {curAcc=n;streak=1} }
 // Dice una frase al azar de un grupo; la clave del audio es grupo+posición (p. ej. "chat3"), igual que en catalogo().
-function sayPool(pool){ const arr=P[A()][pool], i=Math.floor(Math.random()*arr.length); return say(arr[i],pool+i); }
+function sayPool(pool){ if(mixP()) return mixPool(pool); const arr=P[A()][pool], i=Math.floor(Math.random()*arr.length); return say(arr[i],pool+i); }
 const slugN=n=>n.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"").slice(0,24);
 // Nombres con audio ya generado. Si escribes «Pepe» y el audio es de «Abuelo Pepe» (o al revés), se usa ese audio en vez de la voz del sistema.
 const NOMBRES_AUDIO=["andres","tomy","diana","marilo","beni","ale","berta","bea","abuelopepe","lola","oli","david"];
@@ -472,6 +471,12 @@ async function drawNext(){
   const cant=cantorElige(n);
   await (cant?say(cant.t,cant.k,cant.a):say(ballText(A(),n),"n"+n));
   const c=S.called.length, p=P[A()];
+  if(mixP()){
+    await mixBola(n,c);
+    if(c>=2) await recorteAzar();
+    if(MIXP.milestone[c]) await mixHito(c);
+    else if(Math.random()*100<S.chatty) await mixCharla();
+  } else {
   await mariloBola(n,c);
   if(c>=2) await recorteAzar();
   if(p.milestone[c]){ if(plan&&plan.tema==="polaroids"&&(c===30||c===60)&&plan.rest>=3&&photosReady()&&S.fotoOn){ plan.rest-=3; store.set("plan",plan); Fotos.collage(3,5500,A()); mostrarPlan(); } await say(p.milestone[c],"m"+c); await mariloHito(c); }
@@ -484,6 +489,7 @@ async function drawNext(){
         else { const ok=p.named.map((_,j)=>j).filter(j=>namedOk(acc,j,g,sl)), i=pick(ok); await say(namedText(acc,i,g,nm),nombreKey(nm,i)); } } }
     else if(S.chistesOn && Math.random()<0.3) await sayPool("chiste");
     else await sayPool("chat");
+  }
   }
   if(S.called.length>=90){ running=false; await sayPool("end"); }
   busy=false; render();
@@ -614,9 +620,33 @@ async function mariloBola(n,c){
 }
 // «Mezcla»: a veces el número lo canta un invitado (Tomy, Diana, Andrés, Pepe, Bea, David) en vez del presentador. Nunca el mismo dos bolas seguidas.
 let cantorUlt=null;
-function cantorElige(n){
-  if(S.acc!=="mix"||!S.cantaInv||persModo==="normal"||Math.random()*100>=S.cantP||typeof cantoresDe!=="function") return null;
-  const L=cantoresDe(n).filter(c=>c.a!==cantorUlt), c=pick(L.length?L:cantoresDe(n)); cantorUlt=c.a; return c;
+function cantorElige(n){   // en la Mezcla canta siempre uno de nosotros (2 adultos, Mariló y un niño por número); nunca el mismo dos seguidos
+  if(!mixP()||typeof cantoresDe!=="function") return null;
+  const all=cantoresDe(n), L=all.filter(c=>c.a!==cantorUlt), c=pick(L.length?L:all); cantorUlt=c.a; return c;
+}
+
+// ===== Mezcla sin presentadores =====
+function mixPool(pool){
+  if(pool==="chat") return mixCharla();
+  const L=MIXP[pool]; if(!L) return Promise.resolve();
+  const i=Math.floor(Math.random()*L.length), [q,t]=L[i]; return say(t,"mx_"+pool+i,q);
+}
+async function mixHito(c){ const m=MIXP.milestone[c]; if(m) await say(m[1],"mx_hito"+c,m[0]); }
+async function mixBola(n,c){   // comentario suelto tras el número: nombres, Mariló o alguno de nosotros (frases, recortes y preguntas-respuestas)
+  if(c<3||!running||Math.random()*100>=S.marP) return;
+  const r=Math.random(), names=S.bromasOn?playerNames():[];
+  if(S.marilo&&names.length&&r<0.25){ const nm=pick(names), k=slugAudio(nm).replace("@","");
+    if(k==="berta"&&Math.random()<0.7){ const b=pick(MARILO.berta); await say(b.t,b.k,b.a); return; }
+    const i=Math.floor(Math.random()*MARILO.nombres.length);
+    if(MARILO.nombresAudio[k]){ await say(MARILO.nombres[i].replace("{n}",MARILO.nombresAudio[k]),`nombres/${k}_${i}`,"ma"); return; }
+    await say(MARILO.nombres[i].replace("{n}",nm),nombreKey(nm,i),"ma"); return; }
+  if(S.marilo&&r<0.5){ const x=marSaca(); await say(x.t,x.k,"ma"); return; }
+  if(S.invOn) await invitado("an");
+}
+async function mixCharla(){
+  if(S.chistesOn&&Math.random()<0.3) return mixPool("chiste");
+  if(S.invOn&&await invitado("an")) return;
+  if(S.marilo){ const x=marSaca(); await say(x.t,x.k,"ma"); }
 }
 let invBolsa=[];
 function invSaca(marilo){ // bolsa sin repetir con frases, recortes reales y piques de Tomy y Diana
@@ -661,7 +691,7 @@ async function pauseLoop(){
 /* ============ EVENTOS ============ */
 $("btnStart").onclick=()=>{ if(!running&&!S.called.length&&S.bromasOn&&playerNames().length&&typeof prepararVoces==="function") prepararVoces(true); return running?pauseLoop():startLoop(); };
 $("btnNext").onclick=async()=>{ if(running) await pauseLoop(); drawNext(); };
-$("btnRepeat").onclick=()=>{ const l=S.called[S.called.length-1]; if(!l)return; stopVoice(); say(ballText(A(),l),"n"+l); };
+$("btnRepeat").onclick=()=>{ const l=S.called[S.called.length-1]; if(!l)return; stopVoice(); { const c=cantorElige(l); if(c) say(c.t,c.k,c.a); else say(ballText(A(),l),"n"+l); } };
 $("btnUndo").onclick=()=>{ if(!S.called.length)return; if(!confirm("¿Anular la última bola ("+S.called[S.called.length-1]+")?"))return; stopVoice(); S.called.pop(); busy=false; render(); };
 $("btnLinea").onclick=async()=>{ await pauseLoop(); stopVoice(); pickAcc(); sayPool("linea").then(()=>mariloLB("linea").then(()=>recorteLB())); confetti(80); broadcastEvent("linea"); const a=rainTake(false); if(a) Fotos.rain(a,5500); };
 $("btnBingo").onclick=async()=>{ await pauseLoop(); stopVoice(); pickAcc(); sayPool("bingo").then(()=>mariloLB("bingo").then(()=>recorteLB())); confetti(300); broadcastEvent("bingo"); if(photosReady()&&S.fotoOn){ const a=rainTake(true); if(a) Fotos.rain(a,8500); Fotos.puzzleReveal(10000); } };
@@ -986,21 +1016,21 @@ $("btnAudioTest").onclick=probarAudio;
 $("btnFotoTest").onclick=()=>{ if(!photosReady()){alert("Primero carga las fotos.");return} Fotos.pop({ms:5000,acc:A()}); };
 $("chistesOn").checked=S.chistesOn; $("chistesOn").onchange=e=>{S.chistesOn=e.target.checked;store.set("chistesOn",S.chistesOn)};
 $("mariloOn").checked=S.marilo; $("mariloOn").onchange=e=>{S.marilo=e.target.checked;store.set("marilo",S.marilo)};
-bind("marP","marP","marPVal","num"); bind("invP","invP","invPVal","num"); bind("cantP","cantP","cantPVal","num"); bind("bedVol","bedVol","bedVolVal","num");
+bind("marP","marP","marPVal","num"); bind("invP","invP","invPVal","num"); bind("bedVol","bedVol","bedVolVal","num");
 $("sfxOn").checked=S.sfxOn; $("sfxOn").onchange=e=>{S.sfxOn=e.target.checked;store.set("sfxOn",S.sfxOn)};
 // «Solo bingo y voces»: apaga música de escena, música de fondo y efectos; al pulsar otra vez, vuelve todo.
 (function(){ const ids=["cineMus","bedOn","sfxOn"], b=$("btnSoloVoz"); const todoOff=()=>ids.every(i=>!$(i).checked);
   const pon=v=>ids.forEach(i=>{ const e=$(i); if(e.checked!==v){ e.checked=v; e.dispatchEvent(new Event("change")); } });
   const txt=()=>{ b.textContent=todoOff()?"🔊 Volver a poner música y efectos":"🔇 Solo bingo y voces (quitar música y efectos)"; };
   b.onclick=()=>{ pon(todoOff()); txt(); }; ids.forEach(i=>$(i).addEventListener("change",txt)); txt(); })(); $("bedOn").checked=S.bedOn; $("bedOn").onchange=e=>{S.bedOn=e.target.checked;store.set("bedOn",S.bedOn)};
-$("cantaInv").checked=S.cantaInv; $("cantaInv").onchange=e=>{S.cantaInv=e.target.checked;store.set("cantaInv",S.cantaInv)}; bind("recP","recP","recPVal","num");
+bind("recP","recP","recPVal","num");
 $("recOn").checked=S.recOn; $("recOn").onchange=e=>{S.recOn=e.target.checked;store.set("recOn",S.recOn)};
 buildAudTest();
 $("invOn").checked=S.invOn; $("invOn").onchange=e=>{S.invOn=e.target.checked;store.set("invOn",S.invOn)};
 $("bromasOn").checked=S.bromasOn; $("bromasOn").onchange=e=>{S.bromasOn=e.target.checked;store.set("bromasOn",S.bromasOn)};
 
 /* ===== Bingo personalizado: normal / con todo / las que yo elija ===== */
-const PERS_IDS=["fotoOn","fotoPuzzle","bromasOn","chistesOn","mariloOn","invOn","cantaInv","recOn"];
+const PERS_IDS=["fotoOn","fotoPuzzle","bromasOn","chistesOn","mariloOn","invOn","recOn"];
 let persApl=false;
 const persLee=()=>Object.fromEntries(PERS_IDS.map(id=>[id,$(id).checked]));
 function persAplica(vals){ persApl=true; PERS_IDS.forEach(id=>{ const e=$(id), v=!!vals[id]; if(e.checked!==v){ e.checked=v; e.dispatchEvent(new Event("change")); } }); persApl=false; }

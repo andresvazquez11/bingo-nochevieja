@@ -342,15 +342,33 @@ Object.assign(INVITADOS,{
     "Una línea es el kilómetro diez. El bingo es la meta."],
    reales:[{k:"real_foto",t:"La foto es de las pocas que salgo bien. De las poquillas que salgo bien, porque las demás salgo destrozado perdido."},
            {k:"real_compromiso",t:"Que es sin compromiso."}]},
-  bn:{gen:[],reales:[{k:"real_arcoiris",t:"Este es de arcoíris, este es el de fuego."},
+  bn:{gen:[
+    "Esto del bingo es como programar: un número mal puesto y se pierde todo.",
+    "Yo calculo que la probabilidad de que salga mi número es muy baja, pero no cero.",
+    "A ver si este bingo funciona mejor que mi corazón de luces.",
+    "Yo digo que el próximo número es el mío."],reales:[{k:"real_arcoiris",t:"Este es de arcoíris, este es el de fuego."},
                      {k:"real_meteoro",t:"Este es de meteoro."},
                      {k:"real_muchos",t:"Y ahí hay muchos más."},
                      {k:"real_mario",t:"Este le va a gustar a Mario, a Marito."},
                      {k:"real_marito",t:"¡Marito!"},
-                     {k:"real_luces",t:"Y ahora tiene un montón de luces."}]},
-  ol:{gen:[],reales:[{k:"real_oli_papas",t:"Tommy, dice el abuelo que a qué hora vas a estar aquí pa que vaya friendo las papas."},
+                     {k:"real_luces",t:"Y ahora tiene un montón de luces."},
+                     {k:"real_soyben",t:"Hola, soy Benicio."},
+                     {k:"real_graduado",t:"Soy graduado del CNA."},
+                     {k:"real_morado",t:"Me gusta el colorcito moradito."},
+                     {k:"real_papas_quiero",t:"Me gusta hablar con mis papás, que los quiero mucho."},
+                     {k:"real_mate",t:"Me encanta el mate, el mate."},
+                     {k:"real_messi",t:"Aguante Messi, aguante Messi."}]},
+  ol:{gen:[
+    "¡Yo quiero cantar un número!",
+    "¿Cuántas bolas quedan? Tengo ganas de que lleguen las uvas.",
+    "¡Mi número, mi número! ¡Que salga mi número!",
+    "Yo tacho con colores, así queda más bonito."],reales:[{k:"real_oli_papas",t:"Tommy, dice el abuelo que a qué hora vas a estar aquí pa que vaya friendo las papas."},
                      {k:"real_felicidades",t:"Felicidades, Tito Tommy."}]},
-  bt:{gen:[],reales:[{k:"real_aranas",t:"Tengo un pánico a las arañas, ¿es falsa o verdadera?"},
+  bt:{gen:[
+    "Me falta un solo número para la línea. ¡Que salga ya!",
+    "¡Yo tacho más rápido que todos vosotros!",
+    "¿Lo habéis visto? Casi me sale la línea.",
+    "A mí lo que más me gusta del bingo es gritar bingo."],reales:[{k:"real_aranas",t:"Tengo un pánico a las arañas, ¿es falsa o verdadera?"},
                      {k:"real_girl",t:"¿Lo podrías poner que ponga «Berta» en grande y abajo un chiquitito que ponga «niña» en inglés, o sea, «girl»?"},
                      {k:"real_llavero",t:"Benicio, ¿me puedes hacer a mí un llavero que ponga Berta?"}]}
 });
@@ -372,10 +390,11 @@ INVITADOS.piques.push(
   ["ar","Pepe, ¿tu canción favorita para cantar bingo?","pe","Cualquiera de A-Ce-De-Ce, que con eso se canta hasta la línea."],
   ["ma","Pepe, ¿qué música escuchabas de joven?","pe","Rock, Marilo: Barón Rojo, Leño y los A-Ce-De-Ce de siempre."],
   ["ar","Pepe, ¿cómo se jugaba antes al bingo?","pe","Con pesetas, con garbanzos en el cartón y con el transistor de fondo."]);
+{ const ASK=["ad","to","di"]; INVITADOS.piques.forEach((p,i)=>{ if(p[0]==="ar") p[0]=ASK[i%3]; }); }   // quien pregunta ahora es uno de nosotros
 const VOCES_NUEVAS=["pe","be","da","ol","bt","bn"];   // solo existen en el Mac (audio/<q>/…)
 function catalogoInvitados(){
   const out=[];
-  for(const q of ["to","di","ad","pe","be","da"]) INVITADOS[q].gen.forEach((t,i)=>out.push({acc:q,key:q+"gen"+i,text:t}));
+  for(const q of ["to","di","ad","pe","be","da","ol","bt","bn"]) INVITADOS[q].gen.forEach((t,i)=>out.push({acc:q,key:q+"gen"+i,text:t}));
   INVITADOS.piques.forEach(([a,ta,b,tb,real,realA],i)=>{ if(!realA) out.push({acc:a,key:"ip"+i+"a",text:ta}); if(!real) out.push({acc:b,key:"ip"+i+"b",text:tb}); });
   return out;
 }
@@ -383,10 +402,27 @@ function catalogoInvitados(){
 const CANTORES_TXT={
   to:w=>`¡El ${w}!`, di:w=>`¡El ${w}, che!`, ad:w=>`Número ${w}.`,
   pe:w=>`El ${w}. Apúntalo, apúntalo.`, be:w=>`¡${w[0].toUpperCase()+w.slice(1)}! A ver quién lo tiene.`, da:w=>`El ${w}, sin compromiso.` };
-function cantoresDe(n){
-  const L=Object.keys(CANTORES_TXT), a=(n*5+Math.floor(n/6))%6, b=(a+1+(n*7)%5)%6;
-  return [L[a],L[b]].map(q=>({a:q,k:"c"+n,t:CANTORES_TXT[q](words(n))}));
+const CANTORES_NINOS={ ol:w=>`¡El ${w}!`, bt:w=>`¡${w[0].toUpperCase()+w.slice(1)}! ¡A tachar!`, bn:w=>`Dale, el ${w}.` };
+function cantoresDe(n){   // 2 adultos + Mariló (audio n<N> de siempre) + 1 niño (reparto n%3)
+  const L=Object.keys(CANTORES_TXT), a=(n*5+Math.floor(n/6))%6, b=(a+1+(n*7)%5)%6, kq=["ol","bt","bn"][n%3];
+  return [...[L[a],L[b]].map(q=>({a:q,k:"c"+n,t:CANTORES_TXT[q](words(n))})), {a:"ma",k:"n"+n,t:ballText("ma",n)}, {a:kq,k:"c"+n,t:CANTORES_NINOS[kq](words(n))}];
 }
-function catalogoCantores(){ const out=[]; for(let n=1;n<=90;n++) for(const c of cantoresDe(n)) out.push({acc:c.a,key:c.k,text:c.t}); return out; }
+function catalogoCantores(){ const out=[]; for(let n=1;n<=90;n++) for(const c of cantoresDe(n)) if(c.a!=="ma") out.push({acc:c.a,key:c.k,text:c.t}); return out; }
 
-if(typeof module!=="undefined") module.exports={words,cantoresDe,catalogoCantores,VOCES_NUEVAS,CANTORES_TXT,nick,ballText,andaluz,spokenText,P,catalogo,MARILO,catalogoMarilo,INVITADOS,catalogoInvitados,GENERO,RECORTES,NAMED_F,generoDe,namedOk,namedText};
+/* MEZCLA sin presentadores: cada frase de estas la dice uno de los participantes (acc = quién). Audios: audio/<acc>/mx_<grupo><i>.mp3 */
+const MIXP={
+  start:[["pe","Muy buenas a todos. Que empiece el bingo, y que gane el que tenga más suerte."],["be","Niños, a sentarse y con el cartón en la mano. ¡Empezamos el bingo de Nochevieja!"],["ol","¡Empieza el bingo! ¡Que salgan las bolas!"],["di","Bueno, ¡arrancamos! Que nadie se distraiga con el chisme."],["da","Preparados, listos, ya. ¡Sale la primera bola!"]],
+  pause:[["ad","Hacemos una pausa, que se calienta el micrófono."],["to","Pausa, que me voy a por algo de picar."],["bt","¡Pausa! Que quiero ir al baño."]],
+  resume:[["ma","Venga, seguimos, que esto no se juega solo."],["bn","Vamos de nuevo, ¡que salga la siguiente!"],["pe","Vuelvo, vuelvo. ¿Por dónde íbamos?"]],
+  linea:[["bt","¡Línea! ¡Alguien ha cantado línea!"],["ol","¡Han cantado línea, han cantado línea!"],["bn","¡Línea! Ahora vamos por el bingo."],["da","¡Línea! Primer tramo hecho, ahora la meta."],["di","¡Línea, che! Qué emoción."]],
+  bingo:[["ol","¡Bingo, bingo, han cantado bingo!"],["bt","¡BINGO! ¡Felicidades, campeón!"],["bn","¡Bingo! ¡Qué suerte!"],["pe","¡Bingo! Esto hay que celebrarlo con unas papas."],["be","¡Bingo! Un aplauso para el ganador, y todos con una estrellita."],["to","¡Bingo! Y ya me puedo ir a por el salmorejo."]],
+  end:[["ad","Se acabaron las bolas, no queda ninguna. Gracias por jugar."],["ma","Ya están las noventa. ¡Feliz Nochevieja a todos!"],["be","Fin del bingo. ¡Todos aprobados!"]],
+  milestone:{20:["to","Veinte bolas ya. Esto va viento en popa."],40:["bn","¡Cuarenta bolas! Ya casi vamos por la mitad."],50:["be","Cincuenta bolas. Más de la mitad, ¡ánimo!"],70:["da","Setenta bolas: ya se ve la meta."],80:["pe","Ochenta bolas ya. Esto se acaba, y las papas se enfrían."]},
+  chiste:[["be","¿Qué hace un cartón de bingo en el gimnasio? ¡Tachar ejercicios!"],["pe","¿Cuál es el colmo de un jugador de bingo? Que le canten el número y se quede sin voz para gritar bingo."],["to","Dicen que el rebujito da suerte en el bingo. Mentira, pero da mucha más alegría."],["ad","Mi abuela jugaba tan despacio al bingo que cuando cantó línea ya era el año que viene."],["ol","¿Cuál es el animal más ganador del bingo? ¡El pulpo, porque tacha con ocho brazos!"],["da","Un tío le dice a otro: hoy no gano ni con trampa. Y el otro: ¿con cuántos cartones juegas? Con veinte. ¡Pues entonces la trampa ya la has hecho!"],["di","Si el bingo fuera una persona, sería mi cuñado: canta los números, se ríe solo y nadie sabe quién ha ganado."],["ma","La suerte es muy rara: nunca llega cuando la necesitas, pero llega justo cuando te has ido al baño."],["bt","El siete siempre sale cuando no lo tienes. Es un número muy gracioso."],["be","¿Por qué el bingo es tan sano? Porque se tacha poquito a poco y se celebra con una tapita."],["bn","Dicen que comer doce uvas trae suerte. Pero tachar doce números seguidos es un milagro."],["pe","¿Cuál es el número más tranquilo? El cero, porque nunca tiene prisa por salir."]]
+};
+function catalogoMixP(){ const out=[];
+  for(const g of ["start","pause","resume","linea","bingo","end","chiste"]) MIXP[g].forEach(([q,t],i)=>out.push({acc:q,key:"mx_"+g+i,text:t}));
+  for(const [c,[q,t]] of Object.entries(MIXP.milestone)) out.push({acc:q,key:"mx_hito"+c,text:t});
+  return out; }
+
+if(typeof module!=="undefined") module.exports={words,cantoresDe,catalogoCantores,catalogoMixP,MIXP,VOCES_NUEVAS,CANTORES_TXT,nick,ballText,andaluz,spokenText,P,catalogo,MARILO,catalogoMarilo,INVITADOS,catalogoInvitados,GENERO,RECORTES,NAMED_F,generoDe,namedOk,namedText};
