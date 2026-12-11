@@ -130,7 +130,16 @@ const RECORTES=[
   ["24","Pero yo tengo una pregunta: ¿cómo se remolunea en una cocina sin cocina?",0,"az",0],
   ["30","¿Tú estás viendo alguna línea existente?",0,"az",0],
   ["33","¿Hay algo más chivato que un tendedero?",0,"az",0],
-  ["34","Si hay muchos pijamas, malamente. Y si hay muchos uniformes, un dolor.",0,"az",0]];
+  ["34","Si hay muchos pijamas, malamente. Y si hay muchos uniformes, un dolor.",0,"az",0],
+  ["arg_gabo","Gabo, ¿vos qué querés ser cuando seas grande? Yo quiero ser argentino.",1,"az"],
+  ["arg_mate","¿Cómo reconocer a un argentino? Se juntan a no hacer nada, charlar y tomar mate mientras salvan el mundo.",0,"az"],
+  ["arg_cenan","¿Cómo reconocer a un argentino? Cenan tardísimo, no se saludan con la mano, se abrazan y se besan.",0,"az"],
+  ["arg_humor","¿Cómo reconocer a un argentino? Aman el humor negro, el sarcasmo y la ironía.",0,"az"],
+  ["arg_diminutivos","¿Cómo reconocer a un argentino? Usan diminutivos para todo menos para achicar.",0,"az"],
+  ["arg_segundito","¿Cómo reconocer a un argentino? Pueden decirte un segundito y una cervecita y puede ser media hora y una caja entera.",0,"az"],
+  ["arg_memes","¿Cómo reconocer a un argentino? Se toman el drama con humor, ya puede explotar la Tercera Guerra Mundial que van a hacer memes.",0,"az"],
+  ["arg_familia","¿Cómo reconocer a un argentino? El concepto de familia incluye vecinos, amigos y hasta el carnicero del barrio.",0,"az"],
+  ["arg_campeon","¿Cómo reconocer a un argentino? Si te gana cualquier cosa, también es argentino: campeón de todo, hasta de natación.",0,"az"]];
 const GENERO={f:["diana","marilo","berta","bea","lola","oli"],m:["andres","tomy","beni","abuelopepe","david","ale"]};
 // Menores (Ale adolescente, Oli 8, Beni y Berta 11): sin bromas de alcohol en las frases con su nombre
 const MENORES=["ale","oli","beni","berta"], NAMED_SOLO_ADULTOS={ar:[8],an:[]};

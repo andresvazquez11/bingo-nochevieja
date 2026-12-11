@@ -99,6 +99,7 @@
     <button class="sec" data-acc="mix">🎭 Mezcla</button>
   </div>
   <button class="sec" id="btnEstilo" type="button" title="Cambiar entre estilo Fiesta y Gala" onclick="cambiarEstilo()">🎨 Estilo</button>
+  <button class="sec" id="btnFS" type="button" title="Pantalla completa" style="padding:6px 10px;min-width:0">⛶</button>
   <div class="count" id="count">0 / 90 bolas</div>
 </header>
 
@@ -118,6 +119,9 @@
         <button class="sec" id="btnUndo">↩ Anular última</button>
         <button class="linea" id="btnLinea">¡LÍNEA!</button>
         <button class="bingo" id="btnBingo">¡BINGO!</button>
+      </div>
+      <div class="btns">
+        <button class="sec" id="btnReset">🗑 Nueva partida</button>
       </div>
     </div>
 
@@ -274,9 +278,6 @@
         <div id="localQR" style="background:#fff;padding:6px;border-radius:8px;margin-top:6px;display:none"></div>
       </details>
 
-      <div class="row">
-        <button class="sec" id="btnReset">🗑 Nueva partida</button>
-      </div>
       <p class="note">Espacio = siguiente bola / pausa. Tras una voz del sistema se puede cambiar a audios de IA sin tocar nada más.</p>
     </details>
   </section>
@@ -296,7 +297,7 @@
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="qrcode.js"></script>
-<script src="datos.js?v=20261211i"></script>
+<script src="datos.js?v=20261211k"></script>
 <script src="bolillero.js?v=20261210b"></script>
 <script type="importmap">{"imports":{"three":"./lib/three/three.module.js","three/addons/":"./lib/three/addons/"}}</script>
 <script src="bolahistorias.js?v=20261210b"></script>
@@ -580,7 +581,12 @@ function recElige(tipo){
   const L=act.filter(r=>!recUlt.includes(r[0])), pool=(L.length?L:act).flatMap(r=>recNivel(r)===2?[r,r,r,r]:[r]);
   const r=pick(pool); recUlt.push(r[0]); if(recUlt.length>5) recUlt.shift(); return r;
 }
-function playReal(id,text){
+const ARG_INTRO="arg_reconocer";   // los recortes «arg_*» (menos el de Gabo) empiezan siempre con «¿Cómo reconocer a un argentino?»
+async function playReal(id,text){
+  if(/^arg_/.test(id)&&id!=="arg_gabo"){ await playReal1(ARG_INTRO,"¿Cómo reconocer a un argentino?"); await wait2(150); if(!running&&!busy) return false; }
+  return playReal1(id,text);
+}
+function playReal1(id,text){
   return new Promise(res=>{
     const urls=[`audio/jp/${id}.mp3`,`${LOCAL}/audio/jp/${id}.mp3`]; let k=0;
     const next=()=>{ if(k>=urls.length) return res(false); const a=new Audio(urls[k++]); a.volume=volFor("jp"); curAudio=a; let on=false; const fin=()=>{ if(on){on=false;vozFin()} };
@@ -695,6 +701,14 @@ $("btnRepeat").onclick=()=>{ const l=S.called[S.called.length-1]; if(!l)return; 
 $("btnUndo").onclick=()=>{ if(!S.called.length)return; if(!confirm("¿Anular la última bola ("+S.called[S.called.length-1]+")?"))return; stopVoice(); S.called.pop(); busy=false; render(); };
 $("btnLinea").onclick=async()=>{ await pauseLoop(); stopVoice(); pickAcc(); sayPool("linea").then(()=>mariloLB("linea").then(()=>recorteLB())); confetti(80); broadcastEvent("linea"); const a=rainTake(false); if(a) Fotos.rain(a,5500); };
 $("btnBingo").onclick=async()=>{ await pauseLoop(); stopVoice(); pickAcc(); sayPool("bingo").then(()=>mariloLB("bingo").then(()=>recorteLB())); confetti(300); broadcastEvent("bingo"); if(photosReady()&&S.fotoOn){ const a=rainTake(true); if(a) Fotos.rain(a,8500); Fotos.puzzleReveal(10000); } };
+(function(){ const b=$("btnFS"), de=document.documentElement;
+  const on=()=>document.fullscreenElement||document.webkitFullscreenElement;
+  b.onclick=()=>{ try{ if(on()){ (document.exitFullscreen||document.webkitExitFullscreen).call(document); } else { (de.requestFullscreen||de.webkitRequestFullscreen).call(de); } }catch(e){} };
+  const up=()=>{ b.textContent=on()?"🗗":"⛶"; b.title=on()?"Salir de pantalla completa":"Pantalla completa"; };
+  document.addEventListener("fullscreenchange",up); document.addEventListener("webkitfullscreenchange",up);
+  if(!(de.requestFullscreen||de.webkitRequestFullscreen)) b.style.display="none";
+  addEventListener("keydown",e=>{ if((e.key==="f"||e.key==="F")&&!/INPUT|TEXTAREA|SELECT/.test((e.target.tagName||""))&&!e.metaKey&&!e.ctrlKey) b.click(); });
+})();
 $("btnReset").onclick=async()=>{ if(!confirm("¿Empezar una partida nueva? Se borran las bolas.")) return; await pauseLoop(); stopVoice(); busy=false; S.called=[]; $("say").textContent=""; render(); newPuzzle(); planPartida(); };
 $("btnTest").onclick=()=>{ stopVoice(); say(ballText(A(),22),"n22"); };
 document.querySelectorAll("#accSel button").forEach(b=>b.onclick=()=>{ S.acc=b.dataset.acc; store.set("acc",S.acc); render(); });
