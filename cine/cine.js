@@ -12,6 +12,7 @@ import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { Reflector } from "three/addons/objects/Reflector.js";
+import { addScenes } from "./escenas2.js?v=2";
 
 const COLS = ["#ff2d2d", "#ff8a00", "#ffd400", "#17b94a", "#00b8d9", "#2f7bff", "#8a3dff", "#ff2d8a", "#12d4b4"];   // más vivos para que la bola destaque
 const colOf = n => COLS[Math.min(8, Math.floor((n - 1) / 10))];
@@ -444,7 +445,8 @@ export function createCine(canvas, opts = {}) {
       crowd(t, 6, i2 => { const s = i2 % 2 ? 1 : -1, r = Math.floor(i2 / 2); return [s * (1.9 + (r % 2) * 0.3), stepTop(2 + r * 3) + 0.25, stepZ(2 + r * 3), 0.36]; }); },
     cam(t) { const u = clamp((t - 0.4) / (NSTEP * 0.33), 0, 1); camP.set(0, 0.5 + u * 0.5, 3.4); camL.set(0, lerp(0.7, 1.7, u), lerp(0.5, -2.2, u)); camF = 38; } };
 
-  const SCENES = { bombo: sBombo, mario: sMario, pokemon: sPoke, frozen: sFrozen, titanic: sTitanic, et: sET, rocky: sRocky, indy: sIndy, jaws: sJaws, starwars: sStar, matrix: sMatrix };
+  const NUEVAS = addScenes({ scene, reg, matBox, plane, skyTex, dotTex, mulberry, sstep, lerp, clamp, BR, b0, camP, camL, setF: v => { camF = v; }, faceMs, sunL, ballLight, place, stars });
+  const SCENES = { ...NUEVAS, bombo: sBombo, mario: sMario, pokemon: sPoke, frozen: sFrozen, titanic: sTitanic, et: sET, rocky: sRocky, indy: sIndy, jaws: sJaws, starwars: sStar, matrix: sMatrix };
   let cur = sBombo, lastT = 0, baseBG = scene.background, baseFog = scene.fog;
   function hideAll() { bombo.visible = false; stage.visible = false; beam.visible = false; indyG.visible = false; torches.forEach(l => l.visible = false); jawsG.visible = false; splash.visible = false; stars.visible = false; crawl.visible = false; ships.forEach(s => s.visible = false);
     rainMs.forEach(m => m.visible = false); bullets.forEach(g => g.visible = false); mxLight.visible = false; mxLight.intensity = 0; faceMs.forEach(m => m.visible = false); pols.forEach(g => g.visible = false); balls.forEach(b => b.mesh.visible = false);

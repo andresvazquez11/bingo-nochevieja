@@ -100,6 +100,7 @@
   </div>
   <button class="sec" id="btnEstilo" type="button" title="Cambiar entre estilo Fiesta y Gala" onclick="cambiarEstilo()">🎨 Estilo</button>
   <button class="sec" id="btnFS" type="button" title="Pantalla completa" style="padding:6px 10px;min-width:0">⛶</button>
+  <button class="sec" id="publiBtn" type="button" title="Activar o quitar la publicidad parodia y los memes" style="padding:6px 10px;min-width:0">📺 Publi: SÍ</button>
   <div class="count" id="count">0 / 90 bolas</div>
 </header>
 
@@ -223,12 +224,13 @@
         <div class="row"><button class="sec" id="btnSoloVoz">🔇 Solo bingo y voces (quitar música y efectos)</button></div>
         <label><input type="checkbox" id="bedOn" checked> 🎶 Música de fondo suave (baja sola cuando alguien habla)</label>
         <label>Volumen de la música de fondo: <b id="bedVolVal">40</b>% <input type="range" id="bedVol" min="0" max="100" value="40"></label>
-        <label>Escena <select id="cineEsc"><option value="auto">Sorpresa (todas)</option><option value="bombo">Solo el bombo</option><option value="indy">Indiana Pelotas</option><option value="jaws">Tiburón</option><option value="starwars">Guerra de bolas</option><option value="matrix">Matrix</option><option value="mario">Súper Bola Bros</option><option value="pokemon">Cazabolas</option><option value="frozen">La bola de hielo</option><option value="titanic">Titanic</option><option value="et">La bola, llamar casa</option><option value="rocky">Rocky Bola</option></select></label>
+        <label>Escena <select id="cineEsc"><option value="auto">Sorpresa (todas)</option><option value="bombo">Solo el bombo</option><option value="indy">Indiana Pelotas</option><option value="jaws">Tiburón</option><option value="starwars">Guerra de bolas</option><option value="matrix">Matrix</option><option value="mario">Súper Bola Bros</option><option value="pokemon">Cazabolas</option><option value="frozen">La bola de hielo</option><option value="titanic">Titanic</option><option value="et">La bola, llamar casa</option><option value="rocky">Rocky Bola</option><option value="papel">La casa de papel</option><option value="potter">Harry Potter</option><option value="anillos">El Señor de los Anillos</option><option value="simpsons">Los Simpson</option><option value="leon">El Rey León</option><option value="uvas">Las doce uvas</option><option value="iniesta">El gol de Iniesta</option><option value="eurovision">Eurovisión</option><option value="feria">Feria de Abril</option><option value="quijote">Don Quijote</option><option value="tomatina">La Tomatina</option><option value="torrente">Torrente</option><option value="escrutinio">Noche electoral</option><option value="reyes">Los Reyes Magos</option></select></label>
       </div>
       <div class="row">
         <label>Duración de la animación: <b id="fxVal">7.0</b> s</label>
         <input type="range" id="fxMs" min="5500" max="14000" step="500" value="7000">
         <button class="sec" id="btnFx">🎆 Probar animación</button>
+        <div class="row">📺 Publicidad y memes: <select id="publiSel"></select> <button class="sec" id="btnPubliTest">▶ Probar</button> <span class="note">Se activan o se quitan con el botón «📺 Publi» de arriba.</span></div>
         <label><input type="checkbox" id="histOn" checked> 🎬 La bola grande cuenta una historia distinta cada vez</label>
         <button class="sec" id="btnHist">🎬 Ver la siguiente historia</button> <span class="note" id="histNom"></span>
       </div>
@@ -301,7 +303,8 @@
 <script src="bolillero.js?v=20261210b"></script>
 <script type="importmap">{"imports":{"three":"./lib/three/three.module.js","three/addons/":"./lib/three/addons/"}}</script>
 <script src="bolahistorias.js?v=20261210b"></script>
-<script src="efectos.js?v=20261211a"></script>
+<script src="efectos.js?v=20261211c"></script>
+<script src="publi.js?v=20261211a"></script>
 <script src="fotos/lista.js"></script>
 <script src="fotos/caras.js"></script>
 <script>window.CARAS_ALL=(window.CARAS||[]).slice();</script>
@@ -394,7 +397,7 @@ function vozFin(){ vozN=Math.max(0,vozN-1); if(!vozN){ window.FX_VOZ=false; habl
 const Bed={els:null,i:0,vol:0};
 function bedTick(){
   const want=S.bedOn&&(running||busy)&&!document.hidden&&S.bedVol>0;
-  const tgt=want?S.bedVol/100*(vozN>0?0.4:(window.FX_MUSON?0.25:1)):0;
+  const tgt=want&&!window.PUBLI_ON?S.bedVol/100*(vozN>0?0.4:(window.FX_MUSON?0.25:1)):0;
   Bed.vol+=(tgt-Bed.vol)*0.12;
   if(Bed.vol>0.004){
     if(!Bed.els){ Bed.els=["fondo1","fondo2"].map(k=>{ const a=new Audio(`audio/fondo/${k}.mp3`); a.preload="auto"; return a; });
@@ -493,6 +496,7 @@ async function drawNext(){
   }
   }
   if(S.called.length>=90){ running=false; await sayPool("end"); }
+  else if(window.Publi&&busy){ try{ await Publi.tick(S.called.length); }catch(e){} }
   busy=false; render();
 }
 /* ============ Panel para probar los audios de nosotros ============ */
