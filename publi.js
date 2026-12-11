@@ -14,7 +14,7 @@
   const MEMES = [
     { v: "publi/meme1_viva_espana.mp4" }, { v: "publi/meme2_mi_hijo.mp4" }, { v: "publi/meme3_enchufado.mp4" },
     { v: "publi/meme4_paco.mp4" }, { v: "publi/meme5_cabra.mp4" },
-    { i: "publi/img1.jpg" }, { i: "publi/img2.jpg" }, { i: "publi/img3.jpg" }
+    { i: "publi/img1.jpg", a: "publi/img1.mp3" }, { i: "publi/img2.jpg", a: "publi/img2.mp3" }, { i: "publi/img3.jpg", a: "publi/img3.mp3" }
   ];
   const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
   const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -86,8 +86,15 @@
         requestAnimationFrame(show); setTimeout(fin, 14000);
       } else {
         media.onerror = () => { el.remove(); playing = false; done = true; res(false); };
-        media.onload = () => requestAnimationFrame(show);
-        setTimeout(fin, 6500);
+        media.onload = () => {
+          requestAnimationFrame(show);
+          if (m.a) {   // locución del meme: se oye mientras se ve la foto, y se va 1,2 s después de acabar
+            duck(true); const au = new Audio(m.a); au.volume = 1;
+            au.onended = () => setTimeout(fin, 1200); au.onerror = () => setTimeout(fin, 4000);
+            au.play().catch(() => setTimeout(fin, 4000));
+          } else setTimeout(fin, 6500);
+        };
+        setTimeout(fin, 15000);
       }
     });
   }
