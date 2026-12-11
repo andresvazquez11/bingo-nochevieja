@@ -221,6 +221,7 @@
         <label><input type="checkbox" id="fxOn" checked> Animación a pantalla completa al salir una bola</label>
         <label title="Escena 3D con bombo, física, luces y cámara. Solo en este ordenador; los móviles siguen con la clásica."><input type="checkbox" id="cineOn" checked> 🎬 Estilo cinematográfico (3D, solo en este ordenador)</label>
         <label><input type="checkbox" id="cineMus" checked> 🎵 Música de cada escena</label>
+        <div class="row" style="flex-wrap:wrap;gap:6px"><button class="sec" id="btnMusLocal" type="button">🎼 Cargar canciones de las escenas…</button><button class="sec" id="btnMusLocalBorrar" type="button">Quitar</button><span class="note" id="musLocalTxt"></span></div>
         <label><input type="checkbox" id="sfxOn" checked> 🔔 Efectos de sonido (pitidos de aviso)</label>
         <div class="row"><button class="sec" id="btnSoloVoz">🔇 Solo bingo y voces (quitar música y efectos)</button></div>
         <label><input type="checkbox" id="bedOn" checked> 🎶 Música de fondo suave (baja sola cuando alguien habla)</label>
@@ -305,9 +306,10 @@
 <script src="bolillero.js?v=20261210b"></script>
 <script type="importmap">{"imports":{"three":"./lib/three/three.module.js","three/addons/":"./lib/three/addons/"}}</script>
 <script src="bolahistorias.js?v=20261210b"></script>
-<script src="efectos.js?v=20261211c"></script>
+<script src="efectos.js?v=20261212a"></script>
 <script src="publi.js?v=20261211a"></script>
 <script src="marcador.js?v=20261212a"></script>
+<script src="musica-local.js?v=20261212a"></script>
 <script src="fotos/lista.js"></script>
 <script src="fotos/caras.js"></script>
 <script>window.CARAS_ALL=(window.CARAS||[]).slice();</script>

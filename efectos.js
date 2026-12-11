@@ -227,12 +227,15 @@
     } catch (e) { console.warn("[cine]", e); }
     return cineP;
   };
-  function musicaStop(ms) { const a = musA; musA = null; window.FX_MUSON = false; if (!a) return; const v0 = a.volume, t0m = performance.now(); (function f() { const k = Math.min(1, (performance.now() - t0m) / (ms || 400)); a.volume = v0 * (1 - k); if (k < 1) requestAnimationFrame(f); else a.pause(); })(); }
+  let musTok = 0;
+  function musicaStop(ms) { musTok++; const a = musA; musA = null; window.FX_MUSON = false; if (!a) return; const v0 = a.volume, t0m = performance.now(); (function f() { const k = Math.min(1, (performance.now() - t0m) / (ms || 400)); a.volume = v0 * (1 - k); if (k < 1) requestAnimationFrame(f); else a.pause(); })(); }
   // La música de la escena sube y baja suavemente: 0.4 normal, 0.2 cuando va a cantar la bola, 0.1 mientras habla alguien (window.FX_VOZ).
   setInterval(() => { const a = musA; if (!a) return; const t = window.FX_VOZ ? 0.1 : (window.FX_MUSLOW ? 0.2 : 0.4); a.volume = Math.max(0, Math.min(1, a.volume + (t - a.volume) * 0.3)); }, 60);
   function musicaPlay(id) {
     musicaStop(100); if (window.FX_CINE_MUS === false) return;
-    try { const a = new Audio("audio/cine/" + id + ".mp3"); a.volume = 0.4; musA = a; window.FX_MUSLOW = false; window.FX_MUSON = true; a.play().catch(() => { }); } catch (e) { }
+    const tk = ++musTok, norm = "audio/cine/" + id + ".mp3";
+    const go = u => { if (tk !== musTok) return; try { const a = new Audio(u); a.volume = 0.4; musA = a; window.FX_MUSLOW = false; window.FX_MUSON = true; a.play().catch(() => { }); } catch (e) { } };
+    if (window.MusicaLocal) window.MusicaLocal.url(id).then(u => go(u || norm), () => go(norm)); else go(norm);
   }
   function cineSetup(n) {                                              // elige escena, pasa las caras y fotos del bingo
     const esc = window.FX_CINE_ESC || "auto"; let id = esc;
