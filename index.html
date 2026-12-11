@@ -364,12 +364,17 @@ function say(text,key,accOv){
     if(S.useAudio && key){
       const a=new Audio(key[0]==="@"?`${LOCAL}/audio/${acc}/${key.slice(1)}.mp3`:`audio/${acc}/${key}.mp3`); a.volume=volFor(acc); curAudio=a;
       let on=false; const ini=()=>{ if(!on){on=true;vozIni(acc)} }, fin=()=>{ if(on){on=false;vozFin()} };
-      let fell=false; const fb=()=>{ if(fell)return; fell=true; (window.FALLOS_VOZ=window.FALLOS_VOZ||[]).push(acc+"/"+key); console.warn("Voz del sistema (falta el audio):",acc+"/"+key,text); ini(); tts(text,acc).then(()=>{fin();res()}); };
-      a.onplaying=ini; a.onended=()=>{fin();res()}; a.onerror=fb; a.play().catch(fb);
+      let fell=false; const fb=()=>{ if(fell)return; fell=true; (window.FALLOS_VOZ=window.FALLOS_VOZ||[]).push(acc+"/"+key); console.warn("Voz del sistema (falta el audio):",acc+"/"+key,text); avisoVoz(acc+"/"+key,text); ini(); tts(text,acc).then(()=>{fin();res()}); };
+      let reint=false;   // un fallo de red puntual se reintenta una vez antes de caer a la voz del sistema; si se cortó a propósito (stopVoice) no se habla nada
+      a.onplaying=ini; a.onended=()=>{fin();res()};
+      a.onerror=()=>{ if(a._x||fell) return; if(!reint){ reint=true; setTimeout(()=>{ if(a._x||fell) return; try{ a.load(); a.play().catch(rech); }catch(e){ fb(); } },350); } else fb(); };
+      const rech=e=>{ if(a._x||fell||(e&&e.name==="AbortError")) return; if(e&&e.name==="NotAllowedError") return fb(); setTimeout(()=>{ if(!a._x&&!fell&&!on) fb(); },1800); };   // fallo de carga: lo gestiona onerror (reintento); si no llega nada, voz del sistema
+      a.play().catch(rech);
     } else { vozIni(acc); tts(text,acc).then(()=>{vozFin();res()}); }
   });
 }
-function stopVoice(){ try{speechSynthesis.cancel()}catch(e){} if(curAudio){curAudio.pause();curAudio=null} vozN=0; window.FX_VOZ=false; hablaOff(); }
+function avisoVoz(k,t){ try{ const d=document.createElement("div"); d.style.cssText="position:fixed;left:10px;bottom:10px;z-index:99999;background:#7a1020;color:#fff;border:2px solid #ffb3b3;border-radius:10px;padding:8px 12px;font:600 14px system-ui;max-width:60vw;box-shadow:0 4px 18px #000a"; d.textContent="⚠️ Voz del sistema ("+k+"): "+String(t).slice(0,90); document.body.appendChild(d); setTimeout(()=>d.remove(),9000); }catch(e){} }
+function stopVoice(){ try{speechSynthesis.cancel()}catch(e){} if(curAudio){curAudio._x=1;curAudio.pause();curAudio=null} vozN=0; window.FX_VOZ=false; hablaOff(); }
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 // Acento efectivo: en modo «Mezcla» cada bola (y su charla) sale con uno de los dos, variando sin repetir más de 2 seguidas.
 let curAcc="ar", streak=0;
@@ -417,10 +422,11 @@ setInterval(bedTick,80);
 /* ============ Quién habla: carita + micrófono + nombre en una esquina mientras suena su frase ============ */
 const HABLA={ma:{n:"Mariló",k:["marilo","mariloli"]},to:{n:"Tomy",k:["tomy","tommy"]},di:{n:"Diana",k:["diana"]},ad:{n:"Andrés",k:["andres"]},
   pe:{n:"Abuelo Pepe",k:["abuelopepe","pepe"]},be:{n:"Bea",k:["bea"]},da:{n:"David",k:["david"]},ol:{n:"Oli",k:["oli"]},bt:{n:"Berta",k:["berta"]},bn:{n:"Benicio",k:["benicio","beni"]}};
+const HABLA_CANON={ma:"marilo",to:"tomy",di:"diana",ad:"andres",pe:"abuelopepe",be:"bea",da:"david",ol:"oli",bt:"berta",bn:"beni"};
 let hablaBox=null, hablaTm=null;
 function hablaCara(acc){   // una cara con el nombre que le pusiste (si no hay, solo el micrófono)
   const h=HABLA[acc]; if(!h||!h.k) return null; const nom=store.get("carasNom",{});
-  const L=(window.CARAS_ALL||[]).filter(c=>{ const s=slugN(nom[c.u]||""); return s&&h.k.some(k=>s===k||s.startsWith(k)); });
+  const canon=HABLA_CANON[acc]; const L=(window.CARAS_ALL||[]).filter(c=>{ const s=slugN(nom[c.u]||""); return s&&(h.k.some(k=>s===k||s.startsWith(k))||(canon&&slugAudio(nom[c.u]).replace("@","")===canon)); });
   if(!L.length) return null; const c=pick(L); return {u:c.u,n:nom[c.u]};
 }
 function hablaOn(acc){
