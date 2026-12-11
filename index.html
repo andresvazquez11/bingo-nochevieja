@@ -364,7 +364,7 @@ function say(text,key,accOv){
     if(S.useAudio && key){
       const a=new Audio(key[0]==="@"?`${LOCAL}/audio/${acc}/${key.slice(1)}.mp3`:`audio/${acc}/${key}.mp3`); a.volume=volFor(acc); curAudio=a;
       let on=false; const ini=()=>{ if(!on){on=true;vozIni(acc)} }, fin=()=>{ if(on){on=false;vozFin()} };
-      let fell=false; const fb=()=>{ if(fell)return; fell=true; ini(); tts(text,acc).then(()=>{fin();res()}); };
+      let fell=false; const fb=()=>{ if(fell)return; fell=true; (window.FALLOS_VOZ=window.FALLOS_VOZ||[]).push(acc+"/"+key); console.warn("Voz del sistema (falta el audio):",acc+"/"+key,text); ini(); tts(text,acc).then(()=>{fin();res()}); };
       a.onplaying=ini; a.onended=()=>{fin();res()}; a.onerror=fb; a.play().catch(fb);
     } else { vozIni(acc); tts(text,acc).then(()=>{vozFin();res()}); }
   });
@@ -381,12 +381,14 @@ function pickAcc(){ if(S.acc!=="mix") return; if(mixP()){ curAcc="an"; streak=0;
 function sayPool(pool){ if(mixP()) return mixPool(pool); const arr=P[A()][pool], i=Math.floor(Math.random()*arr.length); return say(arr[i],pool+i); }
 const slugN=n=>n.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"").slice(0,24);
 // Nombres con audio ya generado. Si escribes «Pepe» y el audio es de «Abuelo Pepe» (o al revés), se usa ese audio en vez de la voz del sistema.
+const ALIAS_NOMBRES={tommy:"tomy",tomi:"tomy",tomas:"tomy",tomasito:"tomy",titotommy:"tomy",titotomy:"tomy",mariloli:"marilo",marilol:"marilo",mari:"marilo",marilu:"marilo",bertuqui:"berta",bertita:"berta",bertu:"berta",dianita:"diana",dian:"diana",benicio:"beni",benito:"beni",alejandro:"ale",alejandra:"ale",olivia:"oli",olita:"oli",bea:"bea",beatriz:"bea",pepe:"abuelopepe",abuelo:"abuelopepe",pepito:"abuelopepe",abuelopepe:"abuelopepe",andresito:"andres",andy:"andres",davi:"david",davo:"david",lolita:"lola"};
 const NOMBRES_AUDIO=["andres","tomy","diana","marilo","beni","ale","berta","bea","abuelopepe","lola","oli","david"];
 const LOCAL=location.protocol==="http:"?"":"http://localhost:8000";
 const LOCALMODE=location.protocol==="http:";   // las voces de Pepe, Bea, David, Oli y Berta solo existen en el Mac (servidor local)        // servidor local (iniciar-bingo.command)
 function nombresGen(){ return store.get("nombresGen",[]); }                  // nombres cuyas voces se generaron en este Mac
 function slugAudio(n){ const s=slugN(n), gen=nombresGen(), todos=[...new Set([...NOMBRES_AUDIO,...gen])];
-  let k=s; if(!todos.includes(s)){ const m=todos.filter(x=>s.length>=3&&(x.endsWith(s)||x.startsWith(s)||s.endsWith(x)||s.startsWith(x))); if(m.length===1) k=m[0]; }
+  let k=ALIAS_NOMBRES[s]||s; if(!todos.includes(k)){ const m=todos.filter(x=>s.length>=3&&(x.endsWith(s)||x.startsWith(s)||s.endsWith(x)||s.startsWith(x)));
+    if(m.length===1) k=m[0]; else if(m.length>1){ const p=m.filter(x=>s.startsWith(x)||x.startsWith(s)); const q=(p.length?p:m).sort((a,b)=>b.length-a.length); if(q.length===1||q[0].length>q[1].length) k=q[0]; } }
   // publicados en la web → ruta normal; generados aquí → desde el servidor local
   return (NOMBRES_AUDIO.includes(k)||location.protocol==="http:")?k:(gen.includes(k)?"@"+k:k); }
 function nombreKey(nm,i){ const k=slugAudio(nm); return k[0]==="@"?"@nombres/"+k.slice(1)+"_"+i:"nombres/"+k+"_"+i; }
