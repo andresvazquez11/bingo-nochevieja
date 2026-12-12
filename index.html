@@ -357,24 +357,44 @@ function tts(text,acc){ if(acc==="ma"||acc==="to") acc="an"; else if(acc==="di"|
   });
 }
 // key: nombre del audio pregenerado (audio/<acento>/<key>.mp3). Si no existe, se usa la voz del sistema.
+/* Voces: se reutilizan unos pocos <audio> «desbloqueados» con el primer toque. Safari (y el móvil) solo dejan sonar sin gesto a los elementos ya desbloqueados;
+   con un <audio> nuevo por frase, Safari lo bloqueaba y la app caía a la voz del sistema. */
+const VPOOL=[]; let vDesbloq=false;
+const SILENCIO="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=";
+function vDesbloquear(){ if(vDesbloq) return; vDesbloq=true;
+  for(let i=0;i<3;i++){ const e=new Audio(); e._free=true; e.src=SILENCIO; VPOOL.push(e); try{ const p=e.play(); p&&p.then(()=>{ try{e.pause()}catch(x){} }).catch(()=>{}); }catch(x){} } }
+["pointerdown","keydown","touchstart","click"].forEach(t=>addEventListener(t,vDesbloquear,{capture:true}));
+function vEl(){ let e=VPOOL.find(x=>x._free); if(!e&&VPOOL.length<5){ e=new Audio(); VPOOL.push(e); } if(!e){ e=new Audio(); e._tmp=true; } e._free=false; e._x=0; e._u=(e._u||0)+1; return e; }
+function vRel(e){ if(!e) return; e.onplaying=e.onended=e.onerror=null; try{ e.pause(); }catch(x){} if(!e._tmp) e._free=true; }
+let tocaOv=null; const tocaPend=[];
+function pedirToque(retry){   // el navegador bloqueó el sonido: se pide un toque (que lo desbloquea) y se repite la frase, sin voz robótica
+  tocaPend.push(retry); if(tocaOv) return;
+  tocaOv=document.createElement("div"); tocaOv.style.cssText="position:fixed;inset:0;z-index:99998;background:#000c;color:#fff;display:flex;align-items:center;justify-content:center;font:800 clamp(22px,4vw,44px) system-ui;text-align:center;cursor:pointer;padding:20px";
+  tocaOv.textContent="🔊 El navegador ha bloqueado el sonido. Toca aquí para activar las voces"; document.body.appendChild(tocaOv);
+  tocaOv.onclick=()=>{ vDesbloquear(); const L=tocaPend.splice(0); tocaOv.remove(); tocaOv=null; L.forEach(f=>{ try{f()}catch(x){} }); }; }
+// key: nombre del audio pregenerado (audio/<acento>/<key>.mp3). Si no existe, se usa la voz del sistema.
 function say(text,key,accOv){
   const acc=accOv||A();
   $("say").textContent=text; lastSay=text; broadcast();
   return new Promise(res=>{
     if(S.useAudio && key){
-      const a=new Audio(key[0]==="@"?`${LOCAL}/audio/${acc}/${key.slice(1)}.mp3`:`audio/${acc}/${key}.mp3`); a.volume=volFor(acc); curAudio=a;
+      const url=key[0]==="@"?`${LOCAL}/audio/${acc}/${key.slice(1)}.mp3`:`audio/${acc}/${key}.mp3`;
+      const a=vEl(), mi=a._u; a.src=url; a.volume=volFor(acc); curAudio=a; const muerto=()=>a._x||a._u!==mi;
       let on=false; const ini=()=>{ if(!on){on=true;vozIni(acc)} }, fin=()=>{ if(on){on=false;vozFin()} };
-      let fell=false; const fb=()=>{ if(fell)return; fell=true; (window.FALLOS_VOZ=window.FALLOS_VOZ||[]).push(acc+"/"+key); console.warn("Voz del sistema (falta el audio):",acc+"/"+key,text); avisoVoz(acc+"/"+key,text); ini(); tts(text,acc).then(()=>{fin();res()}); };
+      let fell=false; const fb=()=>{ if(fell)return; fell=true; (window.FALLOS_VOZ=window.FALLOS_VOZ||[]).push(acc+"/"+key); console.warn("Voz del sistema (falta el audio):",acc+"/"+key,text); avisoVoz(acc+"/"+key,text); ini(); vRel(a); tts(text,acc).then(()=>{fin();res()}); };
       let reint=false;   // un fallo de red puntual se reintenta una vez antes de caer a la voz del sistema; si se cortó a propósito (stopVoice) no se habla nada
-      a.onplaying=ini; a.onended=()=>{fin();res()};
-      a.onerror=()=>{ if(a._x||fell) return; if(!reint){ reint=true; setTimeout(()=>{ if(a._x||fell) return; try{ a.load(); a.play().catch(rech); }catch(e){ fb(); } },350); } else fb(); };
-      const rech=e=>{ if(a._x||fell||(e&&e.name==="AbortError")) return; if(e&&e.name==="NotAllowedError") return fb(); setTimeout(()=>{ if(!a._x&&!fell&&!on) fb(); },1800); };   // fallo de carga: lo gestiona onerror (reintento); si no llega nada, voz del sistema
-      a.play().catch(rech);
+      const intenta=()=>{ try{ const p=a.play(); p&&p.catch&&p.catch(rech); }catch(e){ rech(e); } };
+      let ended=false; a.onplaying=ini; a.onended=()=>{ ended=true; fin(); vRel(a); res(); };
+      a.onerror=()=>{ if(muerto()||fell) return; if(!reint){ reint=true; setTimeout(()=>{ if(muerto()||fell) return; try{ a.load(); intenta(); }catch(e){ fb(); } },350); } else fb(); };
+      const rech=e=>{ if(muerto()||fell||(e&&e.name==="AbortError")) return;
+        if(e&&e.name==="NotAllowedError"){ pedirToque(()=>{ if(!muerto()&&!fell) intenta(); }); return; }
+        setTimeout(()=>{ if(!muerto()&&!fell&&!on&&!ended) fb(); },1800); };   // fallo de carga: lo gestiona onerror (reintento); si no llega nada, voz del sistema
+      intenta();
     } else { vozIni(acc); tts(text,acc).then(()=>{vozFin();res()}); }
   });
 }
 function avisoVoz(k,t){ try{ const d=document.createElement("div"); d.style.cssText="position:fixed;left:10px;bottom:10px;z-index:99999;background:#7a1020;color:#fff;border:2px solid #ffb3b3;border-radius:10px;padding:8px 12px;font:600 14px system-ui;max-width:60vw;box-shadow:0 4px 18px #000a"; d.textContent="⚠️ Voz del sistema ("+k+"): "+String(t).slice(0,90); document.body.appendChild(d); setTimeout(()=>d.remove(),9000); }catch(e){} }
-function stopVoice(){ try{speechSynthesis.cancel()}catch(e){} if(curAudio){curAudio._x=1;curAudio.pause();curAudio=null} vozN=0; window.FX_VOZ=false; hablaOff(); }
+function stopVoice(){ try{speechSynthesis.cancel()}catch(e){} if(curAudio){ const c=curAudio; c._x=1; vRel(c); curAudio=null; } vozN=0; window.FX_VOZ=false; hablaOff(); }
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 // Acento efectivo: en modo «Mezcla» cada bola (y su charla) sale con uno de los dos, variando sin repetir más de 2 seguidas.
 let curAcc="ar", streak=0;
