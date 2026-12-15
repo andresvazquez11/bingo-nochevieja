@@ -217,7 +217,13 @@ const MARILO={
     {k:"real_trabajos",t:"Ya yo no voy a hacer más trabajos del colegio. Andrés, te los voy a derivar a ti.",w:1},
     {k:"real_tirolina",t:"Yo tirolina sentá.",w:1},
     {k:"real_traumatizada",t:"Es que estoy aquí traumatizada, vamos.",w:1},
-    {k:"real_imserso",t:"Es como de Imserso, como yo le digo.",w:1}
+    {k:"real_imserso",t:"Es como de Imserso, como yo le digo.",w:1},
+    {k:"real_borreguiles",t:"Yo voy a la nieve, pero yo de Borreguiles no salgo, lo digo.",w:1},
+    {k:"real_aparcado",t:"Ahora no sé dónde he aparcado, de lo borracha que salgo del fisio.",w:1},
+    {k:"real_robado",t:"O me han robado el coche o no me acuerdo. Tío, mi coche no está.",w:1},
+    {k:"real_pistaroja",t:"Vamos cuesta abajo y sin freno, como si fuéramos con los esquís, como por una pista roja.",w:1},
+    {k:"real_miedo",t:"Mira que a mí me gusta esquiar, pero me da miedo todo. Me da miedo todo, hasta esquiar.",w:1},
+    {k:"real_hueco",t:"Ay, por favor, que he visto un hueco aquí y digo: me han quitado el coche.",w:1}
   ],
   berta:[   // Berta es la hija de Mariló y Tomy: lo dice Mariló (ma) o Tomy (to)
     {a:"ma",k:"fam_berta_0",t:"Berta, hija mía, tacha, que tu madre se lo juega todo a este cartón."},
@@ -274,7 +280,7 @@ const INVITADOS={
     "Esto es un recontra bingo, ¿vieron?",
     "Vos tenés que marcar el número, no mirarlo, ¿eh?",
     "Estoy con tiempo, así que sigan jugando tranquilos."],
-   reales:[{k:"real_chisme",t:"Les tengo un recontra rechisme, pero chisme placa de crónica, placa roja con la musiquita que diga…"},{k:"real_calentoncito",t:"Dale un calentamiento, un calentoncito, fijate que no se te queme."}]},
+   reales:[{k:"real_chisme",t:"Les tengo un recontra rechisme, pero chisme placa de crónica, placa roja con la musiquita que diga…"},{k:"real_calentoncito",t:"Dale un calentamiento, un calentoncito, fijate que no se te queme."},{k:"real_eslogan",t:"Tus amigachas de acá, estamos más o menos iguales, pero hay una que instaló el eslogan: la vida es una sola."},{k:"real_limitaciones",t:"Uno sabe las limitaciones físicas que ya estamos teniendo."},{k:"real_nivelgrave",t:"Ay, Mariloli, por favor. Estás en un nivel grave, ¿eh?"},{k:"real_vidaunasola",t:"La vida es solo una, Mariloli. Así que con perimenopausia, con bochorno, con el auto, sin el auto, con tirolina, sin tirolina, hay que disfrutarla."}]},
   ad:{gen:[
     "Che, yo armé todo esto y todavía no gano ni una línea. Qué injusticia.",
     "Mariló, más despacito con las correcciones, que el programador soy yo.",

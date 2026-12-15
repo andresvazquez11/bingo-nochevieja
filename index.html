@@ -306,7 +306,7 @@
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="qrcode.js"></script>
-<script src="datos.js?v=20261211k"></script>
+<script src="datos.js?v=20261215c"></script>
 <script src="bolillero.js?v=20261210b"></script>
 <script type="importmap">{"imports":{"three":"./lib/three/three.module.js","three/addons/":"./lib/three/addons/"}}</script>
 <script src="bolahistorias.js?v=20261210b"></script>
@@ -564,6 +564,22 @@ function probarAudio(){
   if(!audBolsa.length){ audBolsa=audTodos(); for(let i=audBolsa.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [audBolsa[i],audBolsa[j]]=[audBolsa[j],audBolsa[i]]; } }
   playSeq(audBolsa.pop());
 }
+const rNivel=(q,k)=>{ const v=(store.get("realSel",{}))[q+"/"+k]; return v==null?1:v; };
+const rPeso=(q,k,w)=>{ const n=rNivel(q,k); return n===0?0:(n===2?4:1)*(w||1); };
+function buildRealSel(box){
+  const h=document.createElement("div"); h.style.cssText="margin:.6em 0 .2em;font-weight:700"; h.textContent="🎤 Recortes con voces reales: elige cuáles salen"; box.appendChild(h);
+  const n=document.createElement("div"); n.className="note"; n.textContent="▶ para oír. Para cada uno: No sale · Sale · ⭐ Sale 4 veces más. Se guarda solo en este navegador."; box.appendChild(n);
+  const w=document.createElement("div"); box.appendChild(w); const vistos=new Set();
+  const lista=[["ma","Mariló",MARILO.reales]]; for(const [q,nom] of [["to","Tomy"],["di","Diana"],["ad","Andrés"],["pe","Abuelo Pepe"],["be","Bea"],["da","David"],["ol","Oli"],["bt","Berta"],["bn","Benicio"]]) if(INVITADOS[q]) lista.push([q,nom,INVITADOS[q].reales||[]]);
+  for(const [q,nom,L] of lista) for(const r of L){ if(vistos.has(q+r.k)) continue; vistos.add(q+r.k);
+    const row=document.createElement("div"); row.style.cssText="display:flex;gap:.5em;align-items:center;flex-wrap:wrap;padding:.35em 0;border-bottom:1px solid #ffffff22";
+    const b=document.createElement("button"); b.className="sec"; b.textContent="▶"; b.onclick=()=>playSeq([[q,r.k]]);
+    const sel=document.createElement("select"); [["No sale",0],["Sale",1],["⭐ Más",2]].forEach(([t,v])=>{ const o=document.createElement("option"); o.value=v; o.textContent=t; sel.appendChild(o); });
+    const pinta=()=>{ row.style.opacity=sel.value==="0"?".5":"1"; };
+    sel.value=rNivel(q,r.k); pinta(); sel.onchange=()=>{ const o=store.get("realSel",{}); o[q+"/"+r.k]=+sel.value; store.set("realSel",o); marBolsa=[]; nuestrosBolsa=[]; invBolsa=[]; pinta(); };
+    const t=document.createElement("span"); t.style.cssText="flex:1 1 14em;font-size:.85em"; t.textContent=nom+": "+r.t;
+    row.append(b,sel,t); w.appendChild(row); }
+}
 function buildRecSel(box){
   const h=document.createElement("div"); h.style.cssText="margin:.6em 0 .2em;font-weight:700"; h.textContent="🎧 Recortes de andaluces: elige cuáles salen (36)"; box.appendChild(h);
   const n=document.createElement("div"); n.className="note"; n.textContent="▶ para oír. Elige para cada uno: No sale · Sale · ⭐ Sale 4 veces más. Se guarda solo."; box.appendChild(n);
@@ -583,15 +599,7 @@ function buildAudTest(){
     const w=document.createElement("div"); w.style.cssText="display:flex;flex-wrap:wrap;gap:.35em"; box.appendChild(w);
     for(const [txt,seq] of items){ const b=document.createElement("button"); b.className="sec"; b.style.cssText="font-size:.8em;text-align:left"; b.textContent="▶ "+(txt.length>46?txt.slice(0,44)+"…":txt); b.onclick=()=>playSeq(seq); w.appendChild(b); } };
   buildRecSel(box);
-  grupo("🎤 Recortes con sus voces reales",[
-    ...MARILO.reales.map(r=>["Mariló: "+r.t,[["ma",r.k]]]),
-    ...INVITADOS.to.reales.map(r=>["Tomy: "+r.t,[["to",r.k]]]),
-    ...INVITADOS.di.reales.map(r=>["Diana: "+r.t,[["di",r.k]]]),
-    ...INVITADOS.ad.reales.map(r=>["Andrés: "+r.t,[["ad",r.k]]]),
-    ["Tomy: Me he venido de bulla a recoger a Berta, tío.",[["to","real_bulla"]]],
-    ["Diana: Dale un calentamiento, un calentoncito…",[["di","real_calentoncito"]]],
-    ["Diana: No, tenés que pagar siempre.",[["di","real_pagar"]]],
-    ["Diana: Les tengo un recontra rechisme…",[["di","real_chisme"]]] ]);
+  buildRealSel(box);
   grupo("💬 Preguntas y respuestas",INVITADOS.piques.map(([a,ta,b,tb,real,realA],i)=>[`${NOM_VOZ[a]}: ${ta}`,[[a,realA||"ip"+i+"a"],[b,real||"ip"+i+"b"]]]));
   grupo("🎤 Cantan números (Mezcla): ejemplos",[1,22,47,63,90].flatMap(n=>cantoresDe(n).map(c=>[`${NOM_VOZ[c.a]}: ${c.t}`,[[c.a,c.k]]])));
   grupo("👴 Abuelo Pepe",[...INVITADOS.pe.gen.map((t,i)=>[t,[["pe","pegen"+i]]]),...INVITADOS.pe.reales.map(r=>["🎧 "+r.t,[["pe",r.k]]])]);
@@ -608,7 +616,7 @@ function buildAudTest(){
 /* ============ MARILO: intervenciones de comedia ============ */
 let marBolsa=[];
 function marSaca(){ // bolsa sin repetir: comentarios sueltos + recortes reales (Superman y rebajas entran dos veces)
-  if(!marBolsa.length){ marBolsa=[...MARILO.gen.map((t,i)=>({k:"mgen"+i,t})), ...MARILO.reales.flatMap(r=>Array(r.w).fill({k:r.k,t:r.t}))];
+  if(!marBolsa.length){ marBolsa=[...MARILO.gen.map((t,i)=>({k:"mgen"+i,t})), ...MARILO.reales.flatMap(r=>Array(rPeso("ma",r.k,r.w)).fill({k:r.k,t:r.t}))];
     for(let i=marBolsa.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [marBolsa[i],marBolsa[j]]=[marBolsa[j],marBolsa[i]]; } }
   return marBolsa.pop();
 }
@@ -642,7 +650,7 @@ function playReal1(id,text){
 let nuestrosBolsa=[];
 function nuestroSaca(){
   if(!nuestrosBolsa.length){
-    nuestrosBolsa=[...MARILO.reales.flatMap(r=>Array(r.w||1).fill({q:"ma",k:r.k,t:r.t})), ...["to","di","ad","pe","be","da","ol","bt","bn"].flatMap(q=>INVITADOS[q].reales.map(r=>({q,k:r.k,t:r.t})))];
+    nuestrosBolsa=[...MARILO.reales.flatMap(r=>Array(rPeso("ma",r.k,r.w)).fill({q:"ma",k:r.k,t:r.t})), ...["to","di","ad","pe","be","da","ol","bt","bn"].flatMap(q=>INVITADOS[q].reales.flatMap(r=>Array(rPeso(q,r.k,1)).fill({q,k:r.k,t:r.t})))];
     for(let i=nuestrosBolsa.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [nuestrosBolsa[i],nuestrosBolsa[j]]=[nuestrosBolsa[j],nuestrosBolsa[i]]; } }
   return nuestrosBolsa.pop();
 }
@@ -701,7 +709,7 @@ let invBolsa=[];
 function invSaca(marilo){ // bolsa sin repetir con frases, recortes reales y piques de Tomy y Diana
   if(!invBolsa.length){
     const qs=["to","di","ad","pe","be","da","ol","bt","bn"];
-    invBolsa=[...qs.flatMap(q=>[...INVITADOS[q].gen.map((t,i)=>({q,k:q+"gen"+i,t})), ...INVITADOS[q].reales.map(x=>({q,k:x.k,t:x.t}))]),
+    invBolsa=[...qs.flatMap(q=>[...INVITADOS[q].gen.map((t,i)=>({q,k:q+"gen"+i,t})), ...INVITADOS[q].reales.flatMap(x=>Array(rPeso(q,x.k,1)).fill({q,k:x.k,t:x.t}))]),
       ...INVITADOS.piques.map((p,i)=>({pq:i,p}))];
     invBolsa.push(...invBolsa.filter(x=>x.q==="pe"||(x.pq!==undefined&&x.p.includes("pe"))));   // el abuelo Pepe sale el doble
     for(let i=invBolsa.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [invBolsa[i],invBolsa[j]]=[invBolsa[j],invBolsa[i]]; } }
