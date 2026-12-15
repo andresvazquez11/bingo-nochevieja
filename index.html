@@ -567,8 +567,7 @@ function probarAudio(){
 const rNivel=(q,k)=>{ const v=(store.get("realSel",{}))[q+"/"+k]; return v==null?1:v; };
 const rPeso=(q,k,w)=>{ const n=rNivel(q,k); return n===0?0:(n===2?4:1)*(w||1); };
 function buildRealSel(box){
-  const h=document.createElement("div"); h.style.cssText="margin:.6em 0 .2em;font-weight:700"; h.textContent="🎤 Recortes con voces reales: elige cuáles salen"; box.appendChild(h);
-  const n=document.createElement("div"); n.className="note"; n.textContent="▶ para oír. Para cada uno: No sale · Sale · ⭐ Sale 4 veces más. Se guarda solo en este navegador."; box.appendChild(n);
+    const n=document.createElement("div"); n.className="note"; n.textContent="▶ para oír. Para cada uno: No sale · Sale · ⭐ Sale 4 veces más. Se guarda solo en este navegador."; box.appendChild(n);
   const w=document.createElement("div"); box.appendChild(w); const vistos=new Set();
   const lista=[["ma","Mariló",MARILO.reales]]; for(const [q,nom] of [["to","Tomy"],["di","Diana"],["ad","Andrés"],["pe","Abuelo Pepe"],["be","Bea"],["da","David"],["ol","Oli"],["bt","Berta"],["bn","Benicio"]]) if(INVITADOS[q]) lista.push([q,nom,INVITADOS[q].reales||[]]);
   for(const [q,nom,L] of lista) for(const r of L){ if(vistos.has(q+r.k)) continue; vistos.add(q+r.k);
@@ -581,8 +580,7 @@ function buildRealSel(box){
     row.append(b,sel,t); w.appendChild(row); }
 }
 function buildRecSel(box){
-  const h=document.createElement("div"); h.style.cssText="margin:.6em 0 .2em;font-weight:700"; h.textContent="🎧 Recortes de andaluces: elige cuáles salen (36)"; box.appendChild(h);
-  const n=document.createElement("div"); n.className="note"; n.textContent="▶ para oír. Elige para cada uno: No sale · Sale · ⭐ Sale 4 veces más. Se guarda solo."; box.appendChild(n);
+    const n=document.createElement("div"); n.className="note"; n.textContent="▶ para oír. Elige para cada uno: No sale · Sale · ⭐ Sale 4 veces más. Se guarda solo."; box.appendChild(n);
   const w=document.createElement("div"); box.appendChild(w);
   RECORTES.forEach(r=>{
     const row=document.createElement("div"); row.style.cssText="display:flex;gap:.5em;align-items:center;flex-wrap:wrap;padding:.35em 0;border-bottom:1px solid #ffffff22";
@@ -595,11 +593,11 @@ function buildRecSel(box){
 }
 function buildAudTest(){
   const box=$("audTest"); if(!box||typeof MARILO==="undefined") return; box.innerHTML="";
-  const grupo=(titulo,items)=>{ const h=document.createElement("div"); h.style.cssText="margin:.6em 0 .2em;font-weight:700"; h.textContent=titulo; box.appendChild(h);
-    const w=document.createElement("div"); w.style.cssText="display:flex;flex-wrap:wrap;gap:.35em"; box.appendChild(w);
+  const caja=titulo=>{ const d=document.createElement("details"); d.style.cssText="margin:.4em 0"; const sm=document.createElement("summary"); sm.style.cssText="font-weight:700;cursor:pointer;padding:.3em 0"; sm.textContent=titulo; d.appendChild(sm); box.appendChild(d); return d; };
+  const grupo=(titulo,items)=>{ const w=document.createElement("div"); w.style.cssText="display:flex;flex-wrap:wrap;gap:.35em"; caja(titulo).appendChild(w);
     for(const [txt,seq] of items){ const b=document.createElement("button"); b.className="sec"; b.style.cssText="font-size:.8em;text-align:left"; b.textContent="▶ "+(txt.length>46?txt.slice(0,44)+"…":txt); b.onclick=()=>playSeq(seq); w.appendChild(b); } };
-  buildRecSel(box);
-  buildRealSel(box);
+  buildRecSel(caja("🎧 Recortes de andaluces: elige cuáles salen (36)"));
+  buildRealSel(caja("🎤 Recortes con voces reales: elige cuáles salen"));
   grupo("💬 Preguntas y respuestas",INVITADOS.piques.map(([a,ta,b,tb,real,realA],i)=>[`${NOM_VOZ[a]}: ${ta}`,[[a,realA||"ip"+i+"a"],[b,real||"ip"+i+"b"]]]));
   grupo("🎤 Cantan números (Mezcla): ejemplos",[1,22,47,63,90].flatMap(n=>cantoresDe(n).map(c=>[`${NOM_VOZ[c.a]}: ${c.t}`,[[c.a,c.k]]])));
   grupo("👴 Abuelo Pepe",[...INVITADOS.pe.gen.map((t,i)=>[t,[["pe","pegen"+i]]]),...INVITADOS.pe.reales.map(r=>["🎧 "+r.t,[["pe",r.k]]])]);
