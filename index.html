@@ -85,7 +85,7 @@
 @keyframes bnIn{from{transform:translateX(-50%) scale(.3);opacity:0}}
 </style>
 <link rel="stylesheet" href="gala.css?v=20261210h">
-<script>(function(){var q=(location.search.match(/[?&]estilo=(gala|fiesta)/)||[])[1],e;try{if(q)localStorage.setItem("estilo",q);e=localStorage.getItem("estilo")}catch(x){}e=q||e||"fiesta";window.ESTILO=e;document.documentElement.setAttribute("data-estilo",e);if(e==="fiesta")document.write('<link rel="stylesheet" href="fiesta.css?v=2">');document.write('<link rel="stylesheet" href="noche.css?v=2">');window.cambiarEstilo=function(){try{localStorage.setItem("estilo",e==="fiesta"?"gala":"fiesta")}catch(x){}var u=location.pathname+location.search.replace(/[?&]estilo=[a-z]*/,"");location.href=u}})()</script>
+<script>(function(){var q=(location.search.match(/[?&]estilo=(gala|fiesta)/)||[])[1],e;try{if(q)localStorage.setItem("estilo",q);e=localStorage.getItem("estilo")}catch(x){}e=q||e||"fiesta";window.ESTILO=e;document.documentElement.setAttribute("data-estilo",e);if(e==="fiesta")document.write('<link rel="stylesheet" href="fiesta.css?v=2">');document.write('<link rel="stylesheet" href="noche.css?v=3">');window.cambiarEstilo=function(){try{localStorage.setItem("estilo",e==="fiesta"?"gala":"fiesta")}catch(x){}var u=location.pathname+location.search.replace(/[?&]estilo=[a-z]*/,"");location.href=u}})()</script>
 <link rel="preload" href="fonts/Cinzel.woff2" as="font" type="font/woff2" crossorigin>
 </head>
 <body>
@@ -129,7 +129,9 @@
 
   </section>
 
-  <section class="card">
+  <section class="card" id="marco" hidden></section>
+
+  <section class="card" id="cardTab">
     <div class="count" id="count">0 / 90 bolas</div>
     <div class="board" id="board"></div>
     <details>
@@ -199,7 +201,7 @@
         <summary>📸 Fotos y caras</summary>
         <div class="row">
           <label><input type="checkbox" id="fotoOn" checked> Mostrar fotos durante la partida</label>
-          <label><input type="checkbox" id="fotoPuzzle" checked> Foto-puzzle en el tablero</label>
+          <label><input type="checkbox" id="fotoPuzzle" checked> Foto-puzzle: una foto que se va destapando con cada bola (6 por partida)</label>
         </div>
         <div class="row">
           <label>Fotos por partida: <b id="fotoBudVal">8</b> (polaroids, favoritas y lluvia de línea/bingo)</label>
@@ -219,7 +221,7 @@
           <button class="sec" id="btnFotos">📂 Cargar fotos…</button>
           <input type="file" id="fotosFile" accept="image/*" multiple style="display:none">
           <button class="sec" id="btnFotoTest">📸 Probar foto</button>
-          <button class="sec" id="btnPuzzle">🧩 Nuevo puzzle</button>
+          <button class="sec" id="btnPuzzle">🧩 Cambiar la foto actual</button>
           <button class="sec" id="btnCaras">👥 Elegir y nombrar caras</button>
           <button class="sec" id="btnFavs">⭐ Elegir fotos favoritas</button>
         </div>
@@ -330,7 +332,7 @@
 <script src="fotos/lista.js"></script>
 <script src="fotos/caras.js"></script>
 <script>window.CARAS_ALL=(window.CARAS||[]).slice();</script>
-<script src="fotos.js?v=20261209c"></script>
+<script src="fotos.js?v=20261222a"></script>
 <script>
 "use strict";
 /* ============ ESTADO ============ */
@@ -417,7 +419,7 @@ function say(text,key,accOv){
   });
 }
 function avisoVoz(k,t){ try{ const d=document.createElement("div"); d.style.cssText="position:fixed;left:10px;bottom:10px;z-index:99999;background:#7a1020;color:#fff;border:2px solid #ffb3b3;border-radius:10px;padding:8px 12px;font:600 14px system-ui;max-width:60vw;box-shadow:0 4px 18px #000a"; d.textContent="⚠️ Voz del sistema ("+k+"): "+String(t).slice(0,90); document.body.appendChild(d); setTimeout(()=>d.remove(),9000); }catch(e){} }
-function stopVoice(){ try{speechSynthesis.cancel()}catch(e){} if(curAudio){ const c=curAudio; c._x=1; vRel(c); curAudio=null; } vozN=0; window.FX_VOZ=false; hablaOff(); if(window.Publi) Publi.corta(); cortaVoz(); }
+function stopVoice(){ try{speechSynthesis.cancel()}catch(e){} if(curAudio){ const c=curAudio; c._x=1; vRel(c); curAudio=null; } vozN=0; window.FX_VOZ=false; hablaOff(); if(window.Publi) Publi.corta(); if(window.Fotos) Fotos.grandeCierra(); cortaVoz(); }
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 // Acento efectivo: en modo «Mezcla» cada bola (y su charla) sale con uno de los dos, variando sin repetir más de 2 seguidas.
 let curAcc="ar", streak=0;
@@ -509,6 +511,8 @@ function render(highlight){
   if(last){ const lc=$("c"+last); lc.classList.add("now"); if(highlight){lc.classList.remove("flip");void lc.offsetWidth;lc.classList.add("flip")} $("ball").textContent=last; setBC($("ball"),last); $("nick").textContent=cap(nick(A(),last)); }
   else { $("ball").textContent="?"; clearBC($("ball")); $("nick").textContent="Pulsa «Empezar»"; }
   if(highlight){const b=$("ball"); if(S.histOn&&!S.fxOn&&window.BolaHistorias&&last&&!matchMedia("(prefers-reduced-motion: reduce)").matches){ b.classList.remove("pop"); BolaHistorias.play(b,last); } else {b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")}}
+  if(highlight&&window.Fotos) Fotos.marcoDestapa(false);
+  pintaMarco();
   HIST.set(S.called,highlight);
   $("count").textContent=`${S.called.length} / 90 bolas`; $("count").style.setProperty("--av",S.called.length/90);
   $("btnStart").textContent=running?"⏸ Pausa":"▶ "+(S.called.length?"Seguir":"Empezar");
@@ -558,7 +562,8 @@ async function sacaBola(){
   }
   if(S.called.length>=90){ running=false; await sayPool("end"); }
   vozN=0; window.FX_VOZ=false; hablaOff();   // acabó el turno: la cara del que hablaba se quita siempre
-  if(window.Publi&&busy&&S.called.length<90){ try{ await Publi.tick(S.called.length); }catch(e){} }
+  if(busy&&t===turno&&marcoOn()&&Fotos.marcoRecien(S.called.length)){ await wait2(500); await Fotos.grande(Fotos.marcoEstado(S.called.length),5000); }   // foto completa: se ve entera unos segundos
+  if(window.Publi&&busy&&t===turno&&S.called.length<90){ try{ await Publi.tick(S.called.length); }catch(e){} }
   if(t!==turno) return;
   busy=false; render();
 }
@@ -783,7 +788,7 @@ $("btnUndo").onclick=()=>{ if(!S.called.length||enAnim)return; if(!confirm("¿An
 function trasCanto(k,espera){ const t0=Date.now(); if(window.Publi) Publi.marca(k);
   sayPool(k).then(()=>mariloLB(k)).then(async()=>{ while(Date.now()-t0<(espera||0)) await wait2(300); if(running||busy||sayPend) return; if(!(window.Publi&&await Publi.momento(k))) await recorteLB(); }); }
 $("btnLinea").onclick=async()=>{ await pauseLoop(); stopVoice(); pickAcc(); trasCanto("linea"); confetti(80); broadcastEvent("linea"); const a=rainTake(false); if(a) Fotos.rain(a,5500); if(window.Marcador) setTimeout(()=>Marcador.premiar("linea"),900); };
-$("btnBingo").onclick=async()=>{ await pauseLoop(); stopVoice(); pickAcc(); trasCanto("bingo",photosReady()&&S.fotoOn?10800:0); confetti(300); broadcastEvent("bingo"); if(photosReady()&&S.fotoOn){ const a=rainTake(true); if(a) Fotos.rain(a,8500); Fotos.puzzleReveal(10000); } if(window.Marcador) setTimeout(()=>Marcador.premiar("bingo"),900); };
+$("btnBingo").onclick=async()=>{ await pauseLoop(); stopVoice(); pickAcc(); trasCanto("bingo",photosReady()&&S.fotoOn?10800:0); confetti(300); broadcastEvent("bingo"); if(photosReady()&&S.fotoOn){ const a=rainTake(true); if(a) Fotos.rain(a,8500); Fotos.marcoDestapa(true); pintaMarco(); broadcast(); } if(window.Marcador) setTimeout(()=>Marcador.premiar("bingo"),900); };
 // panel de ajustes: se abre a la derecha; Esc o tocar fuera lo cierra
 function abreAjustes(si,k){ document.body.classList.toggle("aj",si); $("btnAjustes").setAttribute("aria-expanded",si); if(si){ $("ajustes").focus({preventScroll:true}); if(k){ const d=document.querySelector(`#ajustes details[data-k="${k}"]`); for(let p=d;p;p=p.parentElement&&p.parentElement.closest("details")) p.open=true; setTimeout(()=>d.scrollIntoView({block:"start",behavior:"smooth"}),60); } } else $("btnAjustes").focus({preventScroll:true}); }
 $("btnAjustes").onclick=()=>abreAjustes(!document.body.classList.contains("aj")); $("ajX").onclick=$("ajVelo").onclick=()=>abreAjustes(false); $("btnMoviles").onclick=()=>abreAjustes(true,"vivo");
@@ -831,7 +836,7 @@ document.addEventListener("keydown",e=>{ if(e.code==="Space"&&!/INPUT|SELECT|TEX
 /* ============ EN VIVO (conexión directa entre móviles con PeerJS) ============ */
 let peer=null; const conns=new Map(); // peerId -> {c, name}
 function carasCfg(){ return { on:!!window.FX_CARAS, caras:(window.CARAS||[]).map(c=>c.u), nom:window.CARAS_NOMBRES||{}, favs:window.CARAS_FAVS||[], mix:(window.FX_MIX&&typeof window.FX_MIX.cara==="number")?window.FX_MIX.cara:1 }; }
-function stateMsg(){ const pf=(window.Fotos&&S.fotoOn&&S.fotoPuzzle)?Fotos.puzzleFoto():null; return {t:"state",called:S.called,acc:A(),say:lastSay,running,puz:pf?{u:pf.u,fx:pf.fx,fy:pf.fy}:null,cfg:carasCfg()}; }
+function stateMsg(){ const pf=window.Fotos&&window.MARCO_OK&&marcoOn()?Fotos.marcoEstado(S.called.length):null; return {t:"state",called:S.called,acc:A(),say:lastSay,running,puz:pf,cfg:carasCfg()}; }
 // Las fotos que salen aquí (polaroids, lluvia, revelado) se repiten en los móviles conectados
 window.fxHook=m=>window.fotosHook(m);
 window.fotosHook=m=>{ const msg=Object.assign({t:"foto"},m); conns.forEach(({c})=>{ try{ c.open&&c.send(msg) }catch(e){} }); pushLocal(msg); };
@@ -890,7 +895,7 @@ function mostrarCanto(d){
     ov.remove(); cantoAbierto=null;
     if(a==="ok"){
       stopVoice(); pickAcc();
-      if(esBingo){ trasCanto("bingo",photosReady()&&S.fotoOn?10800:0); confetti(300); if(photosReady()&&S.fotoOn){ const n=rainTake(true); if(n) Fotos.rain(n,8500); Fotos.puzzleReveal(10000); } }
+      if(esBingo){ trasCanto("bingo",photosReady()&&S.fotoOn?10800:0); confetti(300); if(photosReady()&&S.fotoOn){ const n=rainTake(true); if(n) Fotos.rain(n,8500); Fotos.marcoDestapa(true); pintaMarco(); broadcast(); } }
       else { trasCanto("linea"); confetti(80); const n=rainTake(false); if(n) Fotos.rain(n,5500); }
       broadcastEvent(d.kind,nombre);
       if(window.Marcador) setTimeout(()=>Marcador.premiar(d.kind,d.name),900);
@@ -1040,16 +1045,17 @@ function photosReady(){ return !!(window.Fotos && Fotos.count()); }
 function fotosInfo(){
   $("fotosInfo").textContent=photosReady()?`${Fotos.count()} fotos cargadas (${Fotos.groups()} distintas; las ráfagas parecidas cuentan como una).`:"Sin fotos cargadas todavía.";
 }
-// Foto-puzzle: una foto distinta por partida escondida bajo el tablero; cada bola da la vuelta a su trozo.
-function newPuzzle(){
-  if(!photosReady()) return;
-  if(!S.fotoOn||!S.fotoPuzzle){ Fotos.puzzleClear(); broadcast(); return; }
-  const f=Fotos.puzzleStart($("board")); if(f){ store.set("puzzleU",f.u); broadcast(); }
+// Foto-puzzle en su propia columna: cada bola destapa una pieza; cada 15 bolas, foto nueva (fotos.js).
+function marcoOn(){ return photosReady()&&S.fotoOn&&S.fotoPuzzle; }
+function pintaMarco(){
+  if(!window.MARCO_OK) return;   // hasta recuperar la lista de fotos guardada (si no, al recargar se elegirían otras)
+  const on=marcoOn(), m=document.querySelector("main"), h=$("hist");
+  if(m.classList.contains("conmarco")!==on){ m.classList.toggle("conmarco",on);   // con foto, las últimas bolas van debajo del tablero
+    if(on) $("board").after(h); else $("say").after(h); }
+  Fotos.marcoPinta($("marco"),on?Fotos.marcoEstado(S.called.length):null); if(on) store.set("puzzleL",Fotos.marcoLista());
 }
-function restorePuzzle(){
-  if(!photosReady()||!S.fotoOn||!S.fotoPuzzle) return;
-  if(!(S.called.length && Fotos.puzzleRestore($("board"),store.get("puzzleU","")))) newPuzzle();
-}
+function newPuzzle(){ if(!photosReady()) return; Fotos.marcoNueva(); pintaMarco(); broadcast(); }
+function restorePuzzle(){ window.MARCO_OK=true; if(!photosReady()) return; Fotos.marcoNueva(S.called.length?store.get("puzzleL",[]):[]); pintaMarco(); broadcast(); }
 // Plan de cada partida: un tema y un presupuesto de fotos, para repartir las 88 fotos a lo largo de muchas partidas sin repetir pronto.
 const TEMAS={mixto:"Mixto",caras:"Solo caras",polaroids:"Polaroids",favoritas:"Favoritas",tranqui:"Tranquila"};
 let plan=store.get("plan",null);
@@ -1103,8 +1109,8 @@ function popPhoto(){
   setTimeout(()=>Fotos.pop({ms:dur,acc:A()}),delay);
 }
 $("fotoOn").checked=S.fotoOn; $("fotoPuzzle").checked=S.fotoPuzzle; $("fotoBud").value=S.fotoBud; $("fotoBudVal").textContent=S.fotoBud; $("tema").value=S.tema;
-$("fotoOn").onchange=e=>{S.fotoOn=e.target.checked;syncCaras();store.set("fotoOn",S.fotoOn);newPuzzle()};
-$("fotoPuzzle").onchange=e=>{S.fotoPuzzle=e.target.checked;store.set("fotoPuzzle",S.fotoPuzzle);newPuzzle()};
+$("fotoOn").onchange=e=>{S.fotoOn=e.target.checked;syncCaras();store.set("fotoOn",S.fotoOn);pintaMarco();broadcast()};
+$("fotoPuzzle").onchange=e=>{S.fotoPuzzle=e.target.checked;store.set("fotoPuzzle",S.fotoPuzzle);pintaMarco();broadcast()};
 $("fotoBud").oninput=e=>{S.fotoBud=+e.target.value;store.set("fotoBud",S.fotoBud);$("fotoBudVal").textContent=S.fotoBud};
 $("caraPct").value=S.caraPct; $("caraPctVal").textContent=S.caraPct; $("caraPct").oninput=e=>{ S.caraPct=+e.target.value; store.set("caraPct",S.caraPct); $("caraPctVal").textContent=S.caraPct; mostrarPlan(); };
 $("fotoBud").onchange=()=>planPartida();     // al cambiar la cantidad se recalcula el calendario con las bolas que faltan
@@ -1114,7 +1120,7 @@ $("fotosFile").onchange=async e=>{
   if(!window.Fotos||!e.target.files.length) return;
   $("fotosInfo").textContent="Cargando…"; const r=await Fotos.add(e.target.files); fotosInfo();
   if(r.bad) $("fotosInfo").textContent+=` (${r.bad} archivos no se pudieron leer: las fotos HEIC del iPhone hay que usarlas ya convertidas, como las de la carpeta fotos/).`;
-  if(r.ok&&!Fotos.puzzleFoto()) newPuzzle(); e.target.value="";
+  if(r.ok&&!Fotos.marcoLista().length) newPuzzle(); e.target.value="";
 };
 $("btnAudioTest").onclick=probarAudio;
 $("btnFotoTest").onclick=()=>{ if(!photosReady()){alert("Primero carga las fotos.");return} Fotos.pop({ms:5000,acc:A()}); };
@@ -1190,7 +1196,7 @@ $("btnVocesNombres").onclick=()=>prepararVoces(false);
 setTimeout(()=>{ if(S.bromasOn&&playerNames().length) prepararVoces(true); },1500);
 $("players").addEventListener("change",()=>prepararVoces(true));
 $("btnExp").onclick=()=>{
-  const o={}; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k.startsWith("bingo.")&&!["bingo.called","bingo.liveId","bingo.fotosUsadas","bingo.plan","bingo.puzzleU"].includes(k)) o[k]=localStorage.getItem(k); }
+  const o={}; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k.startsWith("bingo.")&&!["bingo.called","bingo.liveId","bingo.fotosUsadas","bingo.plan","bingo.puzzleL"].includes(k)) o[k]=localStorage.getItem(k); }
   const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([JSON.stringify({bingo:1,datos:o},null,1)],{type:"application/json"})); a.download="mis-elecciones-bingo.json"; a.click();
 };
 $("btnImp").onclick=()=>$("impFile").click();
@@ -1198,7 +1204,7 @@ $("impFile").onchange=async e=>{ const f=e.target.files[0]; if(!f) return;
   try{ const j=JSON.parse(await f.text()); if(!j.bingo||!j.datos) throw 0; Object.entries(j.datos).forEach(([k,v])=>localStorage.setItem(k,v)); alert("✅ Elecciones cargadas. Se recarga la página."); location.reload(); }
   catch(_){ alert("Ese archivo no es de elecciones del bingo."); } e.target.value=""; };
 $("btnCaras").onclick=abrirCaras; $("btnFavs").onclick=abrirFavs;
-$("btnPuzzle").onclick=()=>{ if(!photosReady()){alert("Primero carga las fotos.");return} S.fotoOn=true;S.fotoPuzzle=true;$("fotoOn").checked=true;$("fotoPuzzle").checked=true; newPuzzle(); };
+$("btnPuzzle").onclick=()=>{ if(!photosReady()){alert("Primero carga las fotos.");return} S.fotoOn=true;S.fotoPuzzle=true;$("fotoOn").checked=true;$("fotoPuzzle").checked=true; Fotos.marcoCambia(S.called.length); pintaMarco(); broadcast(); };
 syncCaras(); fotosInfo(); restorePuzzle(); if(plan) mostrarPlan(); else planPartida();
 // Auto-activación: el modo internet si ya se usó antes; el modo wifi si la página la sirve el servidor local.
 if(store.get("liveOn",false)) startLive(true);

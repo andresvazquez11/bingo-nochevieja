@@ -102,20 +102,21 @@
     <div id="cardsView"></div>
     <label class="note" style="display:block;margin-top:8px"><input type="checkbox" id="fxP" checked> Animación grande al salir cada bola (con las caras)</label>
     <label class="note" style="display:block;margin-top:4px"><input type="checkbox" id="fotoP" checked> Polaroids y lluvia de fotos</label>
-    <label class="note" style="display:block;margin-top:4px"><input type="checkbox" id="pzP" checked> Foto de fondo en el tablero (puzzle)</label>
+    <label class="note" style="display:block;margin-top:4px"><input type="checkbox" id="pzP" checked> Foto que se va destapando con cada bola</label>
     <div class="note" id="cantoRes"></div>
     <div class="note" id="mineRes">Los números de tu cartón se marcan solos al salir.</div>
   </details>
 </div>
 
 <div class="card"><div class="board" id="board"></div></div>
+<div class="card" id="marco" hidden></div>
 <div id="banner"><div id="bannerTxt"></div></div>
 
 <script src="datos.js?v=20261222b"></script>
 <script src="bolillero.js?v=20261222a"></script>
 <script src="bolahistorias.js?v=20261210b"></script>
 <script src="efectos.js?v=20261222c"></script>
-<script src="fotos.js?v=20261209c"></script>
+<script src="fotos.js?v=20261222a"></script>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
@@ -187,7 +188,7 @@ function onMsg(m){
     pendingFav=null;
     if(m.cfg){ const key=JSON.stringify(m.cfg); if(key!==cfgKey){ cfgKey=key; const g=m.cfg;
       window.CARAS=g.caras.map(u=>({u})); window.CARAS_NOMBRES=g.nom; window.CARAS_FAVS=g.favs; window.FX_FAVS=[]; window.FX_MIX={cara:g.mix}; window.FX_CARAS=!!g.on&&fxPOn(); if(window.fxCarasReset) fxCarasReset(); g.caras.forEach(u=>{ const i=new Image(); i.src=u; }); } }   // se precargan para que salgan desde la primera bola
-    if(window.Fotos){ const k=m.puz?m.puz.u:""; if(k!==pzU){ pzU=k; nPuz=k?1:0; pintaStatus(); lastPuz=m.puz||null; if(m.puz&&pzPOn()) Fotos.puzzleStart($("board"),m.puz); else Fotos.puzzleClear(); } }
+    if(window.Fotos){ const k=m.puz?m.puz.u:""; lastPuz=m.puz||null; if(lastPuz&&!lastPuz.num){ const c=called.length; Object.assign(lastPuz,{k:c?Math.min(12,(c-1)%15+1):0,num:c?Math.floor((c-1)/15)+1:1,de:6}); } if(k!==pzU){ pzU=k; nPuz=k?1:0; pintaStatus(); } Fotos.marcoPinta($("marco"),pzPOn()?lastPuz:null,true); }
     if(called.length<lastN) initFlags();                 // partida reiniciada o bola anulada
     lastN=called.length;
     if(grew && gotFirst){ avisoMio(called[called.length-1]); checkCantos(); } else if(!gotFirst) initFlags();
@@ -196,7 +197,6 @@ function onMsg(m){
     if(!window.Fotos||!fotoPOn()) return; nFotos++; pintaStatus();
     if(m.k==="pop") Fotos.pop({foto:{u:m.u,fx:m.fx,fy:m.fy},corner:m.corner,ms:m.ms,caption:m.cap});
     else if(m.k==="rain") Fotos.rain(m.list.length,m.ms,m.list);
-    else if(m.k==="reveal") Fotos.puzzleReveal(m.ms);
     else if(m.k==="fav"){ pendingFav=Object.assign({at:Date.now()},m); }
   } else if(m.t==="event"){
     $("bannerTxt").textContent=m.kind==="bingo"?"🎉 ¡BINGO! 🎉":"👏 ¡LÍNEA! 👏";
@@ -280,7 +280,7 @@ function connect(){
   $("mine").addEventListener("focus",noMolestar);
   $("fxP").checked=fxPOn(); $("fxP").onchange=e=>{ store.set("fxP",e.target.checked); window.FX_CARAS=e.target.checked&&!!(cfgKey&&JSON.parse(cfgKey).on); if(!e.target.checked) noMolestar(); };
   $("fotoP").checked=fotoPOn(); $("fotoP").onchange=e=>store.set("fotoP",e.target.checked);
-  $("pzP").checked=pzPOn(); $("pzP").onchange=e=>{ store.set("pzP",e.target.checked); if(!window.Fotos) return; if(e.target.checked&&lastPuz) Fotos.puzzleStart($("board"),lastPuz); else Fotos.puzzleClear(); };
+  $("pzP").checked=pzPOn(); $("pzP").onchange=e=>{ store.set("pzP",e.target.checked); if(!window.Fotos) return; Fotos.marcoPinta($("marco"),e.target.checked?lastPuz:null,true); };
   $("mine").addEventListener("input",()=>syncTap()); syncTap();
 })();
 $("btnClear").onclick=()=>{

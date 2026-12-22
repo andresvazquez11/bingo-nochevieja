@@ -1,5 +1,5 @@
 "use strict";
-/* Fotos del bingo: foto-puzzle en el tablero, polaroids entre bolas, lluvia de fotos al cantar línea/bingo y collages en los hitos.
+/* Fotos del bingo: foto-puzzle en su propia columna (varias por partida), polaroids entre bolas, lluvia de fotos al cantar línea/bingo y collages en los hitos.
    Las fotos salen mezcladas y sin repetirse hasta que se han visto todas (las ráfagas casi idénticas cuentan como una sola),
    y la cuenta se guarda en el navegador para que siga entre partidas.
    Fuentes: window.FOTOS (fotos/lista.js, solo en el Mac) o las que se cargan con el botón «Cargar fotos» (se quedan en el navegador).
@@ -69,13 +69,25 @@
 .pol.rain{z-index:900;top:-40vmin;width:var(--w);padding:.8vmin .8vmin 3vmin;animation:rainFall var(--d) cubic-bezier(.3,.1,.6,1) forwards}
 .pol.rain .cap,.pol.rain .tape{display:none}
 @keyframes rainFall{from{transform:translateY(0) rotate(var(--r0))}to{transform:translateY(160vh) rotate(var(--r1))}}
-.board.puzzle{gap:3px}
-.board.puzzle .cell{border-radius:4px}
-.board.puzzle .cell.on,.board.puzzle.reveal .cell{background-color:transparent;background-image:var(--pz);background-size:var(--bs);background-position:var(--bp);background-repeat:no-repeat;
-  color:#fff;text-shadow:0 0 3px #000,0 0 6px #000;box-shadow:none;align-items:flex-start;justify-content:flex-start;padding:1px 4px;font-size:clamp(9px,1.2vw,15px)}
-.board.puzzle .cell.on.flip{animation:cellFlip .7s ease-out}
-@keyframes cellFlip{0%{transform:rotateY(90deg) scale(.6);filter:brightness(2.2)}60%{transform:rotateY(-12deg) scale(1.12)}100%{transform:none;filter:none}}
-.board.puzzle .cell.now{outline:3px solid #fff}`;
+.mz{display:flex;flex-direction:column;gap:10px;min-height:0}
+.mz .mt{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:800;font-size:clamp(14px,1.2vw,19px);line-height:1.1;color:var(--gold);white-space:nowrap}
+.mz .mt span:last-child{color:var(--text);opacity:.85;font-size:.88em}
+.mz .mf{position:relative;flex:1;min-height:0;border-radius:16px;overflow:hidden;background:#0004;display:grid;place-items:center}
+.mz .mb{position:absolute;inset:-30px;background-size:cover;background-position:center;filter:blur(26px) brightness(.5) saturate(1.2)}
+.mz .mp{position:relative;border-radius:10px;overflow:hidden;box-shadow:0 10px 34px #0009;cursor:zoom-in}
+.mz .mp img{display:block;width:100%;height:100%;object-fit:cover}
+.mz .mg{position:absolute;inset:0;display:grid}
+.mz .mg i{display:grid;place-items:center;font-style:normal;font-weight:800;font-size:clamp(22px,2.6vw,42px);color:#ffffff3d;background:linear-gradient(135deg,color-mix(in srgb,var(--panel2) 62%,#a98cff),var(--panel2));box-shadow:inset 0 0 0 1.5px #ffffff24;backface-visibility:hidden;transition:transform .7s cubic-bezier(.5,0,.3,1),opacity .7s}
+.mz .mg i.va{transform:perspective(500px) rotateY(100deg) scale(.8);opacity:0}
+.mz .mp.lista{box-shadow:0 0 0 4px var(--gold),0 10px 40px #000a}
+.mz.movil .mf{flex:none}
+#fgran{position:fixed;inset:0;z-index:2500;display:grid;place-items:center;background:#08031ad9;opacity:0;transition:opacity .4s;cursor:pointer}
+#fgran.on{opacity:1}
+#fgran figure{margin:0;padding:min(1.6vmin,14px);padding-bottom:0;background:#fff;border-radius:8px;box-shadow:0 30px 90px #000,0 0 120px #ffd23f55;transform:scale(.3) rotate(-9deg);transition:transform .75s cubic-bezier(.2,1.25,.35,1)}
+#fgran.on figure{transform:rotate(-1.2deg)}
+#fgran img{display:block;max-width:88vw;max-height:80vh;border-radius:3px}
+#fgran figcaption{font:600 clamp(20px,3.4vmin,36px)/1.2 "Bradley Hand","Segoe Script","Comic Sans MS",cursive;color:#2b2b2b;text-align:center;padding:1.4vmin}
+@media(prefers-reduced-motion:reduce){.mz .mg i,#fgran figure{transition:opacity .3s}}`;
   let css = false;
   function estilos() { if (css) return; css = true; const s = document.createElement("style"); s.textContent = CSS; document.head.appendChild(s); }
 
@@ -122,30 +134,74 @@
     }, (i / n) * (ms * 0.55));
   }
 
-  /* ---------- foto-puzzle en el tablero (sin canvas: vale también abriendo el archivo directamente) ---------- */
-  function layout() {
-    if (!pz || !pz.iw) return;
-    const b = pz.board, B = b.clientWidth, Hh = b.clientHeight; if (!B || !Hh) return;
-    const k = Math.max(B / pz.iw, Hh / pz.ih), dw = pz.iw * k, dh = pz.ih * k;
-    const ox = clamp(pz.foto.fx * dw - B / 2, 0, dw - B), oy = clamp(pz.foto.fy * dh - Hh * 0.42, 0, dh - Hh);
-    b.querySelectorAll(".cell").forEach(c => {
-      c.style.setProperty("--bs", `${dw}px ${dh}px`);
-      c.style.setProperty("--bp", `${-(c.offsetLeft - b.offsetLeft + ox)}px ${-(c.offsetTop - b.offsetTop + oy)}px`);
+  /* ---------- foto-puzzle en su columna: cada bola destapa una pieza; con 12 está entera, se queda 3 bolas más y cambia (6 fotos en 90 bolas) ---------- */
+  const PIEZAS = 12, CICLO = 15;
+  let mz = null, lista = [], destapada = false;
+  const corta = f => f ? { u: f.u, fx: f.fx, fy: f.fy } : null;
+  // orden en que se destapan: al azar pero fijo para cada foto, dejando la cara principal para el final
+  function orden(f, cols, filas) {
+    let s = 7; for (const ch of base(f.u)) s = (s * 31 + ch.charCodeAt(0)) >>> 0;
+    const o = [...Array(PIEZAS).keys()]; for (let i = PIEZAS - 1; i > 0; i--) { s = (s * 1103515245 + 12345) >>> 0; const j = (s >>> 8) % (i + 1); [o[i], o[j]] = [o[j], o[i]]; }
+    const cara = Math.min(filas - 1, Math.floor((f.fy || .4) * filas)) * cols + Math.min(cols - 1, Math.floor((f.fx || .5) * cols));
+    o.splice(o.indexOf(cara), 1); o.splice(PIEZAS - 2, 0, cara); return o;
+  }
+  function mzMide() {
+    if (!mz || !mz.iw) return; const F = mz.f, W = F.clientWidth; if (!W) return;
+    let H = F.clientHeight; if (mz.movil) { H = Math.min(W * mz.ih / Math.min(mz.iw, mz.ih * 1.05), innerHeight * .55); F.style.height = H + "px"; }
+    const w = Math.min(mz.iw, mz.ih * 1.05), k = Math.min(W / w, H / mz.ih);   // las horizontales se recortan a los lados (centradas en las caras) para que no queden pequeñas; enteras se ven en la foto grande
+    mz.p.style.width = Math.round(w * k) + "px"; mz.p.style.height = Math.round(mz.ih * k) + "px";
+  }
+  // Pinta el estado {u, fx, fy, k: piezas destapadas, num, de} en el elemento el. Lo usan la pantalla grande y los móviles.
+  function marcoPinta(el, st, movil) {
+    if (!el) return; estilos();
+    if (!st) { if (mz) { mz.ro.disconnect(); mz = null; } el.innerHTML = ""; el.hidden = true; return; }
+    el.hidden = false;
+    if (!mz || mz.el !== el) {
+      if (mz) mz.ro.disconnect();
+      el.classList.add("mz"); el.classList.toggle("movil", !!movil);
+      el.innerHTML = '<div class="mt"><span></span><span></span></div><div class="mf"><div class="mb"></div><div class="mp"><img alt="Foto que se va destapando"><div class="mg"></div></div></div>';
+      mz = { el, movil, f: el.querySelector(".mf"), b: el.querySelector(".mb"), p: el.querySelector(".mp"), im: el.querySelector("img"), g: el.querySelector(".mg"), u: "" };
+      mz.ro = new ResizeObserver(mzMide); mz.ro.observe(mz.f); mz.p.onclick = () => { if (mz && mz.lista) grande(mz.st, 8000); };
+    }
+    const m = mz, llena = st.k >= PIEZAS || !!st.todo; m.st = st; m.lista = llena;
+    const tx = el.querySelectorAll(".mt span"); tx[0].textContent = `📸 Foto ${st.num} de ${st.de}`; const q = PIEZAS - st.k;
+    tx[1].textContent = llena ? "¡Completa!" : q === 1 ? "Falta 1 pieza" : `Faltan ${q} piezas`;
+    const tapas = () => { [...m.g.children].forEach((t, i) => t.classList.toggle("va", llena || m.o.indexOf(i) < st.k)); m.p.classList.toggle("lista", llena); };
+    if (m.u !== st.u) {
+      m.u = st.u; m.iw = 0; m.p.style.visibility = "hidden"; m.b.style.backgroundImage = "none";
+      m.im.onload = () => { if (mz !== m) return; m.iw = m.im.naturalWidth; m.ih = m.im.naturalHeight;
+        const ap = m.iw > m.ih, c = ap ? 4 : 3, f = ap ? 3 : 4; m.o = orden(st, c, f);
+        m.g.style.gridTemplate = `repeat(${f},1fr)/repeat(${c},1fr)`; m.g.innerHTML = "<i>?</i>".repeat(PIEZAS);
+        m.b.style.backgroundImage = `url("${m.u}")`; mzMide(); m.p.style.visibility = ""; m.pinta(); };
+      const fx = st.fx === undefined ? .5 : st.fx; m.im.style.objectPosition = `${fx < .3 ? 0 : fx > .7 ? 100 : Math.round((fx - .3) / .4 * 100)}% 50%`; m.im.src = st.u;
+    }
+    m.pinta = tapas; if (m.iw) tapas();
+  }
+  // Partida: lista de fotos ya elegidas; a la bola c le toca la foto ⌊(c-1)/15⌋
+  function marcoNueva(L) { lista = (L || []).map(u => fotos.find(x => x.u === u)).filter(Boolean); destapada = false; }
+  function marcoEstado(c) {
+    if (!fotos.length) return null;
+    const i = c ? Math.floor((c - 1) / CICLO) : 0; while (lista.length <= i) lista.push(next());
+    return { ...corta(lista[i]), k: c ? Math.min(PIEZAS, (c - 1) % CICLO + 1) : 0, num: i + 1, de: 90 / CICLO, todo: destapada };
+  }
+  function marcoCambia(c) { const i = c ? Math.floor((c - 1) / CICLO) : 0; lista[i] = next(); }
+  function marcoDestapa(v) { destapada = v; }
+  const marcoLista = () => lista.map(f => f.u);
+  const marcoRecien = c => c > 0 && (c - 1) % CICLO + 1 === PIEZAS;
+  // La foto entera a pantalla grande unos segundos (un toque la cierra). Se resuelve al cerrarse.
+  let cierraG = null;
+  function grande(f, ms) {
+    if (cierraG) cierraG(); estilos();
+    return new Promise(res => {
+      const d = document.createElement("div"); d.id = "fgran"; d.innerHTML = '<figure><img alt=""><figcaption></figcaption></figure>'; d.querySelector("figcaption").textContent = pick(CAP[window.ESTILO_CAP] || CAP.an.concat(CAP.ar));
+      let fuera = false, tm = 0; const fin = () => { if (fuera) return; fuera = true; clearTimeout(tm); cierraG = null; d.classList.remove("on"); setTimeout(() => d.remove(), 420); res(); };
+      cierraG = fin; d.onclick = fin; tm = setTimeout(fin, 9000);
+      const im = d.querySelector("img"); im.onerror = fin; im.onload = () => { if (fuera) return; clearTimeout(tm); requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add("on"))); tm = setTimeout(fin, ms || 5000); };
+      document.body.appendChild(d); im.src = f.u;
     });
   }
-  function puzzleStart(board, foto) {
-    foto = foto || next(); if (!foto || !board) return null; estilos();
-    pz = { foto, board };
-    board.classList.add("puzzle"); board.classList.remove("reveal"); board.style.setProperty("--pz", `url("${foto.u}")`);
-    const im = new Image(); im.onload = () => { if (pz && pz.foto === foto) { pz.iw = im.naturalWidth; pz.ih = im.naturalHeight; layout(); } }; im.src = foto.u;
-    return foto;
-  }
-  function puzzleClear() { if (pz) { pz.board.classList.remove("puzzle", "reveal"); pz = null; } }
-  function puzzleReveal(ms) { if (!pz) return; if (window.fotosHook) window.fotosHook({ k: "reveal", ms }); pz.board.classList.add("reveal"); setTimeout(() => { if (pz) pz.board.classList.remove("reveal"); }, ms || 9000); }
-  function puzzleFoto() { return pz ? pz.foto : null; }
-  function puzzleRestore(board, u) { const f = fotos.find(x => x.u === u); return f ? puzzleStart(board, f) : null; }
-  addEventListener("resize", layout);
+  function grandeCierra() { if (cierraG) cierraG(); }
 
-  window.Fotos = { init, count, groups, next, add, pop, collage, rain, puzzleStart, puzzleClear, puzzleReveal, puzzleFoto, puzzleRestore, layout };
+  window.Fotos = { init, count, groups, next, add, pop, collage, rain, marcoPinta, marcoNueva, marcoEstado, marcoCambia, marcoDestapa, marcoLista, marcoRecien, grande, grandeCierra };
   init();
 })();
