@@ -356,5 +356,214 @@
     M.forEach(c => e.anima(c, [{ opacity: 0, transform: "scale(.7)" }, { opacity: 1, transform: "scale(1.15)", offset: .7 }, { opacity: 1, transform: "none" }], { duration: 480, delay: 780, fill: "both" }));
     await h.sleep(1400); e.fin(); return true;
   }
-  window.MemesFX = { terremoto, pelicula, ardilla, travolta, frio, brindis, ojitos, titanic, homer, palomitas, quico, error, comecocos, thanos };
+  /* ---------- tercera tanda: los memes de siempre, con efecto ---------- */
+  const ahora = () => performance.now() / 1000;
+  const ultima = () => { const n = (typeof S !== "undefined" && S.called && S.called.length) ? S.called[S.called.length - 1] : 7, c = document.getElementById("c" + n); return { n, c, col: c ? color(c) : "#ffb300" }; };
+  const oculta = (e, L) => L.forEach(c => c && e.anima(c, [{ opacity: 0 }, { opacity: 0 }], { duration: 1 }));   // la quita de la vista sin tocarla: el lienzo dibuja su doble
+  const estrella = (x, px, py, r, g) => { x.save(); x.translate(px, py); x.rotate(g); x.beginPath(); for (let i = 0; i < 10; i++) { const q = i % 2 ? r * .45 : r; x.lineTo(Math.cos(i * .6283) * q, Math.sin(i * .6283) * q); } x.closePath(); x.fillStyle = "#ffe14d"; x.fill(); x.strokeStyle = "#a86b00"; x.lineWidth = 1.5; x.stroke(); x.restore(); };
+  const golpe = (e, v = 1) => { ruido(e, { d: .45, f: 190, v: .9 * v, sube: .004 }); };
+  const sacude = (e, z, d) => { const k = [{ transform: "none" }]; for (let i = 0; i < 9; i++) k.push({ transform: `translate(${az(-z, z) * (1 - i / 9)}px,${az(-z, z) * (1 - i / 9)}px)` }); k.push({ transform: "none" }); e.anima($q("main"), k, { duration: d, fill: "none" }); };
+  const cabeCelda = () => { const c = celdas()[0]; if (!c) return 40; const r = c.getBoundingClientRect(); return Math.min(r.width, r.height) / 2; };
+
+  /* 15. «Se me ha matado mi hijo»: una bola coge carrerilla y se estampa contra el cristal */
+  async function cristal(a, h) {
+    const V = conVideo(h, { ...(ancha() ? { css: { left: "4vw", top: "10vh", width: "min(38vw,76vh)" } } : { css: { left: "4vw", top: "4vh", width: "62vw" } }), lb: h.f ? h.f.t : "" }), e = escena(a), U = ultima(), W = innerWidth, H = innerHeight, R = Math.min(W, H) * .21, X = ancha() ? W * .7 : W * .5, Y = ancha() ? H * .44 : H * .62; h.duck(true);
+    let t0 = 0, roto = 0, cae = 0; const imp = 3.75, G = [], TR = [];   // grietas y trozos
+    const N = 15, an = [...Array(N)].map((_, i) => (i + az(-.25, .25)) / N * 6.283), aros = [.5, 1.05, 1.9, 3.1, 5, 9], pt = (i, j) => { const g = an[i % N], r = R * aros[j] * (.85 + ((i * 7 + j * 5) % 9) / 26); return [X + Math.cos(g) * r, Y + Math.sin(g) * r]; };
+    for (let i = 0; i < N; i++) for (let j = 0; j < aros.length; j++) { G.push([j ? pt(i, j - 1) : [X, Y], pt(i, j), j]); if ((i * 3 + j) % 4) G.push([pt(i, j), pt(i + 1, j), j + .5]); if (j) TR.push({ p: [pt(i, j - 1), pt(i, j), pt(i + 1, j), pt(i + 1, j - 1)], v: az(100, 420), g: az(-1.5, 1.5), d: az(0, .25) }); }
+    lienzo(e, "fxcristal", (x, W, H, s) => {
+      const t = t0 ? ahora() - t0 : -1, suelo = H - R * .34;
+      if (cae) { const z = ahora() - cae; for (const q of TR) { const k = Math.max(0, z - q.d); const cx = (q.p[0][0] + q.p[2][0]) / 2, cy = (q.p[0][1] + q.p[2][1]) / 2; x.save(); x.translate(cx, cy + 900 * k * k + q.v * k * .2); x.rotate(q.g * k * 1.4); x.beginPath(); q.p.forEach(p => x.lineTo(p[0] - cx, p[1] - cy)); x.closePath(); x.fillStyle = `rgba(215,238,255,${.3 * (1 - lim(z / 1.1, 0, 1) * .6)})`; x.fill(); x.strokeStyle = "#ffffffb0"; x.lineWidth = 1.5; x.stroke(); x.restore(); } return; }
+      if (!roto) {   // carrerilla: rasca el suelo, retrocede y sale disparada hacia nosotros
+        const r = R * .3, esp = X + Math.sin(s * 5) * 16; let px = esp, py = suelo, rr = r, g = Math.sin(s * 5) * .3;
+        if (t > 2.4) { const k = lim((t - 2.4) / .75, 0, 1), k2 = lim((t - 3.15) / (imp - 3.15), 0, 1), q = k2 * k2; px = X + (W * .97 - X) * suave(k) * (1 - k2); rr = r * (1 - .45 * suave(k)) * (1 - q) + R * q; py = suelo - (H * .16) * suave(k) * (1 - q) + (Y - suelo) * q; g = -t * 9; x.strokeStyle = "#ffffff66"; x.lineWidth = 4; if (k2 > 0) for (let i = 0; i < 9; i++) { const w = i * .698; x.beginPath(); x.moveTo(px + Math.cos(w) * rr * 1.2, py + Math.sin(w) * rr * 1.2); x.lineTo(px + Math.cos(w) * rr * (1.5 + q), py + Math.sin(w) * rr * (1.5 + q)); x.stroke(); } }
+        else for (let i = 0; i < 5; i++) { const z = (s * 2.2 + i / 5) % 1; x.beginPath(); x.arc(px + 20 + z * 55, py + r * .8 - z * 16, 4 + z * 11, 0, 7); x.fillStyle = `rgba(230,215,190,${.4 * (1 - z)})`; x.fill(); }
+        bola(x, px, py, rr, U.col, U.n, g); return;
+      }
+      const z = ahora() - roto, res = Math.max(0, z - 1.5), dy = Math.min(H - Y + R * 2, res * 26 + res * res * 22), q = 1 + .22 * Math.exp(-z * 5) * Math.cos(z * 24);   // aplastada, y resbala despacio
+      x.lineCap = "round"; for (const [p, w, j] of G) { const k = lim((z - j * .035) / .07, 0, 1); if (!k) continue; const fx = p[0] + (w[0] - p[0]) * k, fy = p[1] + (w[1] - p[1]) * k; x.beginPath(); x.moveTo(p[0] + 2, p[1] + 2); x.lineTo(fx + 2, fy + 2); x.strokeStyle = "#0007"; x.lineWidth = 4.5 - j * .5; x.stroke(); x.beginPath(); x.moveTo(p[0], p[1]); x.lineTo(fx, fy); x.strokeStyle = "#f4fbff"; x.lineWidth = Math.max(1.2, 3.4 - j * .4); x.stroke(); }
+      x.save(); x.translate(X, Y + dy); x.scale(1.13 * q, .94 / q); bola(x, 0, 0, R, U.col, U.n, .16); x.restore();
+      if (z < .3) { x.fillStyle = `rgba(255,255,255,${.75 * (1 - z / .3)})`; x.fillRect(0, 0, W, H); }
+      if (z < 2.6) for (let i = 0; i < 6; i++) { const w = z * 3.4 + i * 1.047; estrella(x, X + Math.cos(w) * R * 1.15, Y + dy - R * 1.05 + Math.sin(w) * R * .24, R * .14, w); }
+    });
+    await h.dice(h.c, h.f); if (a.cortada) return true;
+    const { p, suena } = V.lanza(); await suena; if (a.cortada) return true; t0 = ahora(); await h.sleep(imp * 1000); if (a.cortada) return true;
+    roto = ahora(); golpe(e); sacude(e, 22, 520); ruido(e, { d: 1.1, f: 5200, t: "highpass", v: .45, sube: .004 });
+    await p; if (a.cortada) return true; cae = ahora(); ruido(e, { d: 1.2, f: 4200, t: "highpass", v: .4, sube: .01 }); sonido(e, 1, t => (sen(t, 2900 + 900 * Math.sin(t * 60)) * .4 + (Math.random() - .5) * .5) * Math.exp(-t * 4) * (Math.random() > .4 ? 1 : 0), .25);
+    await h.sleep(1200); e.fin(); return true;
+  }
+
+  /* 16. «¡Que no lo he enchufado!»: a la bola grande le salen alas, despega, se le para el motor y se estrella */
+  async function avion(a, h) {
+    const V = conVideo(h, { ...(ancha() ? { css: { left: "3vw", top: "auto", bottom: "5vh", width: "min(35vw,62vh)" } } : { css: { left: "4vw", top: "auto", bottom: "4vh", width: "70vw" } }), lb: h.f ? h.f.t : "" }), e = escena(a), U = ultima(), W = innerWidth, H = innerHeight, B = $q("#ball"), b = centro(B), R0 = b.r.width / 2, R = Math.min(R0, H * .1); h.duck(true);
+    oculta(e, [B]); let t0 = 0, pum = 0; const para = 2.45, choque = 5.25, X1 = W * .84, Y1 = H * .2, XF = W * .74, YF = H - R * .8, hum = [];
+    const pos = t => {
+      if (t < 0) return [b.x, b.y, 0]; if (t < para) { const k = suave(t / para); return [b.x + (X1 - b.x) * k, b.y + (Y1 - b.y) * k - Math.sin(k * 6.28) * H * .07, -.32 * Math.cos(k * 4)]; }
+      const u = (t - para) / (choque - para); if (u < .52) { const k = u / .52; return [X1 - Math.sin(k * 6.28) * W * .035, Y1 + Math.sin(k * 9) * H * .02 + k * H * .04, Math.sin(k * 12) * .16]; }   // sin motor: se queda colgando
+      const k = Math.min(1, (u - .52) / .48); return [X1 + (XF - X1) * k, Y1 + H * .04 + (YF - Y1 - H * .04) * k * k, k * k * 13];
+    };
+    const ala = (x, r, motor, s) => { x.lineWidth = 3; x.strokeStyle = "#3b2a10"; x.fillStyle = "#e9edf5"; for (const l of [-1, 1]) { x.beginPath(); x.moveTo(l * r * .75, -r * .15); x.quadraticCurveTo(l * r * 2.1, -r * .75, l * r * 2.75, -r * .4); x.quadraticCurveTo(l * r * 2.2, r * .05, l * r * .75, r * .32); x.closePath(); x.fill(); x.stroke(); x.fillStyle = "#e33"; x.beginPath(); x.arc(l * r * 2, -r * .3, r * .15, 0, 7); x.fill(); x.fillStyle = "#e9edf5"; } x.beginPath(); x.moveTo(-r * .2, -r * .9); x.lineTo(0, -r * 1.65); x.lineTo(r * .2, -r * .9); x.closePath(); x.fillStyle = "#e33"; x.fill(); x.stroke(); };
+    const helice = (x, r, motor, s) => { if (motor) { x.beginPath(); x.ellipse(0, r * 1.06, r * .85, r * .13, 0, 0, 7); x.fillStyle = "#ffffff66"; x.fill(); } x.fillStyle = "#5a3b16"; const k = motor ? Math.cos(s * 55) : 1; x.fillRect(-r * .8 * k, r * 1.01, r * 1.6 * k, r * .1); x.beginPath(); x.arc(0, r * 1.06, r * .12, 0, 7); x.fillStyle = "#ffd23f"; x.fill(); };
+    lienzo(e, "fxavion", (x, W, H, s) => {
+      const t = t0 ? ahora() - t0 : -1;
+      if (pum) { const z = ahora() - pum; for (let i = 0; i < 26; i++) { const g = i / 26 * 6.283, v = 90 + (i * 53 % 170), k = 1 - Math.exp(-z * 3); x.beginPath(); x.arc(XF + Math.cos(g) * v * k * 1.5, YF - Math.abs(Math.sin(g)) * v * k - z * 26, 14 + 44 * k * ((i * 7 % 5) / 5 + .4), 0, 7); x.fillStyle = i % 4 ? `rgba(214,204,190,${.6 * (1 - lim(z / 1.9, 0, 1))})` : `rgba(255,170,60,${.8 * (1 - lim(z / .6, 0, 1))})`; x.fill(); }
+        x.save(); x.translate(XF, YF); x.rotate(.5); x.fillStyle = "#e9edf5"; x.strokeStyle = "#3b2a10"; x.lineWidth = 3; for (const l of [-1, 1]) { x.save(); x.translate(l * (R * 1.2 + 120 * (1 - Math.exp(-z * 3))), R * .3); x.rotate(l * z * 1.6); x.fillRect(-R * .8, -R * .16, R * 1.6, R * .32); x.strokeRect(-R * .8, -R * .16, R * 1.6, R * .32); x.restore(); } x.restore(); bola(x, XF, YF, R, U.col, U.n, .7); for (let i = 0; i < 5; i++) { const w = z * 4 + i * 1.257; estrella(x, XF + Math.cos(w) * R * 1.3, YF - R * 1.1 + Math.sin(w) * R * .25, R * .2, w); } return; }
+      const [px, py, g] = pos(t), motor = t < para, k = t < 0 ? 0 : suave(t / .8), r = R0 + (R - R0) * k, sal = t0 ? 1 : suave(s / .7), tb = t0 && motor ? Math.sin(s * 60) * 1.6 : 0;
+      x.save(); x.translate(px + tb, py); x.rotate(g); x.save(); x.scale(sal, sal); ala(x, r * .8, motor, s); x.restore(); bola(x, 0, 0, r, U.col, U.n, 0); if (sal > .5) helice(x, r * .8, motor, s); x.restore();
+      if (t > 0) { if (hum.length < 200) hum.push([px, py, s, motor]); for (const q of hum) { const z = s - q[2]; if (z > 1.1) continue; x.beginPath(); x.arc(q[0] - z * 12, q[1] - z * 16, (q[3] ? 5 : 9) + z * 16, 0, 7); x.fillStyle = q[3] ? `rgba(255,255,255,${.12 * (1 - z / 1.1)})` : `rgba(70,64,74,${.2 * (1 - z / 1.1)})`; x.fill(); } }
+      if (t > para + .15 && t < para + 1.5) { x.font = `900 ${R * 1.1}px Fredoka,Arial`; x.textAlign = "center"; x.fillStyle = "#ffe14d"; x.strokeStyle = "#3b1d00"; x.lineWidth = 7; x.strokeText("¿¡!?", px, py + R * 2.3); x.fillText("¿¡!?", px, py + R * 2.3); }
+    });
+    await h.dice(h.c, h.f); if (a.cortada) return true;
+    const { p, suena } = V.lanza(); await suena; if (a.cortada) return true; t0 = ahora();
+    sonido(e, para + .9, t => { const q = t < para ? 1 : 1 - (t - para) / .9, f = 62 + 40 * Math.min(1, t) * q, z = t * f % 1; return (z * 2 - 1) * .5 * (t < para ? 1 : (t * 11 % 1 < q ? q : 0)); }, .09);
+    await h.sleep((para + (choque - para) * .52) * 1000); if (a.cortada) return true; sonido(e, 1.3, t => sen(t, 1500 - 480 * t) * Math.min(1, t * 4), .1); await h.sleep((choque - para) * 480); if (a.cortada) return true;
+    pum = ahora(); golpe(e); sacude(e, 14, 420); await p; if (a.cortada) return true; await h.sleep(250); e.fin();
+    B.animate([{ transform: "scale(0)" }, { transform: "scale(1.12)", offset: .7 }, { transform: "none" }], { duration: 420 }); return true;
+  }
+
+  /* 17. «Bien, Paco, bien»: los números hacen la ola y tiran confeti, hasta que uno se cae y todos se quedan quietos */
+  async function paco(a, h) {
+    const V = conVideo(h, { ...izq(), lb: h.f ? h.f.t : "" }), e = escena(a), C = celdas(), r = cabeCelda(), H = innerHeight, card = $q("#cardTab"); h.duck(true);
+    if (card) e.estilo(card, { overflow: "visible", position: "relative", zIndex: 5 });
+    const vis = C.slice(20, 70).filter(c => c.classList.contains("on") && c.id !== "c" + ultima().n), P = vis.length ? vis[Math.random() * vis.length | 0] : C[44], pc = centro(P), nP = P.textContent, col = color(P), sX = pc.x, sY = H - r * 2.9, conf = [];
+    const ola = C.map((c, i) => c === P ? null : e.anima(c, [{ transform: "none" }, { transform: `translateY(-${r * 1.15}px) scale(1.14)`, offset: .2 }, { transform: "none", offset: .42 }, { transform: "none" }], { duration: 1150, delay: (i % 10) * 85, iterations: Infinity, easing: "ease-in-out", fill: "none" }));
+    oculta(e, [P]); let t0 = 0, vuelve = 0, quieto = 0; const cuid = 6.1, cae = 8.85;
+    lienzo(e, "fxpaco", (x, W, H, s) => {
+      const t = t0 ? ahora() - t0 : -1; if (!quieto && s % .1 < .02 && conf.length < 260) for (let i = 0; i < 4; i++) conf.push([az(.45, 1) * W, s, az(120, 260), az(0, 6), ["#ff4b6e", "#ffd23f", "#4fe3ff", "#7dff9a", "#fff"][Math.random() * 5 | 0]]);
+      for (const q of conf) { const z = s - q[1], y = z * q[2]; if (y > H) continue; x.save(); x.translate(q[0] + Math.sin(z * 3 + q[3]) * 20, y); x.rotate(z * 4 + q[3]); x.fillStyle = q[4]; x.fillRect(-5, -3, 10, 6); x.restore(); }
+      let px = pc.x, py = pc.y - Math.abs(Math.sin(s * 5)) * r * .8, g = Math.sin(s * 5) * .3, R = r * 1.25;
+      if (t > cuid) { const k = suave((t - cuid) / 1.2), w = Math.sin(t * 9) * k; px = pc.x + w * r * .8; py = pc.y - r * 1.5 * k; g = w * .8; }   // se viene arriba… y pierde el equilibrio
+      if (t > cae - .45) { const k = Math.min(1, (t - cae + .45) / .45); px = sX; py = pc.y - r * 1.5 + (sY - pc.y + r * 1.5) * k * k; g = k * 8; R = r * (1.25 + 1.5 * k); }
+      if (vuelve) { const k = suave((ahora() - vuelve) / .55); px = sX; py = sY + (pc.y - sY) * k - Math.sin(k * 3.14) * r * 3; g = 8 + (6.283 * 2 - 8) * k; R = r * (2.75 - 1.75 * k); }
+      bola(x, px, py, R, col, nP, g);
+      if (t > cae && !vuelve) { x.save(); x.translate(px, py); x.rotate(-.5); x.fillStyle = "#f3cfa0"; x.strokeStyle = "#b98a55"; x.lineWidth = 1.5; x.fillRect(-R * .75, -R * .85, R * 1.1, R * .34); x.strokeRect(-R * .75, -R * .85, R * 1.1, R * .34); x.restore(); for (let i = 0; i < 5; i++) { const w = t * 4 + i * 1.257; estrella(x, px + Math.cos(w) * R * 1.35, py - R * 1.2 + Math.sin(w) * R * .28, R * .22, w); } }
+    });
+    await h.dice(h.c, h.f); if (a.cortada) return true;
+    const { p, suena } = V.lanza(); await suena; if (a.cortada) return true; t0 = ahora(); ruido(e, { d: 7, f: 950, t: "bandpass", v: .09, sube: 1, q: .6 });
+    await h.sleep((cae - .45) * 1000); if (a.cortada) return true; ola.forEach(o => o && o.cancel()); sonido(e, .45, t => sen(t, 1200 - 1500 * t), .12);
+    await h.sleep(450); if (a.cortada) return true; quieto = 1; golpe(e, .8); sacude(e, 10, 350);
+    C.forEach(c => { if (c === P) return; const q = centro(c), g = lim((sX - q.x) / 500, -1, 1) * 16; e.anima(c, [{ transform: "none", filter: "none" }, { transform: `rotate(${g}deg) translateY(${r * .15}px)`, filter: "saturate(.45) brightness(.75)" }], { duration: 260, delay: az(0, 160) }); });   // todos miran al que se ha caído
+    await p; if (a.cortada) return true; vuelve = ahora(); sonido(e, .5, t => sen(t, 420 + 900 * t), .16); C.forEach(c => { if (c !== P) c.getAnimations().forEach(o => { if (o.effect && o.effect.getKeyframes().some(k => /saturate/.test(k.filter || ""))) o.reverse(); }); });
+    await h.sleep(620); e.fin(); return true;
+  }
+
+  /* 18. La cabra: embiste el tablero tres veces y los números van quedando torcidos */
+  async function cabra(a, h) {
+    const V = conVideo(h, { ...(ancha() ? { css: { left: "4vw", top: "9vh", width: "min(27vw,46vh)" } } : { css: { left: "4vw", top: "4vh", width: "44vw" } }), lb: h.f ? h.f.t : "" }), e = escena(a), C = celdas(), bd = $q("#board").getBoundingClientRect(), W = innerWidth, H = innerHeight, r = cabeCelda(), T = Math.min(H * .21, bd.width * .34, W * .3); h.duck(true);
+    const X = Math.max(W * .06 + T, bd.left - T * .15), Y = Math.min(H - T * 1.25, bd.top + bd.height * .62), Z = [1.25, 3.5, 5.65], est = C.map(() => ({ x: 0, y: 0, g: 0 })), pol = []; let t0 = 0, fin = 0, bee = 0;
+    // cabra mirando a la derecha; k = cabeza agachada, p = patas
+    const pinta = (x, px, py, z, k, p, boca) => {
+      x.save(); x.translate(px, py); x.scale(z / 100, z / 100); x.lineJoin = x.lineCap = "round"; x.strokeStyle = "#2b2019"; x.lineWidth = 5;
+      x.fillStyle = "#cbb9a4"; for (const [lx, f] of [[-78, 0], [-52, 2], [28, 1], [54, 3]]) { x.save(); x.translate(lx, 26); x.rotate(Math.sin(p + f * 1.57) * .55); x.beginPath(); x.rect(-7, 0, 14, 62); x.fill(); x.stroke(); x.fillStyle = "#2b2019"; x.fillRect(-9, 56, 18, 12); x.fillStyle = "#cbb9a4"; x.restore(); }
+      x.fillStyle = "#f7f0e6"; x.beginPath(); x.moveTo(-104, -22); x.quadraticCurveTo(-128, -40, -118, -54); x.quadraticCurveTo(-100, -48, -92, -34); x.fill(); x.stroke();
+      x.beginPath(); x.ellipse(-12, 0, 98, 46, 0, 0, 7); x.fill(); x.stroke(); x.fillStyle = "#b98d63"; x.beginPath(); x.ellipse(-34, -14, 34, 20, .2, 0, 7); x.fill();
+      x.translate(70, -28 + k * 14); x.rotate(k * .85 - .12); x.fillStyle = "#f7f0e6"; x.beginPath(); x.moveTo(-34, 32); x.lineTo(-6, -40); x.lineTo(34, -26); x.lineTo(12, 36); x.closePath(); x.fill(); x.stroke();
+      x.fillStyle = "#8a7a68"; for (const l of [0, 13]) { x.beginPath(); x.moveTo(2 + l, -62); x.quadraticCurveTo(-4 + l, -112, -50 + l, -112); x.quadraticCurveTo(-18 + l, -96, -16 + l, -56); x.closePath(); x.fill(); x.stroke(); }
+      x.fillStyle = "#f7f0e6"; x.beginPath(); x.ellipse(32, -36, 44, 27, .42, 0, 7); x.fill(); x.stroke(); if (boca) { x.fillStyle = "#8c2436"; x.beginPath(); x.ellipse(60, -12, 15, 13 * boca, .5, 0, 7); x.fill(); x.stroke(); }
+      x.fillStyle = "#e7a9a0"; x.beginPath(); x.ellipse(69, -24, 9, 7, .5, 0, 7); x.fill(); x.fillStyle = "#d8c6b0"; x.beginPath(); x.ellipse(-12, -48, 26, 10, -.5, 0, 7); x.fill(); x.stroke();
+      x.fillStyle = "#fff"; x.beginPath(); x.arc(30, -46, 11, 0, 7); x.fill(); x.stroke(); x.fillStyle = "#2b2019"; x.fillRect(27, -49, 11, 6); x.fillStyle = "#f7f0e6"; x.beginPath(); x.moveTo(44, -8); x.quadraticCurveTo(46, 26, 30, 32); x.quadraticCurveTo(30, 8, 26, -8); x.fill(); x.stroke(); x.restore();
+    };
+    lienzo(e, "fxcabra", (x, W, H, s) => {
+      const t = t0 ? ahora() - t0 : -1, atr = X - T * 1.5; let px = atr - (W * .5) * (1 - suave(s / .9)), k = 0, p = s < .9 ? s * 20 : 0, boca = 0;
+      const i = Z.findIndex(z => t < z + .5); if (t >= 0 && i >= 0) { const u = t - Z[i]; if (u > -.45 && u <= 0) { const q = 1 + u / .45; px = atr - T * .25 * Math.sin(Math.min(1, q * 3) * 3.14) + (X - atr) * q * q; k = suave(q * 2); p = t * 34; } else if (u > 0) { px = X + (atr - X) * suave(u / .5); k = 1 - suave(u / .5); p = -t * 16; } else if (u > -1) { k = suave((u + 1) / .3); p = Math.sin(t * 16) * .5; } }
+      if (bee) { const z = ahora() - bee; boca = z < .95 ? .7 + .3 * Math.sin(z * 45) : 0; } if (fin) { const z = ahora() - fin; px -= W * suave(z / 1); p = -z * 26; }
+      for (const q of pol) { const z = s - q.s; if (z > .7) continue; for (let j = 0; j < 8; j++) { const g = j * .785; x.beginPath(); x.arc(X + T * 1.2 + Math.cos(g) * z * 170, Y + Math.sin(g) * z * 120, 8 + z * 26, 0, 7); x.fillStyle = `rgba(235,222,200,${.45 * (1 - z / .7)})`; x.fill(); if (j % 2) estrella(x, X + T * 1.2 + Math.cos(g) * z * 240, Y + Math.sin(g) * z * 190, 13 * (1 - z / .7) + 3, z * 6 + j); } }
+      pinta(x, px, Y, T, k, p, boca); pinta.s = s;
+    });
+    await h.dice(h.c, h.f); if (a.cortada) return true;
+    const { p, suena } = V.lanza(); await suena; if (a.cortada) return true; t0 = ahora();
+    for (let i = 0; i < 3; i++) {
+      await h.sleep(Math.max(0, (Z[i] - (ahora() - t0)) * 1000)); if (a.cortada) return true; golpe(e, .9); sacude(e, 12 + i * 5, 400); pol.push({ s: pinta.s });
+      C.forEach((c, j) => { const o = est[j], f = 1 - (j % 10) / 14, de = `translate(${o.x}px,${o.y}px) rotate(${o.g}deg)`; o.x = lim(o.x + az(-.1, .55) * r * f, -r, r * .9); o.y = lim(o.y + az(-.45, .45) * r, -r * .9, r * .9); o.g += az(-26, 26) * f + 5; const al = `translate(${o.x}px,${o.y}px) rotate(${o.g}deg)`; e.anima(c, [{ transform: de }, { transform: `translate(${o.x + r * .8 * f}px,${o.y - r * az(.8, 2.4) * f}px) rotate(${o.g + az(-40, 40)}deg)`, offset: .4, easing: "ease-in" }, { transform: al }], { duration: 420, delay: (j % 10) * 22, fill: "both", easing: "ease-out" }); });
+    }
+    await p; if (a.cortada) return true; bee = ahora(); sonido(e, 1, t => { const f = 390 - 50 * t; return ((t * f % 1) * 2 - 1) * (.55 + .45 * Math.sign(sen(t, 15))) * Math.min(1, t * 14) * (1 - t * .7); }, .22); await h.sleep(1050); if (a.cortada) return true;
+    fin = ahora(); C.forEach((c, j) => { const o = est[j]; e.anima(c, [{ transform: `translate(${o.x}px,${o.y}px) rotate(${o.g}deg)` }, { transform: "scale(1.12)", offset: .7 }, { transform: "none" }], { duration: 420, delay: (j % 10) * 25 + (j / 10 | 0) * 18, fill: "both" }); });
+    await h.sleep(850); e.fin(); return true;
+  }
+
+  /* 19. Messi, «no termino más»: el tablero crece y crece, 100, 300, 1.000 números… y vuelve a 90 */
+  async function infinito(a, h) {
+    const V = conVideo(h, { ...cajaC(ancha() ? "min(40vw,56vh)" : "70vw", ancha() ? "20vh" : "26vh"), lb: h.f ? h.f.t : "" }), e = escena(a), b = $q("#board").getBoundingClientRect(), PAL = ["#e8453c", "#f08a24", "#f2c230", "#3fae5a", "#2aa8b8", "#3f6fe0", "#8a4fd0", "#d8479a"], on = new Set(celdas().filter(c => c.classList.contains("on")).map(c => +c.textContent)), CC = [...on].reduce((o, n) => (o[n] = color(document.getElementById("c" + n)), o), {}); h.duck(true);
+    let t0 = 0, vuelve = 0; const MAX = 1400, dur = 5.2; await h.dice(h.c, h.f); if (a.cortada) return true;
+    const { p, suena } = V.lanza(); await suena; if (a.cortada) return true; t0 = ahora(); 
+    lienzo(e, "fxinfinito", (x, W, H) => {
+      const t = ahora() - t0; let q = Math.min(1, t / dur); if (vuelve) q *= 1 - suave((ahora() - vuelve) / .7);
+      const k = suave(q * 2.2), X = b.left * (1 - k), Y = b.top * (1 - k) + 74 * k, AW = b.width + (W - b.width) * k, AH = b.height + (H - 74 - b.height) * k, n = Math.round(90 * Math.pow(MAX / 90, q)), c = q < .02 ? 10 : Math.max(10, Math.round(Math.sqrt(n * AW / AH))), f = Math.ceil(n / c), cw = AW / c, ch = AH / f, r = Math.min(cw, ch) * .43;
+      x.fillStyle = "#241056"; x.fillRect(X - 14, Y - 14 - 60 * k, AW + 28, AH + 28 + 60 * k); x.textAlign = "center"; x.textBaseline = "middle"; x.font = `800 ${r * (n > 999 ? .72 : n > 99 ? .92 : 1.1)}px Fredoka,Nunito,Arial`;
+      for (let i = 0; i < n; i++) { const m = i + 1, px = X + (i % c + .5) * cw, py = Y + ((i / c | 0) + .5) * ch, o = on.has(m) || (m > 90 && m * 7919 % 5 < 2); if (o) { x.beginPath(); x.arc(px, py, r, 0, 7); x.fillStyle = m <= 90 ? CC[m] || "#e8453c" : PAL[m % 8]; x.fill(); x.beginPath(); x.arc(px, py, r * .7, 0, 7); x.fillStyle = "#fffdf6"; x.fill(); x.fillStyle = "#1a1208"; x.fillText(m, px, py + r * .06); } else { x.fillStyle = "#ffffff80"; x.fillText(m, px, py + r * .06); } }
+      if (k > .3) { x.globalAlpha = (k - .3) / .7; x.font = `900 ${Math.min(44, W * .045)}px Fredoka,Arial`; x.fillStyle = "#ffd23f"; x.fillText(`${on.size} de ${n.toLocaleString("es-ES", { useGrouping: true })} bolas`, W / 2, 38); x.globalAlpha = 1; }
+    });
+    sonido(e, dur, t => { const f = 6 + 34 * t / dur, u = t * f % 1; return sen(t, 420 + 900 * t / dur) * Math.exp(-u * 9); }, .1);
+    await p; await h.sleep(Math.max(0, (dur + .5 - (ahora() - t0)) * 1000)); if (a.cortada) return true; vuelve = ahora(); sonido(e, .7, t => sen(t, 1400 - 1500 * t) * (1 - t), .2); await h.sleep(760); e.fin(); return true;
+  }
+
+  /* 20. Minions / El Risitas (cartón falso): a los números les sale cara, se parten de risa y ruedan por el suelo */
+  async function risa(a, h) {
+    const V = conVideo(h, { ...cajaC(ancha() ? "min(46vw,80vh)" : "80vw", ancha() ? "11vh" : "8vh"), lb: h.f ? h.f.t : "" }), e = escena(a), C = celdas(), B = $q("#ball"), W = innerWidth, H = innerHeight, r = cabeCelda(), R = lim(r * 1.35, 22, 46); h.duck(true);
+    const P = C.map((c, i) => { const q = centro(c); return { x: q.x, y: q.y, n: c.textContent, col: color(c), f: az(0, 6), v: az(9, 13), d: az(0, .9), sx: az(.03, .97) * W, sy: H - R * (.8 + (i % 5) * 1.25) - az(0, 8), g: az(-3, 3) }; }), b = centro(B); P.sort((p, q) => p.sy - q.sy); let t0 = 0, vuelve = 0; oculta(e, C);
+    const cara = (x, R, o) => { const ab = .35 + .65 * Math.abs(o); x.strokeStyle = "#1a1208"; x.lineWidth = Math.max(1.4, R * .09); x.lineCap = "round"; for (const l of [-1, 1]) { x.beginPath(); x.arc(l * R * .3, -R * .16, R * .16, 3.5, 5.93); x.stroke(); x.fillStyle = "#6cc8ff"; x.beginPath(); x.ellipse(l * R * .56, R * .02 + ab * R * .1, R * .07, R * .12, l * .5, 0, 7); x.fill(); } x.beginPath(); x.moveTo(-R * .4, R * .08); x.quadraticCurveTo(0, R * .16, R * .4, R * .08); x.quadraticCurveTo(R * .3, R * (.2 + .42 * ab), 0, R * (.2 + .42 * ab)); x.quadraticCurveTo(-R * .3, R * (.2 + .42 * ab), -R * .4, R * .08); x.fillStyle = "#7c1026"; x.fill(); x.stroke(); x.fillStyle = "#ff7d8e"; x.beginPath(); x.ellipse(0, R * (.15 + .32 * ab), R * .17, R * .09 * ab, 0, 0, 7); x.fill(); };
+    const reida = (x, px, py, R, col, n, g, o, c) => { bola(x, px, py, R, col, c > .5 ? "" : n, g); if (c > .5) { x.save(); x.translate(px, py); x.rotate(g); cara(x, R * .98, o); x.restore(); } };
+    lienzo(e, "fxrisa", (x, W, H, s) => {
+      const t = t0 ? ahora() - t0 : -1, v = vuelve ? ahora() - vuelve : 0;
+      for (const p of P) {
+        const o = Math.sin(s * p.v + p.f), c = vuelve ? (v < .35 ? 1 : 0) : suave((s - p.d) / .3); let px = p.x + o * 1.6 * c, py = p.y - Math.abs(o) * r * .22 * c, g = o * .16 * c, q = r;
+        if (t > .5 + p.d) { const k = t - .5 - p.d, kk = Math.min(1, k / .7), rod = Math.min(1, Math.max(0, k - .7) / .6); px = p.x + (p.sx - p.x) * kk + Math.sin(k * 3.2 + p.f) * R * .7 * rod; py = p.y + (p.sy - p.y) * kk * kk - Math.abs(o) * R * .16 * rod; g = p.g * kk + Math.sin(k * 3.2 + p.f) * .75 * rod + o * .1; q = r + (R - r) * kk; }
+        if (vuelve) { const k = suave(v / .7); px += (p.x - px) * k; py += (p.y - py) * k - Math.sin(k * 3.14) * 40; g *= 1 - k; q += (r - q) * k; }
+        reida(x, px, py, q, p.col, p.n, g, o, c);
+      }
+      if (!vuelve && s > .4) { const o = Math.sin(s * 10.5), R = b.r.width / 2; x.save(); x.translate(b.x + o * 3, b.y - Math.abs(o) * 8); x.rotate(o * .07); x.beginPath(); x.arc(0, 0, R * .66, 0, 7); x.fillStyle = "#fffdf6"; x.fill(); cara(x, R * .95, o); x.restore(); }
+    });
+    await h.dice(h.c, h.f); if (a.cortada) return true;
+    const { p, suena } = V.lanza(); await suena; if (a.cortada) return true; t0 = ahora(); await p; await h.sleep(Math.max(0, (3.6 - (ahora() - t0)) * 1000)); if (a.cortada) return true;
+    vuelve = ahora(); sonido(e, .6, t => sen(t, 380 + 900 * t) * (1 - t), .18); await h.sleep(740); e.fin(); return true;
+  }
+
+  /* 22. Patricio, «nunca lo sabremos»: todos los números se vuelven interrogantes, y tardan en volver */
+  async function misterio(a, h) {
+    const V = conVideo(h, { ...izq(), lb: h.f ? h.f.t : "" }), e = escena(a), C = celdas(), r = cabeCelda(), B = $q("#ball"), b = centro(B), f = e.capa("fxfoco"); h.duck(true); f.style.background = "radial-gradient(circle at 65% 50%,#1a0b4a55,#05021ad0)"; void f.offsetWidth; f.classList.add("on");
+    const P = C.map((c, i) => { const q = centro(c), d = .15 + (i % 10) * .06 + (i / 10 | 0) * .09; e.anima(c, [{ transform: "none" }, { transform: "scaleX(0)" }], { duration: 170, delay: d * 1000, fill: "both" }); return { x: q.x, y: q.y, d: d + .17, f: az(0, 6), v: d }; }); e.anima(B, [{ transform: "none" }, { transform: "scaleX(0)" }], { duration: 200, delay: 1200, fill: "both" });
+    P.push({ x: b.x, y: b.y, d: 1.4, f: 0, g: b.r.width / 2, v: 1.5 }); const N = [...Array(16)].map(() => ({ x: az(0, 1), v: az(.05, .13), t: az(40, 130), f: az(0, 9) })); let vuelve = 0;
+    lienzo(e, "fxmisterio", (x, W, H, s) => {
+      x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = "#b9a4ff"; const sal = vuelve ? 1 - suave((ahora() - vuelve) / 1.2) : suave(s / 1.5);
+      for (const n of N) { const y = H * (1.15 - ((s * n.v + n.f) % 1.3)); x.globalAlpha = .17 * sal; x.save(); x.translate(n.x * W, y); x.rotate(Math.sin(s + n.f) * .4); x.font = `900 ${n.t}px Fredoka,Arial`; x.fillText("?", 0, 0); x.restore(); } x.globalAlpha = 1;
+      for (const p of P) { let k = lim((s - p.d) / .17, 0, 1); if (vuelve) k = 1 - lim((ahora() - vuelve - p.v) / .15, 0, 1); if (k <= 0) continue; const g = Math.sin(s * 2.4 + p.f) * .22; x.save(); x.translate(p.x, p.y - Math.abs(Math.sin(s * 1.7 + p.f)) * 3); x.scale(k, 1); bola(x, 0, 0, p.g || r, "#7b4dff", "?", g); x.restore(); }
+    });
+    sonido(e, 2.4, t => { const i = Math.min(6, t / .16 | 0), z = t - i * .16; return (sen(t, [392, 415, 370, 392, 349, 370, 196][i]) + .5 * sen(t, [392, 415, 370, 392, 349, 370, 196][i] * 2.01)) * .6 * Math.exp(-z * (i === 6 ? 2.4 : 11)); }, .2);
+    await h.sleep(1300); if (a.cortada) return true; await h.dice(h.c, h.f); if (a.cortada) return true; await V.lanza().p; if (a.cortada) return true; await h.sleep(900); if (a.cortada) return true;
+    vuelve = ahora(); f.classList.remove("on"); C.forEach((c, i) => e.anima(c, [{ transform: "scaleX(0)" }, { transform: "scale(1.15)", offset: .7 }, { transform: "none" }], { duration: 260, delay: (P[i].v + .15) * 1000, fill: "both" })); e.anima(B, [{ transform: "scaleX(0)" }, { transform: "none" }], { duration: 220, delay: 1650, fill: "both" });
+    sonido(e, 1.6, t => { const u = t * 16, q = (u - (u | 0)) / 16; return t > .2 ? sen(q, 600 + (u | 0) * 40) * Math.exp(-q * 50) : 0; }, .13); await h.sleep(1950); e.fin(); return true;
+  }
+
+  /* 23. Mr. Bean esperando (pausa): pasan los días, crece la hierba y salen telarañas. Se quita en cuanto se sigue */
+  async function espera(a, h) {
+    const V = conVideo(h, { ...cajaC(ancha() ? "min(50vw,84vh)" : "82vw", ancha() ? "17vh" : "24vh"), lb: h.f ? h.f.t : "" }), e = escena(a), W0 = innerWidth, H0 = innerHeight; h.duck(true);
+    const H1 = [...Array(Math.round(W0 / 5))].map((_, i) => ({ x: i * 5 + az(-4, 4), l: az(.5, 1.05), f: az(0, 6), c: ["#2f8f3a", "#3fae4a", "#247030", "#58c152"][i % 4], w: az(5, 9), fl: Math.random() < .07 })), est = [...Array(70)].map(() => [az(0, W0), az(0, H0 * .7), az(1, 2.6), az(0, 6)]); let fin = 0; const dia = 1.5;
+    const tela = (x, ox, oy, sx, sy, R, k) => { x.save(); x.translate(ox, oy); x.scale(sx, sy); x.strokeStyle = "#ffffffb8"; x.lineWidth = 1.7; for (let i = 0; i < 7; i++) { const g = i / 6 * 1.571; x.beginPath(); x.moveTo(0, 0); x.lineTo(Math.cos(g) * R * k * (1 + (i % 2) * .12), Math.sin(g) * R * k * (1 + (i % 2) * .12)); x.stroke(); } for (let j = 1; j < 8; j++) { const q = j / 8; if (q > k) break; x.beginPath(); for (let i = 0; i < 7; i++) { const g = i / 6 * 1.571, r = R * q; if (!i) x.moveTo(r, 0); else { const m = g - .131; x.quadraticCurveTo(Math.cos(m) * r * .87, Math.sin(m) * r * .87, Math.cos(g) * r, Math.sin(g) * r); } } x.stroke(); } x.restore(); };
+    lienzo(e, "fxespera", (x, W, H, s) => {
+      const z = fin ? 1 - suave((ahora() - fin) / .7) : 1, u = s / dia, noche = suave(.5 - Math.cos(u * 6.283) * .75) * z, cre = suave(s / 7) * z;
+      x.fillStyle = `rgba(6,8,44,${.72 * noche})`; x.fillRect(0, 0, W, H); x.fillStyle = `rgba(255,214,120,${.13 * (1 - noche) * z})`; x.fillRect(0, 0, W, H);
+      for (const q of est) { x.globalAlpha = noche * (.5 + .5 * Math.sin(s * 5 + q[3])); x.beginPath(); x.arc(q[0], q[1], q[2], 0, 7); x.fillStyle = "#fff"; x.fill(); } x.globalAlpha = z;
+      const R = Math.min(W, H) * .062; for (const [d, sol] of [[.25, 1], [.75, 0]]) { const q = ((u + d) % 1) * 2; if (q > 1) continue; const g = Math.PI * (1 - q), px = W / 2 + Math.cos(g) * W * .47, py = H * .56 - Math.sin(g) * H * .47; if (sol) { x.fillStyle = "#ffd23f"; x.shadowColor = "#ffb300"; x.shadowBlur = 50; x.beginPath(); x.arc(px, py, R, 0, 7); x.fill(); x.shadowBlur = 0; } else { x.fillStyle = "#f3f1dc"; x.shadowColor = "#cfd8ff"; x.shadowBlur = 40; x.beginPath(); x.arc(px, py, R * .9, 1.0, 5.3); x.quadraticCurveTo(px - R * .25, py, px + R * .9 * Math.cos(1), py + R * .9 * Math.sin(1)); x.fill(); x.shadowBlur = 0; } }
+      const T = Math.min(W, H) * .42, k = suave((s - 1.4) / 4.6); if (k > 0) { tela(x, 0, 0, 1, 1, T, k); tela(x, W, 0, -1, 1, T * 1.1, k); const ay = suave((s - 3) / 3) * H * .34 + Math.sin(s * 2) * 8, ax = W * .87; if (s > 3) { x.strokeStyle = "#ffffffa0"; x.lineWidth = 1.5; x.beginPath(); x.moveTo(ax, 0); x.lineTo(ax, ay); x.stroke(); x.strokeStyle = "#15101f"; x.lineWidth = 3; for (const l of [-1, 1]) for (let i = 0; i < 4; i++) { x.beginPath(); x.moveTo(ax, ay + 8); x.quadraticCurveTo(ax + l * 24, ay - 12 + i * 9, ax + l * 32, ay + 8 + i * 10 + Math.sin(s * 9 + i) * 2); x.stroke(); } x.fillStyle = "#15101f"; x.beginPath(); x.arc(ax, ay + 10, 15, 0, 7); x.fill(); x.fillStyle = "#fff"; for (const l of [-5, 5]) { x.beginPath(); x.arc(ax + l, ay + 14, 4, 0, 7); x.fill(); } } }
+      x.globalAlpha = 1; const L = H * .36 * cre; if (L > 2) for (const q of H1) { const l = L * q.l, v = Math.sin(s * 1.8 + q.f) * l * .1; x.fillStyle = q.c; x.beginPath(); x.moveTo(q.x - q.w / 2, H); x.quadraticCurveTo(q.x, H - l * .6, q.x + v, H - l); x.quadraticCurveTo(q.x + q.w * .6, H - l * .5, q.x + q.w / 2, H); x.fill(); if (q.fl && cre > .5) { for (let i = 0; i < 5; i++) { x.beginPath(); x.arc(q.x + v + Math.cos(i * 1.257) * 8, H - l + Math.sin(i * 1.257) * 8, 6, 0, 7); x.fillStyle = q.f > 3 ? "#ffd23f" : "#ff8fc0"; x.fill(); } x.beginPath(); x.arc(q.x + v, H - l, 5, 0, 7); x.fillStyle = "#fff6d0"; x.fill(); } }
+    });
+    sonido(e, 9, t => (t % dia) > dia * .3 && (t % dia) < dia * .75 && (t * 16 % 1) < .5 && (t * 2.6 % 1) < .5 ? sen(t, 4300) : 0, .035);   // grillos de noche
+    await h.sleep(700); if (a.cortada) return true; await h.dice(h.c, h.f); if (a.cortada) return true; await V.lanza().p; if (a.cortada) return true; await h.sleep(1500); if (a.cortada) return true; fin = ahora(); await h.sleep(750); e.fin(); return true;
+  }
+
+  /* 24. «Hasta luego» (bola anulada): la bola dice adiós con la mano y se va volando con el viento. h.nombre = el número anulado */
+  async function adios(a, h) {
+    const V = conVideo(h, { ...cajaC(ancha() ? "min(44vw,74vh)" : "80vw", ancha() ? "auto" : "44vh"), lb: h.f ? h.f.t : "" }), e = escena(a), n = +h.nombre || ultima().n, W = innerWidth, H = innerHeight, b = centro($q("#ball")), R = Math.min(b.r.width / 2, H * .15), PAL = ["#e8453c", "#f08a24", "#f2c230", "#3fae5a", "#2aa8b8", "#3f6fe0", "#8a4fd0", "#d8479a"], cel = document.getElementById("c" + n), col = (cel && getComputedStyle(cel).getPropertyValue("--bc").trim()) || PAL[n % 8]; h.duck(true); if (ancha()) V.v.addEventListener("playing", () => { const m = $q("#publiMeme"); if (m) m.style.top = "36vh"; }, { once: true });
+    let va = 0; const X = b.x, Y = b.y, hoj = [...Array(80)].map(() => ({ y: az(-.1, 1), v: az(.35, .9), f: az(0, 9), t: az(5, 13), c: ["#ff8fc0", "#ff5e8a", "#ffd23f", "#ffb0d8", "#b78cff"][Math.random() * 5 | 0] }));
+    const p0 = z => { const k = z * z * .16 + z * .05; return [X + (W * 1.2 - X) * k, Y - Math.sin(k * 5.5) * H * .13 - (Y + R * 2) * k * .55]; };
+    lienzo(e, "fxadios", (x, W, H, s) => {
+      const z = va ? ahora() - va : 0, [px, py] = p0(z), k = suave(s / .35), g = Math.sin(s * 3) * .12 + z * .5, r = (b.r.width / 2 + (R - b.r.width / 2) * suave(z / 1)) * (1 - .4 * lim(z / 3, 0, 1)), vi = suave(s / 1);
+      for (const q of hoj) { const u = (s * q.v * .55 + q.f) % 1.3 - .15; x.save(); x.globalAlpha = vi; x.translate(u * W, q.y * H - Math.sin(u * 5 + q.f) * H * .08); x.rotate(s * 3 + q.f); x.scale(1, .55); x.beginPath(); x.arc(0, 0, q.t, 0, 7); x.fillStyle = q.c; x.fill(); x.restore(); }
+      x.strokeStyle = `rgba(255,255,255,${.3 * vi})`; x.lineWidth = 3; x.lineCap = "round"; for (let i = 0; i < 9; i++) { const u = (s * .9 + i * .37) % 1.6 - .3, y = H * (.08 + i * .1); x.beginPath(); for (let j = 0; j <= 12; j++) x.lineTo((u + j * .018) * W, y + Math.sin(j * .55 + i) * 9); x.stroke(); }
+      x.save(); x.translate(px, py); x.scale(k, k); bola(x, 0, 0, r, col, n, g); x.save(); x.translate(r * 1.02, -r * .45); x.rotate(.25 + Math.sin(s * 11) * .45); x.strokeStyle = "#f6c79c"; x.lineWidth = r * .17; x.beginPath(); x.moveTo(-r * .2, r * .3); x.lineTo(r * .12, -r * .3); x.stroke(); x.fillStyle = "#f6c79c"; x.beginPath(); x.arc(r * .16, -r * .5, r * .24, 0, 7); x.fill(); for (let i = 0; i < 4; i++) { x.save(); x.translate(r * .16, -r * .5); x.rotate(-.55 + i * .33); x.lineWidth = r * .13; x.beginPath(); x.moveTo(0, -r * .12); x.lineTo(0, -r * .5); x.stroke(); x.restore(); } x.beginPath(); x.moveTo(r * .02, -r * .44); x.lineTo(-r * .2, -r * .58); x.lineWidth = r * .12; x.stroke(); x.restore(); x.restore();
+    });
+    ruido(e, { d: 5.5, f: 500, f2: 900, t: "bandpass", v: .1, sube: 1.2, q: .8 });
+    await h.dice(h.c, h.f); if (a.cortada) return true; const { p, suena } = V.lanza(); await suena; if (a.cortada) return true; va = ahora(); await p; await h.sleep(Math.max(0, (2.9 - (ahora() - va)) * 1000)); if (a.cortada) return true; e.fin(); return true;
+  }
+  window.MemesFX = { terremoto, pelicula, ardilla, travolta, frio, brindis, ojitos, titanic, homer, palomitas, quico, error, comecocos, thanos, cristal, avion, paco, cabra, infinito, risa, misterio, espera, adios };
 })();

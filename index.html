@@ -319,15 +319,15 @@
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="qrcode.js"></script>
-<script src="datos.js?v=20261222f"></script>
+<script src="datos.js?v=20261222h"></script>
 <script src="invitados/lista.js"></script>
 <script src="invitados.js?v=20261222a"></script>
 <script src="bolillero.js?v=20261222a"></script>
 <script type="importmap">{"imports":{"three":"./lib/three/three.module.js","three/addons/":"./lib/three/addons/"}}</script>
 <script src="bolahistorias.js?v=20261210b"></script>
 <script src="efectos.js?v=20261222c"></script>
-<script src="memesfx.js?v=20261222b"></script>
-<script src="publi.js?v=20261222i"></script>
+<script src="memesfx.js?v=20261222d"></script>
+<script src="publi.js?v=20261222l"></script>
 <script src="marcador.js?v=20261212a"></script>
 <script src="musica-local.js?v=20261212a"></script>
 <script src="fotos/lista.js"></script>
@@ -784,7 +784,7 @@ async function pauseLoop(){
 $("btnStart").onclick=()=>{ if(!running&&!S.called.length&&S.bromasOn&&playerNames().length&&typeof prepararVoces==="function") prepararVoces(true); if(running){ pauseLoop(); if(window.Publi) Publi.pausa(); } else startLoop(); };
 $("btnNext").onclick=async()=>{ if(running) await pauseLoop(); drawNext(); };
 $("btnRepeat").onclick=()=>{ const l=S.called[S.called.length-1]; if(!l)return; stopVoice(); { const c=cantorElige(l); if(c) say(c.t,c.k,c.a); else say(ballText(A(),l),"n"+l); } };
-$("btnUndo").onclick=()=>{ if(!S.called.length||enAnim)return; if(!confirm("¿Anular la última bola ("+S.called[S.called.length-1]+")?"))return; const r=running; if(r) pauseLoop(); stopVoice(); S.called.pop(); busy=false; render(); if(window.Publi) Publi.momento("anular").then(()=>{ if(r&&!running&&!busy) startLoop(); }); else if(r) startLoop(); };
+$("btnUndo").onclick=()=>{ if(!S.called.length||enAnim)return; if(!confirm("¿Anular la última bola ("+S.called[S.called.length-1]+")?"))return; const r=running; if(r) pauseLoop(); stopVoice(); const fuera=S.called.pop(); busy=false; render(); if(window.Publi) Publi.momento("anular",false,fuera).then(()=>{ if(r&&!running&&!busy) startLoop(); }); else if(r) startLoop(); };
 // Tras cantar línea o bingo: la felicitación, Mariló y el meme del brindis (o, si ya salió en esta partida, un recorte)
 function trasCanto(k,espera){ const t0=Date.now(); if(window.Publi) Publi.marca(k);
   sayPool(k).then(()=>mariloLB(k)).then(async()=>{ while(Date.now()-t0<(espera||0)) await wait2(300); if(running||busy||sayPend) return; if(!(window.Publi&&await Publi.momento(k))) await recorteLB(); }); }

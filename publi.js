@@ -6,11 +6,18 @@
    Se activan/desactivan con el botón «📺 Publi» y se pueden probar desde Ajustes. Se guarda la elección en el navegador. */
 (function () {
   const KEY = "bingo.publiOn";
-  const ADS = [
-    { id: "rueda", f: "publi/anuncio_rueda.mp4", t: "Automóviles Rueda" },
-    { id: "pull", f: "publi/anuncio_pull.mp4", t: "Pull&Bear" },
-    { id: "avomix", f: "publi/anuncio_avomix.mp4", t: "Avomix" },
-    { id: "cna", f: "publi/anuncio_cna.mp4", t: "Club Natación Axarquía" }
+  const ADS = [   // m = marca: nunca salen dos de la misma en una partida
+    { id: "rueda", m: "r", f: "publi/anuncio_rueda.mp4?v=2", t: "Rueda: el coche chino" },
+    { id: "pull", m: "p", f: "publi/anuncio_pull.mp4?v=2", t: "Pull&Bear: rebajas" },
+    { id: "avomix", m: "a", f: "publi/anuncio_avomix.mp4?v=2", t: "Avomix: duro como una piedra" },
+    { id: "cna", m: "c", f: "publi/anuncio_cna.mp4", t: "Club Natación Axarquía" },
+    // 22-dic: mezclados con anuncios famosos
+    { id: "edu", m: "r", f: "publi/anuncio_rueda_edu.mp4", t: "Rueda: hola, soy Edu" },
+    { id: "casa", m: "p", f: "publi/anuncio_pull_casa.mp4", t: "Pull&Bear: vuelve a casa" },
+    { id: "villa", m: "a", f: "publi/anuncio_avomix_villa.mp4", t: "Avomix: Villarriba y Villabajo" },
+    { id: "mano", m: "r", f: "publi/anuncio_rueda_mano.mp4", t: "Rueda: ¿te gusta conducir?" },
+    { id: "todos", m: "p", f: "publi/anuncio_pull_todos.mp4", t: "Pull&Bear: para todos" },
+    { id: "primo", m: "a", f: "publi/anuncio_avomix_primo.mp4", t: "Avomix: el primo de Zumosol" }
   ];
   const MEMES = [
     { v: "publi/meme1_viva_espana.mp4", n: "Viva España" }, { v: "publi/meme2_mi_hijo.mp4", n: "Mi hijo" }, { v: "publi/meme3_enchufado.mp4", n: "El enchufe" },
@@ -39,7 +46,6 @@
     { v: "publi/meme24_marmota.mp4", n: "La marmota que grita" },
     { v: "publi/meme25_basta.mp4", n: "Ricardo Fort: basta, chicos" },
     { v: "publi/meme26_vino.mp4", n: "Rajoy: ¡viva el vino!" },
-    { v: "publi/meme28_comorl.mp4", n: "Chiquito: ¿te comor?" },
     { v: "publi/meme29_mrbean.mp4", n: "Mr. Bean esperando" },
     { v: "publi/meme30_fort_mama.mp4", n: "Ricardo Fort: mamá, cortaste toda la luz" },
     { v: "publi/meme31_thanos.mp4", n: "Thanos chasquea los dedos" },
@@ -172,7 +178,7 @@
   const precarga = m => { const v = document.createElement("video"); v.preload = "auto"; v.playsInline = true; v.src = m.v; return v; };
 
   // Memes con efecto especial (memesfx.js). El cartón que no era: la primera vez, final de película; las siguientes, los de siempre
-  const FX = { nervios: "terremoto", peli: "pelicula", ardilla: "ardilla", travolta: "travolta", vuelta: "travolta", frio: "frio", bingo: "brindis", porfa: "ojitos", titanic: "titanic", homer: "homer", canto: "palomitas", quico: "quico", error: "error", comecocos: "comecocos", thanos: "thanos" };
+  const FX = { nervios: "terremoto", peli: "pelicula", ardilla: "ardilla", travolta: "travolta", vuelta: "travolta", frio: "frio", bingo: "brindis", porfa: "ojitos", titanic: "titanic", homer: "homer", canto: "palomitas", quico: "quico", error: "error", comecocos: "comecocos", thanos: "thanos", s2: "cristal", s3: "avion", s4: "paco", s5: "cabra", mitad: "infinito", sinlinea: "misterio", pausa: "espera", anular: "adios", noes: "risa" };
   async function efecto(a, c, fx, m, nombre) {
     try { return await MemesFX[fx](a, { m, c, nombre, f: eligeFrase(c, MEMEX[c]), meme: playMeme, dice, precarga, duck, sinCara, sleep }); }
     finally { if (!a.cortada) { if (a.limpia) a.limpia(); a.limpia = null; duck(false); } }
@@ -221,17 +227,17 @@
     return true;
   }
 
+  const noPeques = k => typeof S !== "undefined" && S.peques && (k === "s3" || k === "s5");   // llevan tacos: fuera en modo peques
   // Memes sueltos: bolsa sin repetir que dura toda la noche (las fotos llevan su propia locución)
   function suelto() {
-    const peques = typeof S !== "undefined" && S.peques;
-    if (!colaS.length) colaS = shuffle([...Object.keys(MEMEX).filter(k => MEMEX[k].s), ...FOTOS]);
-    const i = colaS.findIndex(k => !(peques && (k === "s3" || k === "s5")) && !usados.has(k)); if (i < 0) { colaS = []; return Promise.resolve(false); }
+        if (!colaS.length) colaS = shuffle([...Object.keys(MEMEX).filter(k => MEMEX[k].s), ...FOTOS]);
+    const i = colaS.findIndex(k => !usados.has(k)); if (i < 0) { colaS = []; return Promise.resolve(false); }
     const k = colaS.splice(i, 1)[0]; usados.add(k); lastMeme = lastC;
     return typeof k === "string" ? momento(k) : rutina(() => playMeme(k));
   }
 
   // Los efectos rotan: cada partida saca cinco de una lista barajada que se recuerda, y ninguno se repite hasta que han salido todos.
-  const RONDA = ["apagon", "ardilla", "travolta", "frio", "titanic", "homer", "quico", "error", "comecocos", "thanos"];
+  const RONDA = ["apagon", "ardilla", "travolta", "frio", "titanic", "homer", "quico", "error", "comecocos", "thanos", "s2", "s3", "s4", "s5"];
   let colaFx = [], vistosFx = new Set();
   const guardaFx = () => { try { localStorage.setItem("bingo.fxCola", JSON.stringify(colaFx)); } catch (e) { } };
   function sorteoFx() {
@@ -242,7 +248,7 @@
   }
   async function siguienteFx() {
     for (let v = 0; v < 2; v++) {
-      for (const k of colaFx.slice()) if (await momento(k)) { colaFx = colaFx.filter(z => z !== k); vistosFx.add(k); guardaFx(); return true; }
+      for (const k of colaFx.slice()) if (!noPeques(k) && await momento(k)) { colaFx = colaFx.filter(z => z !== k); vistosFx.add(k); guardaFx(); return true; }
       colaFx = colaFx.concat(shuffle(RONDA.filter(k => !colaFx.includes(k) && !vistosFx.has(k))));   // se ha acabado la lista: se baraja otra vez, sin los de esta partida
     }
     return false;
@@ -261,8 +267,13 @@
 
   function newPlan() {
     let order = []; try { order = JSON.parse(localStorage.getItem("bingo.publiOrden") || "[]"); } catch (e) { }
-    if (order.length < 3) order = order.concat(shuffle(ADS.map(a => a.id).filter(i => !order.includes(i))));
-    const take = order.splice(0, 3); try { localStorage.setItem("bingo.publiOrden", JSON.stringify(order)); } catch (e) { }
+    order = order.filter(i => ADS.some(a => a.id === i));
+    const take = [], marca = i => ADS.find(a => a.id === i).m;   // tres de marcas distintas; ninguno se repite hasta que han salido todos
+    for (let v = 0; v < 2 && take.length < 3; v++) {
+      for (const i of order.slice()) if (take.length < 3 && !take.some(k => marca(k) === marca(i))) { take.push(i); order.splice(order.indexOf(i), 1); }
+      if (take.length < 3) order = order.concat(shuffle(ADS.map(a => a.id).filter(i => !order.includes(i) && !take.includes(i))));
+    }
+    try { localStorage.setItem("bingo.publiOrden", JSON.stringify(order)); } catch (e) { }
     const at = [rnd(8, 22), rnd(34, 50), rnd(60, 80)];
     plan = {}; take.forEach((id, i) => plan[at[i]] = id);
   }

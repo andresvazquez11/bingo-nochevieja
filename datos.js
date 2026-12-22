@@ -465,15 +465,15 @@ const cantaInvitado=(x,n)=>x.nino?`¡El ${words(n)}!`:(n%2?`El ${words(n)}.`:`Y 
 const MEMEX={
   // momentos de la partida
   inicio:{t:"Empieza la partida",m:[12],f:[["be","Silencio, que empieza la película."],["to","Luces, cámara… ¡y bingo!"]]},
-  pausa:{t:"Pausa",m:[29],f:[["bn","¿Y ahora qué hacemos?"],["pe","Pues nada, aquí a esperar."]]},
+  pausa:{t:"Pausa: Mr. Bean y los días que pasan",m:[29],f:[["bn","¿Y ahora qué hacemos?"],["pe","Pues nada, aquí a esperar."]]},
   vuelta:{t:"Seguir tras una pausa larga",m:[20],f:[["ma","¿Dónde nos habíamos quedado?"],["ad","A ver, ¿por dónde íbamos?"]]},
-  anular:{t:"Anular una bola",m:[17],f:[["da","Esa bola no vale. ¡Hasta luego!"],["ma","Esa bola, fuera. ¡Adiós!"]]},
+  anular:{t:"Anular una bola: hasta luego",m:[17,9],f:[["da","Esa bola no vale. ¡Hasta luego!"],["ma","Esa bola, fuera. ¡Adiós!"]]},
   canto:{t:"Las palomitas (alguien canta desde el móvil)",m:[19],f:[["di","A ver, a ver ese cartón…"],["be","Un momento, que lo compruebo."]]},
-  noes:{t:"El cartón no era",m:[16,7],f:[["ol","¡Que no, que no era!"],["to","¡Casi, casi! Pero no."]]},
+  noes:{t:"El cartón no era: todos se parten de risa",m:[16,7],f:[["ol","¡Que no, que no era!"],["to","¡Casi, casi! Pero no."]]},
   linea:{t:"Línea",m:[26],f:[["pe","¡Línea! Esto merece un brindis."],["to","¡Línea! ¿Y con qué brindamos?"]]},
   bingo:{t:"Bingo: el brindis",m:[22],f:[["ad","¡Bingo! ¡Copas arriba!"],["di","¡Bingo! ¡Un brindis por el ganador!"]]},
-  mitad:{t:"Bola 45",m:[6],f:[["ad","¿Todavía vamos por la mitad?"],["di","¿Cuántas bolas quedan todavía?"]]},
-  sinlinea:{t:"Muchas bolas sin línea",m:[18],f:[["bt","¿Alguien va a cantar línea?"],["be","¿Y la línea, para cuándo?"]]},
+  mitad:{t:"Bola 45: el tablero que no termina",m:[6],f:[["ad","¿Todavía vamos por la mitad?"],["di","¿Cuántas bolas quedan todavía?"]]},
+  sinlinea:{t:"Sin línea: todo interrogantes",m:[18],f:[["bt","¿Alguien va a cantar línea?"],["be","¿Y la línea, para cuándo?"]]},
   porfa:{t:"Los ojitos (bola 60 sin bingo)",m:[21],f:[["ol","Por favor, por favor, que salga el mío."],["bn","Porfa, que salga mi número."]]},
   nervios:{t:"Terremoto (bola 70 sin bingo)",m:[23,24],f:[["ma","¡No aguanto más!"],["da","¡Que alguien cante bingo ya!"]]},
   apagon:{t:"El apagón (una vez por partida)",m:[30],f:[["bn","¡Que vuelva la luz!"],["ma","¡Que alguien encienda la luz, por favor!"]]},
@@ -489,15 +489,14 @@ const MEMEX={
   thanos:{t:"El chasquido de Thanos",m:[31],f:[["ad","¡Tenemos la mitad de los números de más!"],["to","Demasiados números. Esto lo arreglo yo."]]},
   // sueltos: de vez en cuando, también con su frase
   s1:{s:1,m:[1],f:[["pe","¡Esto hay que animarlo un poquito!"]]},
-  s2:{s:1,m:[2],f:[["da","Cuidado, que voy lanzado."]]},
-  s3:{s:1,m:[3],f:[["ad","¿Esto está enchufado?"]]},
-  s4:{s:1,m:[4],f:[["to","¡Que ya casi es Año Nuevo!"]]},
-  s5:{s:1,m:[5],f:[["ol","¿Cómo hace la cabra?"]]},
+  s2:{t:"La bola contra el cristal («mi hijo»)",m:[2],f:[["da","Cuidado, que voy lanzado."]]},
+  s3:{t:"La bola avión («no lo he enchufado»)",m:[3],f:[["ad","¿Esto está enchufado?"]]},
+  s4:{t:"La ola («bien, Paco, bien»)",m:[4],f:[["to","¡Que ya casi es Año Nuevo!"]]},
+  s5:{t:"La cabra embiste el tablero",m:[5],f:[["ol","¿Cómo hace la cabra?"]]},
   s9:{s:1,m:[9],f:[["be","Yo me voy a por otro cartón."]]},
   s13:{s:1,m:[13],f:[["di","¿Alguien entiende cómo va este juego?"]]},
   s14:{s:1,m:[14],f:[["ma","Que nadie me toque el cartón."]]},
-  s25:{s:1,m:[25],f:[["di","¡Me hacen reír y no escucho los números!"]]},
-  s28:{s:1,m:[28],f:[["pe","¿Quién quiere más papas?"]]}
+  s25:{s:1,m:[25],f:[["di","¡Me hacen reír y no escucho los números!"]]}
 };
 function catalogoMemes(){ return Object.entries(MEMEX).flatMap(([c,x])=>x.f.map(([q,t],i)=>({acc:q,key:"mm_"+c+i,text:t}))); }
 
