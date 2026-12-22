@@ -49,7 +49,7 @@
   let on = true; try { const v = localStorage.getItem(KEY); on = v === null ? true : v === "1"; } catch (e) { }
   let plan = null, lastC = 0, lastMeme = -9, playing = false;
   let memesOn = true; try { memesOn = localStorage.getItem("bingo.memesOn") !== "0"; } catch (e) { }
-  let usados = new Set(), hechos = {}, sueltos = 0, colaS = [], cantado = {}, apagonEn = 0;   // estado de la partida
+  let usados = new Set(), hechos = {}, sueltos = 0, colaS = [], cantado = {}, apagonEn = 0, fxEn = [10, 38, 53];   // estado de la partida
   let act = null;                                                                             // rutina en marcha: { corte, cerrar }
   let tPausa = 0, tmPausa = null;
 
@@ -109,7 +109,7 @@
       const pos = o.gr ? { from: "scale(.05)" } : [{ right: "2vw", bottom: "4vh", from: "translateX(120%)" }, { left: "2vw", bottom: "4vh", from: "translateX(-120%)" },
         { right: "2vw", top: "12vh", from: "translateY(-140%)" }, { left: "2vw", top: "12vh", from: "translateY(-140%)" }][o.pos === undefined ? rnd(0, 3) : o.pos];
       const el = document.createElement("div"); el.id = "publiMeme"; if (o.gr) el.className = "gr";
-      Object.assign(el.style, { right: "auto", left: "auto", top: "auto", bottom: "auto" }); Object.assign(el.style, pos);
+      Object.assign(el.style, { right: "auto", left: "auto", top: "auto", bottom: "auto" }); Object.assign(el.style, o.css ? { from: "", height: "fit-content", ...o.css } : pos); if (o.css) pos.from = "scale(.05)";
       el.style.transform = pos.from + " rotate(8deg)";
       el.innerHTML = '<div class="lb"></div>'; el.firstChild.textContent = o.lb ? "😂 " + o.lb : "😂 MEME DEL MOMENTO";
       const media = o.media || document.createElement(m.v ? "video" : "img"); if (m.v) media.playsInline = true;
@@ -128,7 +128,7 @@
         duck(true); media.onended = fin; media.onerror = fallo; if (!o.media) media.src = m.v; else if (media.error) return fallo();
         try { await media.play(); } catch (e) { if (done) return; media.muted = true; try { await media.play(); } catch (e2) { return fallo(); } }
         if (done) { media.pause(); return; }
-        requestAnimationFrame(show); setTimeout(fin, 14000);
+        if (o.espera) setTimeout(show, o.espera); else requestAnimationFrame(show); setTimeout(fin, 14000);   // espera: se oye antes de verse
       } else {
         media.onerror = fallo;
         media.onload = () => {
@@ -168,11 +168,19 @@
   const dice = async (c, f) => { if (f) { await say(f.t, "mm_" + c + f.i, f.q); await sleep(120); } };
   const precarga = m => { const v = document.createElement("video"); v.preload = "auto"; v.playsInline = true; v.src = m.v; return v; };
 
-  async function momento(c, prueba) {
+  // Memes con efecto especial (memesfx.js). El cartón que no era: la primera vez, final de película; las siguientes, los de siempre
+  const FX = { nervios: "terremoto", peli: "pelicula", ardilla: "ardilla", travolta: "travolta", vuelta: "travolta", frio: "frio", bingo: "brindis" };
+  async function efecto(a, c, fx, m, nombre) {
+    try { return await MemesFX[fx](a, { m, c, nombre, f: eligeFrase(c, MEMEX[c]), meme: playMeme, dice, precarga, duck, sinCara, sleep }); }
+    finally { if (!a.cortada) { if (a.limpia) a.limpia(); a.limpia = null; duck(false); } }
+  }
+  async function momento(c, prueba, nombre) {
+    if (c === "noes" && !prueba && !hechos.peli && on && memesOn && !playing) { hechos.peli = 1; usados.delete(12); if (await momento("peli", false, nombre)) return true; }
     if (!prueba && (!on || !memesOn)) return false;
     const x = MEMEX[c]; if (!x || playing) return false;
     const L = x.m.filter(n => prueba || !usados.has(n)).map(n => [n, memeN(n)]).filter(z => z[1]); if (!L.length) return false;
     const [n, m] = x.s ? L[0] : L[rnd(0, L.length - 1)]; usados.add(n); lastMeme = lastC;
+    const fx = FX[c]; if (fx && window.MemesFX && !matchMedia("(prefers-reduced-motion: reduce)").matches) return rutina(a => efecto(a, c, fx, m, nombre));
     if (c === "apagon") return rutina(a => apagon(a, m));
     return rutina(async a => {
       const f = eligeFrase(c, x), media = precarga(m);
@@ -217,7 +225,7 @@
     return typeof k === "string" ? momento(k) : rutina(() => playMeme(k));
   }
 
-  function nueva() { newPlan(); usados = new Set(); hechos = {}; sueltos = 0; cantado = {}; lastMeme = -9; lastC = 0; apagonEn = rnd(16, 26); }
+  function nueva() { newPlan(); usados = new Set(); hechos = {}; sueltos = 0; cantado = {}; lastMeme = -9; lastC = 0; apagonEn = rnd(17, 26); fxEn = [rnd(9, 11), rnd(37, 40), rnd(52, 55)]; }
   function marca(k) { cantado[k] = true; }
 
   // Pausa: si sigue en pausa unos segundos (y no hay nada abierto encima), sale el de la espera; al volver tras más de un minuto, Travolta
@@ -238,7 +246,7 @@
   }
 
   // Momentos según cómo va la partida: [clave, a partir de qué bola, condición]. Tienen 6 bolas de margen por si coinciden con un anuncio u otro meme.
-  const CUANDO = () => [["apagon", apagonEn], ["sinlinea", 32, () => !cantado.linea && !cantado.bingo], ["mitad", 45], ["porfa", 60, () => !cantado.bingo], ["nervios", 70, () => !cantado.bingo]];
+  const CUANDO = () => [["ardilla", fxEn[0]], ["apagon", apagonEn], ["travolta", fxEn[1]], ["frio", fxEn[2]], ["sinlinea", 32, () => !cantado.linea && !cantado.bingo], ["mitad", 45], ["porfa", 60, () => !cantado.bingo], ["nervios", 70, () => !cantado.bingo]];
   async function tick(c) {
     if (!on || playing) return;
     if (!plan || (c <= 1 && lastC > 1)) nueva();
@@ -247,7 +255,7 @@
     if (id) { delete plan[c]; await sleep(500); await playAd(ADS.find(a => a.id === id)); return; }
     if (!memesOn || c - lastMeme < 2) return;
     for (const [k, t, si] of CUANDO()) if (!hechos[k] && c >= t && c < t + 6 && (!si || si())) { hechos[k] = 1; await sleep(300); if (await momento(k)) return; }
-    if (c >= 4 && sueltos < 6 && c - lastMeme >= 6 && Math.random() < 0.25) { sueltos++; await sleep(300); await suelto(); }
+    if (c >= 4 && sueltos < 3 && c - lastMeme >= 6 && Math.random() < 0.25) { sueltos++; await sleep(300); await suelto(); }
   }
 
   function setOn(v) {
