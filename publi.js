@@ -10,14 +10,16 @@
     { id: "rueda", m: "r", f: "publi/anuncio_rueda.mp4?v=2", t: "Rueda: el coche chino" },
     { id: "pull", m: "p", f: "publi/anuncio_pull.mp4?v=2", t: "Pull&Bear: rebajas" },
     { id: "avomix", m: "a", f: "publi/anuncio_avomix.mp4?v=2", t: "Avomix: duro como una piedra" },
-    { id: "cna", m: "c", f: "publi/anuncio_cna.mp4", t: "Club Natación Axarquía" },
+    { id: "cna", m: "c", f: "publi/anuncio_cna.mp4?v=2", t: "Club Natación: cuatro mil malabares" },
     // 22-dic: mezclados con anuncios famosos
     { id: "edu", m: "r", f: "publi/anuncio_rueda_edu.mp4", t: "Rueda: hola, soy Edu" },
     { id: "casa", m: "p", f: "publi/anuncio_pull_casa.mp4", t: "Pull&Bear: vuelve a casa" },
     { id: "villa", m: "a", f: "publi/anuncio_avomix_villa.mp4", t: "Avomix: Villarriba y Villabajo" },
     { id: "mano", m: "r", f: "publi/anuncio_rueda_mano.mp4", t: "Rueda: ¿te gusta conducir?" },
     { id: "todos", m: "p", f: "publi/anuncio_pull_todos.mp4", t: "Pull&Bear: para todos" },
-    { id: "primo", m: "a", f: "publi/anuncio_avomix_primo.mp4", t: "Avomix: el primo de Zumosol" }
+    { id: "primo", m: "a", f: "publi/anuncio_avomix_primo.mp4", t: "Avomix: el primo de Zumosol" },
+    { id: "phelps", m: "c", f: "publi/anuncio_cna_phelps.mp4", t: "Club Natación: Phelps y nosotros" },
+    { id: "precio", m: "c", f: "publi/anuncio_cna_precio.mp4", t: "Club Natación: no tiene precio" }
   ];
   const MEMES = [
     { v: "publi/meme1_viva_espana.mp4", n: "Viva España" }, { v: "publi/meme2_mi_hijo.mp4", n: "Mi hijo" }, { v: "publi/meme3_enchufado.mp4", n: "El enchufe" },
@@ -105,7 +107,7 @@
         o.classList.add("out"); await sleep(750); o.remove(); duck(false); playing = false; res(true);
       };
       v.onended = fin; v.onerror = () => { o.remove(); duck(false); playing = false; done = true; res(false); };
-      setTimeout(fin, 32000);
+      setTimeout(fin, 50000);
       try { await v.play(); } catch (e) { /* sin permiso de sonido: se salta */ v.muted = true; try { await v.play(); } catch (e2) { v.onerror(); return; } }
       requestAnimationFrame(() => o.classList.add("on"));
     });
