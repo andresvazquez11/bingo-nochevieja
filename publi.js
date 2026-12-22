@@ -1,7 +1,8 @@
 "use strict";
 /* Publicidad parodia y memes del bingo.
    - Anuncios (vídeo con voces): salen en medio de la pantalla, crecen desde el centro y se van encogiendo. 2-3 por partida, sin repetirse.
-   - Memes (vídeo o foto): ventanita que entra desde una esquina cuando sale alguna bola, de vez en cuando.
+   - Memes: cada uno tiene su momento (MEMEX en datos.js): pasa algo en la partida, uno de nosotros dice una frase y el meme le contesta.
+     Los sueltos salen de vez en cuando, también con frase. Ninguno se repite en la misma partida. «El apagón» deja la pantalla a oscuras una vez por partida.
    Se activan/desactivan con el botón «📺 Publi» y se pueden probar desde Ajustes. Se guarda la elección en el navegador. */
 (function () {
   const KEY = "bingo.publiOn";
@@ -39,13 +40,18 @@
     { v: "publi/meme25_basta.mp4", n: "Ricardo Fort: basta, chicos" },
     { v: "publi/meme26_vino.mp4", n: "Rajoy: ¡viva el vino!" },
     { v: "publi/meme28_comorl.mp4", n: "Chiquito: ¿te comor?" },
-    { v: "publi/meme29_mrbean.mp4", n: "Mr. Bean esperando" }
+    { v: "publi/meme29_mrbean.mp4", n: "Mr. Bean esperando" },
+    { v: "publi/meme30_fort_luz.mp4", n: "Ricardo Fort: mamá, cortaste toda la luz" }
   ];
   const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   let on = true; try { const v = localStorage.getItem(KEY); on = v === null ? true : v === "1"; } catch (e) { }
-  let plan = null, lastC = 0, lastMeme = -9, memeQ = [], playing = false;
+  let plan = null, lastC = 0, lastMeme = -9, playing = false;
+  let memesOn = true; try { memesOn = localStorage.getItem("bingo.memesOn") !== "0"; } catch (e) { }
+  let usados = new Set(), hechos = {}, sueltos = 0, colaS = [], cantado = {}, apagonEn = 0;   // estado de la partida
+  let act = null;                                                                             // rutina en marcha: { corte, cerrar }
+  let tPausa = 0, tmPausa = null;
 
   const css = document.createElement("style");
   css.textContent = `
@@ -63,7 +69,14 @@
 #publiMeme{position:fixed;z-index:9400;width:min(30vw,340px);border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 0 0 5px #fff,0 14px 40px #000b;transition:transform .55s cubic-bezier(.2,1.3,.4,1),opacity .4s;opacity:0}
 #publiMeme .lb{background:#d4001f;color:#fff;font:900 12px Arial;letter-spacing:2px;padding:4px 10px}
 #publiMeme video,#publiMeme img{display:block;width:100%;max-height:60vh;object-fit:contain;background:#000}
+#publiMeme.gr{inset:0!important;margin:auto;height:fit-content;width:min(64vw,900px,118vh)}
+#publiMeme.gr video{max-height:74vh}
+#publiMeme.gr .lb{font-size:clamp(13px,1.5vw,20px);padding:8px 14px}
 #publiBtn.off{opacity:.55}
+#apagon{position:fixed;inset:0;z-index:9300;background:#000;opacity:0;display:flex;align-items:flex-end;justify-content:center;padding-bottom:7vh;color:#ffe9a8;font:800 clamp(24px,4vw,54px) system-ui;text-align:center;animation:apOff 1.9s linear forwards}
+#apagon.luz{animation:apOn .9s linear forwards}
+@keyframes apOff{0%{opacity:0}18%{opacity:.75}38%{opacity:.1}58%{opacity:.85}76%{opacity:.25}100%{opacity:.985}}
+@keyframes apOn{0%{opacity:.985}35%{opacity:.4}55%{opacity:.85}100%{opacity:0}}
 `;
   document.head.appendChild(css);
 
@@ -89,38 +102,44 @@
     });
   }
 
-  function playMeme(m) {
+  // o: { gr: grande en el centro, lb: rótulo, pos: 0-3 esquina, media: vídeo ya precargado }
+  function playMeme(m, o = {}) {
     return new Promise(async res => {
       playing = true; sinCara();
-      const pos = [{ right: "2vw", bottom: "4vh", from: "translateX(120%)" }, { left: "2vw", bottom: "4vh", from: "translateX(-120%)" },
-        { right: "2vw", top: "12vh", from: "translateY(-140%)" }, { left: "2vw", top: "12vh", from: "translateY(-140%)" }][rnd(0, 3)];
-      const el = document.createElement("div"); el.id = "publiMeme";
+      const pos = o.gr ? { from: "scale(.05)" } : [{ right: "2vw", bottom: "4vh", from: "translateX(120%)" }, { left: "2vw", bottom: "4vh", from: "translateX(-120%)" },
+        { right: "2vw", top: "12vh", from: "translateY(-140%)" }, { left: "2vw", top: "12vh", from: "translateY(-140%)" }][o.pos === undefined ? rnd(0, 3) : o.pos];
+      const el = document.createElement("div"); el.id = "publiMeme"; if (o.gr) el.className = "gr";
       Object.assign(el.style, { right: "auto", left: "auto", top: "auto", bottom: "auto" }); Object.assign(el.style, pos);
       el.style.transform = pos.from + " rotate(8deg)";
-      el.innerHTML = '<div class="lb">😂 MEME DEL MOMENTO</div>' + (m.v ? "<video playsinline></video>" : '<img alt="">');
-      document.body.appendChild(el);
-      let media = el.querySelector(m.v ? "video" : "img"); media.src = m.v || m.i;
-      let done = false;
+      el.innerHTML = '<div class="lb"></div>'; el.firstChild.textContent = o.lb ? "😂 " + o.lb : "😂 MEME DEL MOMENTO";
+      const media = o.media || document.createElement(m.v ? "video" : "img"); if (m.v) media.playsInline = true;
+      el.appendChild(media); document.body.appendChild(el);
+      let done = false, au = null;
+      const sale = ok => { playing = false; if (act) act.cerrar = null; duck(false); res(ok); };
+      const fallo = () => { if (done) return; done = true; el.remove(); sale(false); };
       const fin = async () => {
-        if (done) return; done = true; duck(false);
-        el.style.transform = pos.from + " rotate(-10deg)"; el.style.opacity = "0"; await sleep(650); el.remove(); playing = false; res(true);
+        if (done) return; done = true;
+        el.style.transform = pos.from + " rotate(-10deg)"; el.style.opacity = "0"; await sleep(650); el.remove(); sale(true);
       };
+      // cierre inmediato: se ha pulsado algo (línea, bingo, seguir…)
+      if (act) act.cerrar = () => { if (done) return; done = true; try { if (m.v) media.pause(); if (au) au.pause(); } catch (e) { } el.style.opacity = "0"; setTimeout(() => el.remove(), 400); sale(false); };
       const show = () => { el.style.opacity = "1"; el.style.transform = "none"; };
       if (m.v) {
-        duck(true); media.onended = fin; media.onerror = () => { duck(false); el.remove(); playing = false; done = true; res(false); };
-        try { await media.play(); } catch (e) { media.muted = true; try { await media.play(); } catch (e2) { media.onerror(); return; } }
+        duck(true); media.onended = fin; media.onerror = fallo; if (!o.media) media.src = m.v; else if (media.error) return fallo();
+        try { await media.play(); } catch (e) { if (done) return; media.muted = true; try { await media.play(); } catch (e2) { return fallo(); } }
+        if (done) { media.pause(); return; }
         requestAnimationFrame(show); setTimeout(fin, 14000);
       } else {
-        media.onerror = () => { el.remove(); playing = false; done = true; res(false); };
+        media.onerror = fallo;
         media.onload = () => {
-          requestAnimationFrame(show);
+          if (done) return; requestAnimationFrame(show);
           if (m.a) {   // locución del meme: se oye mientras se ve la foto, y se va 1,2 s después de acabar
-            duck(true); const au = new Audio(vozMeme(m.a)); au.volume = 1;
+            duck(true); au = new Audio(vozMeme(m.a)); au.volume = 1;
             au.onended = () => setTimeout(fin, 1200); au.onerror = () => setTimeout(fin, 4000);
             au.play().catch(() => setTimeout(fin, 4000));
           } else setTimeout(fin, 6500);
         };
-        setTimeout(fin, 15000);
+        media.src = m.i; setTimeout(fin, 15000);
       }
     });
   }
@@ -128,7 +147,83 @@
   // Rota las voces de las locuciones: nunca repite la misma voz dos memes seguidos (ni la misma que el meme anterior)
   let ultimaVoz = "";
   function vozMeme(l) { const v = (l.filter(x => x.split("_").pop() !== ultimaVoz)); const u = (v.length ? v : l)[rnd(0, (v.length ? v : l).length - 1)]; ultimaVoz = u.split("_").pop(); return u; }
-  function nextMeme() { if (!memeQ.length) memeQ = shuffle(MEMES); return memeQ.pop(); }
+  /* ===== Memes con su momento ===== */
+  const memeN = n => MEMES.find(m => m.v && m.v.startsWith("publi/meme" + n + "_"));
+  const FOTOS = MEMES.filter(m => m.i);
+  // Dónde sale cada uno: grande en el centro, o en una esquina concreta (0 abajo-dcha, 1 abajo-izda, 2 arriba-dcha, 3 arriba-izda)
+  const DONDE = { inicio: { gr: 1 }, apagon: { gr: 1 }, mitad: { gr: 1 }, vuelta: { gr: 1 }, pausa: { gr: 1 }, canto: { pos: 1 }, noes: { gr: 1 }, linea: { pos: 1 }, bingo: { pos: 1 } };
+  // corta la rutina en marcha (la llama stopVoice): se pulsó línea, bingo, seguir…
+  function corta() { const a = act; if (!a) return; act = null; a.cortada = true; if (a.cerrar) a.cerrar(); if (a.limpia) a.limpia(); duck(false); a.corte(); }
+  function rutina(f) {   // ejecuta f(a) hasta que acabe o se corte. true = salió (o se cortó a propósito); false = no había nada que poner
+    corta(); const a = {}; const p = new Promise(r => a.corte = () => r(true)); act = a;
+    return Promise.race([p, f(a).catch(e => { console.warn("meme", e); return false; })]).then(r => { if (act === a) act = null; return r; });
+  }
+  // frase: la dice alguien que esté jugando; va alternando entre las que hay (se recuerda de una partida a otra)
+  function eligeFrase(c, x) {
+    const L = x.f.map(([q, t], i) => ({ q, t, i })).filter(f => typeof vOn === "function" && vOn(f.q)); if (!L.length) return null;
+    let G = {}; try { G = JSON.parse(localStorage.getItem("bingo.mmFrase") || "{}"); } catch (e) { }
+    const f = L.find(f => f.i > (G[c] === undefined ? -1 : G[c])) || L[0]; G[c] = f.i; try { localStorage.setItem("bingo.mmFrase", JSON.stringify(G)); } catch (e) { }
+    return f;
+  }
+  const dice = async (c, f) => { if (f) { await say(f.t, "mm_" + c + f.i, f.q); await sleep(120); } };
+  const precarga = m => { const v = document.createElement("video"); v.preload = "auto"; v.playsInline = true; v.src = m.v; return v; };
+
+  async function momento(c, prueba) {
+    if (!prueba && (!on || !memesOn)) return false;
+    const x = MEMEX[c]; if (!x || playing) return false;
+    const L = x.m.filter(n => prueba || !usados.has(n)).map(n => [n, memeN(n)]).filter(z => z[1]); if (!L.length) return false;
+    const [n, m] = x.s ? L[0] : L[rnd(0, L.length - 1)]; usados.add(n); lastMeme = lastC;
+    if (c === "apagon") return rutina(a => apagon(a, m));
+    return rutina(async a => {
+      const f = eligeFrase(c, x), media = precarga(m);
+      await dice(c, f); if (a.cortada) return true;
+      return playMeme(m, { ...(DONDE[c] || {}), lb: f ? f.t : m.n, media });
+    });
+  }
+
+  function ruidoLuz(sube) {
+    if (typeof S !== "undefined" && !S.sfxOn) return;
+    try {
+      const c = new (window.AudioContext || window.webkitAudioContext)(), o = c.createOscillator(), g = c.createGain(), t = c.currentTime;
+      o.type = "sawtooth"; o.connect(g); g.connect(c.destination);
+      o.frequency.setValueAtTime(sube ? 50 : 260, t); o.frequency.exponentialRampToValueAtTime(sube ? 420 : 28, t + (sube ? .7 : 1.7));
+      g.gain.setValueAtTime(.09, t); g.gain.exponentialRampToValueAtTime(.0008, t + (sube ? .85 : 1.9)); o.start(t); o.stop(t + 2); setTimeout(() => c.close(), 2300);
+    } catch (e) { }
+  }
+  // El apagón: la luz parpadea y se va, sale Fort, alguien pide que vuelva y se enciende todo de golpe
+  async function apagon(a, m) {
+    const d = document.createElement("div"); d.id = "apagon"; document.body.appendChild(d);
+    a.limpia = () => { d.classList.add("luz"); setTimeout(() => d.remove(), 900); };
+    const media = precarga(m), f = eligeFrase("apagon", MEMEX.apagon);
+    duck(true); ruidoLuz(false); await sleep(2300); if (a.cortada) return true;
+    await playMeme(m, { gr: 1, lb: "¿QUIÉN HA APAGADO LA LUZ?", media }); if (a.cortada) return true;
+    duck(true); await sleep(350); if (a.cortada) return true;
+    if (f) d.textContent = f.t; await dice("apagon", f); if (a.cortada) return true;
+    d.textContent = ""; a.limpia(); a.limpia = null; ruidoLuz(true); await sleep(700); duck(false);
+    if (!a.cortada && typeof confetti === "function") confetti(90);
+    return true;
+  }
+
+  // Memes sueltos: bolsa sin repetir que dura toda la noche (las fotos llevan su propia locución)
+  function suelto() {
+    const peques = typeof S !== "undefined" && S.peques;
+    if (!colaS.length) colaS = shuffle([...Object.keys(MEMEX).filter(k => MEMEX[k].s), ...FOTOS]);
+    const i = colaS.findIndex(k => !(peques && (k === "s3" || k === "s5")) && !usados.has(k)); if (i < 0) { colaS = []; return Promise.resolve(false); }
+    const k = colaS.splice(i, 1)[0]; usados.add(k); lastMeme = lastC;
+    return typeof k === "string" ? momento(k) : rutina(() => playMeme(k));
+  }
+
+  function nueva() { newPlan(); usados = new Set(); hechos = {}; sueltos = 0; cantado = {}; lastMeme = -9; lastC = 0; apagonEn = rnd(16, 26); }
+  function marca(k) { cantado[k] = true; }
+
+  // Pausa: si sigue en pausa unos segundos (y no hay nada abierto encima), sale el de la espera; al volver tras más de un minuto, Travolta
+  const ocupado = () => (typeof busy !== "undefined" && busy) || (typeof running !== "undefined" && running) || document.querySelector("#cantoOv,.mc-ov,#invOv,#carasOv") || document.body.classList.contains("aj");
+  function pausa() {
+    tPausa = Date.now(); clearTimeout(tmPausa); let n = 0;
+    const mira = () => { if (!tPausa || running) return; if (!ocupado()) momento("pausa"); else if (++n < 12) tmPausa = setTimeout(mira, 1500); };
+    tmPausa = setTimeout(mira, 5000);
+  }
+  function sigue() { clearTimeout(tmPausa); const larga = tPausa && Date.now() - tPausa > 60000; tPausa = 0; return !!larga; }
 
   function newPlan() {
     let order = []; try { order = JSON.parse(localStorage.getItem("bingo.publiOrden") || "[]"); } catch (e) { }
@@ -138,17 +233,21 @@
     plan = {}; take.forEach((id, i) => plan[at[i]] = id);
   }
 
+  // Momentos según cómo va la partida: [clave, a partir de qué bola, condición]. Tienen 6 bolas de margen por si coinciden con un anuncio u otro meme.
+  const CUANDO = () => [["apagon", apagonEn], ["sinlinea", 32, () => !cantado.linea && !cantado.bingo], ["mitad", 45], ["porfa", 60, () => !cantado.bingo], ["nervios", 70, () => !cantado.bingo]];
   async function tick(c) {
     if (!on || playing) return;
-    if (!plan || (c <= 1 && lastC > 1)) { newPlan(); lastMeme = -9; }
+    if (!plan || (c <= 1 && lastC > 1)) nueva();
     lastC = c;
     const id = plan[c];
     if (id) { delete plan[c]; await sleep(500); await playAd(ADS.find(a => a.id === id)); return; }
-    if (c >= 3 && c - lastMeme >= 4 && Math.random() < 0.2) { lastMeme = c; await sleep(400); await playMeme(nextMeme()); }
+    if (!memesOn || c - lastMeme < 2) return;
+    for (const [k, t, si] of CUANDO()) if (!hechos[k] && c >= t && c < t + 6 && (!si || si())) { hechos[k] = 1; await sleep(300); if (await momento(k)) return; }
+    if (c >= 4 && sueltos < 6 && c - lastMeme >= 6 && Math.random() < 0.25) { sueltos++; await sleep(300); await suelto(); }
   }
 
   function setOn(v) {
-    on = v; try { localStorage.setItem(KEY, v ? "1" : "0"); } catch (e) { }
+    on = v; if (!v) corta(); try { localStorage.setItem(KEY, v ? "1" : "0"); } catch (e) { }
     const b = document.getElementById("publiBtn"); if (b) { b.textContent = v ? "📺 Publi: SÍ" : "📺 Publi: NO"; b.classList.toggle("off", !v); }
   }
 
@@ -157,14 +256,17 @@
     const sel = document.getElementById("publiSel"), go = document.getElementById("btnPubliTest");
     if (sel) {
       sel.innerHTML = '<option value="ad">Un anuncio al azar</option>' + ADS.map(a => `<option value="ad:${a.id}">Anuncio: ${a.t}</option>`).join("") +
-        '<option value="meme">Un meme al azar</option>' + MEMES.map((m, i) => `<option value="meme:${i}">Meme ${i + 1}: ${m.n || "foto"}</option>`).join("");
+        '<optgroup label="Memes con su momento">' + Object.entries(MEMEX).map(([k, m]) => `<option value="mm:${k}">${m.t || "Suelto: " + memeN(m.m[0]).n}</option>`).join("") + "</optgroup>" +
+        '<optgroup label="Solo el vídeo"><option value="meme">Un meme al azar</option>' + MEMES.map((m, i) => `<option value="meme:${i}">Meme ${i + 1}: ${m.n || "foto"}</option>`).join("") + "</optgroup>";
     }
+    const mo = document.getElementById("memesOn"); if (mo) { mo.checked = memesOn; mo.onchange = () => { memesOn = mo.checked; if (!memesOn) corta(); try { localStorage.setItem("bingo.memesOn", memesOn ? "1" : "0"); } catch (e) { } }; }
     if (go) go.onclick = async () => {
-      if (playing) return; const v = sel.value; let r;
+      if (playing) return; const v = sel.value; let r; if (typeof stopVoice === "function") stopVoice();
+      if (v.startsWith("mm:")) return momento(v.slice(3), true);
       if (v.startsWith("ad")) { const id = v.split(":")[1]; r = await playAd(id ? ADS.find(a => a.id === id) : ADS[rnd(0, ADS.length - 1)]); }
-      else { const i = v.split(":")[1]; r = await playMeme(i !== undefined ? MEMES[+i] : nextMeme()); }
+      else { const i = v.split(":")[1]; r = await playMeme(i !== undefined ? MEMES[+i] : MEMES[rnd(0, MEMES.length - 1)]); }
     };
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initUI); else initUI();
-  window.Publi = { tick, setOn, isOn: () => on, playAd, playMeme, ADS, MEMES };
+  window.Publi = { momento, corta, marca, nueva, pausa, sigue, activo: () => !!act, tick, setOn, isOn: () => on, playAd, playMeme, ADS, MEMES };
 })();

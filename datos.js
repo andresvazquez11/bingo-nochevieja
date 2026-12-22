@@ -460,4 +460,38 @@ function frasesInvitado(x){
 }
 const cantaInvitado=(x,n)=>x.nino?`¡El ${words(n)}!`:(n%2?`El ${words(n)}.`:`Y ahora, el ${words(n)}.`);
 
-if(typeof module!=="undefined") module.exports={frasesInvitado,cantaInvitado,words,cantoresDe,catalogoCantores,catalogoMixP,MIXP,VOCES_NUEVAS,CANTORES_TXT,nick,ballText,andaluz,spokenText,P,catalogo,MARILO,catalogoMarilo,INVITADOS,catalogoInvitados,GENERO,RECORTES,NAMED_F,generoDe,namedOk,namedText};
+/* ===== Memes con su momento: pasa algo en la partida, uno de nosotros dice la frase y el meme le contesta (publi.js).
+   m = memes posibles (número de publi/meme<N>_…), f = [quién, frase]. Audios: audio/<quién>/mm_<clave><i>.mp3 (generar-audios.mjs marilo --si) ===== */
+const MEMEX={
+  // momentos de la partida
+  inicio:{t:"Empieza la partida",m:[12],f:[["be","Silencio, que empieza la película."],["to","Luces, cámara… ¡y bingo!"]]},
+  pausa:{t:"Pausa",m:[29],f:[["bn","¿Y ahora qué hacemos?"],["pe","Pues nada, aquí a esperar."]]},
+  vuelta:{t:"Seguir tras una pausa larga",m:[20],f:[["ma","¿Dónde nos habíamos quedado?"],["ad","A ver, ¿por dónde íbamos?"]]},
+  anular:{t:"Anular una bola",m:[17],f:[["da","Esa bola no vale. ¡Hasta luego!"],["ma","Esa bola, fuera. ¡Adiós!"]]},
+  canto:{t:"Alguien canta desde el móvil",m:[19],f:[["di","A ver, a ver ese cartón…"],["be","Un momento, que lo compruebo."]]},
+  noes:{t:"El cartón no era",m:[16,7],f:[["ol","¡Que no, que no era!"],["to","¡Casi, casi! Pero no."]]},
+  linea:{t:"Línea",m:[26],f:[["pe","¡Línea! Esto merece un brindis."],["to","¡Línea! ¿Y con qué brindamos?"]]},
+  bingo:{t:"Bingo",m:[22],f:[["ad","¡Bingo! ¡Copas arriba!"],["di","¡Bingo! ¡Un brindis por el ganador!"]]},
+  mitad:{t:"Bola 45",m:[6],f:[["ad","¿Todavía vamos por la mitad?"],["di","¿Cuántas bolas quedan todavía?"]]},
+  sinlinea:{t:"Muchas bolas sin línea",m:[18],f:[["bt","¿Alguien va a cantar línea?"],["be","¿Y la línea, para cuándo?"]]},
+  porfa:{t:"Bola 60 sin bingo",m:[21],f:[["ol","Por favor, por favor, que salga el mío."],["bn","Porfa, que salga mi número."]]},
+  nervios:{t:"Bola 70 sin bingo",m:[23,24],f:[["ma","¡No aguanto más!"],["da","¡Que alguien cante bingo ya!"]]},
+  apagon:{t:"El apagón (una vez por partida)",m:[30],f:[["bn","¡Que vuelva la luz!"],["ma","¡Que alguien encienda la luz, por favor!"]]},
+  // sueltos: de vez en cuando, también con su frase
+  s1:{s:1,m:[1],f:[["pe","¡Esto hay que animarlo un poquito!"]]},
+  s2:{s:1,m:[2],f:[["da","Cuidado, que voy lanzado."]]},
+  s3:{s:1,m:[3],f:[["ad","¿Esto está enchufado?"]]},
+  s4:{s:1,m:[4],f:[["to","¡Que ya casi es Año Nuevo!"]]},
+  s5:{s:1,m:[5],f:[["ol","¿Cómo hace la cabra?"]]},
+  s9:{s:1,m:[9],f:[["be","Yo me voy a por otro cartón."]]},
+  s10:{s:1,m:[10],f:[["to","He tachado uno que no era. Yo no he sido."]]},
+  s11:{s:1,m:[11],f:[["bt","¡Ese número lo tenía yo!"]]},
+  s13:{s:1,m:[13],f:[["di","¿Alguien entiende cómo va este juego?"]]},
+  s14:{s:1,m:[14],f:[["ma","Que nadie me toque el cartón."]]},
+  s15:{s:1,m:[15],f:[["bn","Me falta uno. ¡Qué nervios!"]]},
+  s25:{s:1,m:[25],f:[["di","¡Me hacen reír y no escucho los números!"]]},
+  s28:{s:1,m:[28],f:[["pe","¿Quién quiere más papas?"]]}
+};
+function catalogoMemes(){ return Object.entries(MEMEX).flatMap(([c,x])=>x.f.map(([q,t],i)=>({acc:q,key:"mm_"+c+i,text:t}))); }
+
+if(typeof module!=="undefined") module.exports={MEMEX,catalogoMemes,frasesInvitado,cantaInvitado,words,cantoresDe,catalogoCantores,catalogoMixP,MIXP,VOCES_NUEVAS,CANTORES_TXT,nick,ballText,andaluz,spokenText,P,catalogo,MARILO,catalogoMarilo,INVITADOS,catalogoInvitados,GENERO,RECORTES,NAMED_F,generoDe,namedOk,namedText};
