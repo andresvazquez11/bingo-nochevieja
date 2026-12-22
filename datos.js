@@ -224,8 +224,8 @@ const MARILO={
     {k:"real_pistaroja",t:"Vamos cuesta abajo y sin freno, como si fuéramos con los esquís, como por una pista roja.",w:1},
     {k:"real_miedo",t:"Mira que a mí me gusta esquiar, pero me da miedo todo. Me da miedo todo, hasta esquiar.",w:1},
     {k:"real_hueco",t:"Ay, por favor, que he visto un hueco aquí y digo: me han quitado el coche.",w:1},
-    {k:"real_quenumero",t:"¿Qué puta mierda número es ese?",w:1,p:1},   // p:1 = lleva palabrota (no sale con «modo peques»)
-    {k:"real_mecago",t:"Me cago en todo.",w:1,p:1},
+    {k:"real_quenumero",t:"¿Qué ¡piii, piii! número es ese?",w:1},   // p:1 = lleva palabrota (no sale con «modo peques»)
+    {k:"real_mecago",t:"Me ¡piii! en todo.",w:1},
     {k:"real_esenumero",t:"¿Ese número qué es?",w:1},
     {k:"real_gordo",t:"Han estado todo el rato saliendo noventas, ochentas… o sea, números altos. Y ahora el gordo ya salió.",w:1}
   ],
