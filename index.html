@@ -319,15 +319,15 @@
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="qrcode.js"></script>
-<script src="datos.js?v=20261222d"></script>
+<script src="datos.js?v=20261222f"></script>
 <script src="invitados/lista.js"></script>
 <script src="invitados.js?v=20261222a"></script>
 <script src="bolillero.js?v=20261222a"></script>
 <script type="importmap">{"imports":{"three":"./lib/three/three.module.js","three/addons/":"./lib/three/addons/"}}</script>
 <script src="bolahistorias.js?v=20261210b"></script>
 <script src="efectos.js?v=20261222c"></script>
-<script src="memesfx.js?v=20261222a"></script>
-<script src="publi.js?v=20261222h"></script>
+<script src="memesfx.js?v=20261222b"></script>
+<script src="publi.js?v=20261222i"></script>
 <script src="marcador.js?v=20261212a"></script>
 <script src="musica-local.js?v=20261212a"></script>
 <script src="fotos/lista.js"></script>
@@ -1197,7 +1197,7 @@ $("btnVocesNombres").onclick=()=>prepararVoces(false);
 setTimeout(()=>{ if(S.bromasOn&&playerNames().length) prepararVoces(true); },1500);
 $("players").addEventListener("change",()=>prepararVoces(true));
 $("btnExp").onclick=()=>{
-  const o={}; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k.startsWith("bingo.")&&!["bingo.called","bingo.liveId","bingo.fotosUsadas","bingo.plan","bingo.puzzleL"].includes(k)) o[k]=localStorage.getItem(k); }
+  const o={}; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k.startsWith("bingo.")&&!["bingo.called","bingo.liveId","bingo.fotosUsadas","bingo.plan","bingo.fxCola","bingo.fxFinal","bingo.puzzleL"].includes(k)) o[k]=localStorage.getItem(k); }
   const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([JSON.stringify({bingo:1,datos:o},null,1)],{type:"application/json"})); a.download="mis-elecciones-bingo.json"; a.click();
 };
 $("btnImp").onclick=()=>$("impFile").click();

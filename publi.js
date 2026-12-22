@@ -41,7 +41,10 @@
     { v: "publi/meme26_vino.mp4", n: "Rajoy: ¡viva el vino!" },
     { v: "publi/meme28_comorl.mp4", n: "Chiquito: ¿te comor?" },
     { v: "publi/meme29_mrbean.mp4", n: "Mr. Bean esperando" },
-    { v: "publi/meme30_fort_mama.mp4", n: "Ricardo Fort: mamá, cortaste toda la luz" }
+    { v: "publi/meme30_fort_mama.mp4", n: "Ricardo Fort: mamá, cortaste toda la luz" },
+    { v: "publi/meme31_thanos.mp4", n: "Thanos chasquea los dedos" },
+    { v: "publi/meme32_quico.mp4", n: "Quico llorando" },
+    { v: "publi/meme33_titanic.mp4", n: "Titanic con flauta" }
   ];
   const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
   const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -49,7 +52,7 @@
   let on = true; try { const v = localStorage.getItem(KEY); on = v === null ? true : v === "1"; } catch (e) { }
   let plan = null, lastC = 0, lastMeme = -9, playing = false;
   let memesOn = true; try { memesOn = localStorage.getItem("bingo.memesOn") !== "0"; } catch (e) { }
-  let usados = new Set(), hechos = {}, sueltos = 0, colaS = [], cantado = {}, apagonEn = 0, fxEn = [10, 38, 53];   // estado de la partida
+  let usados = new Set(), hechos = {}, sueltos = 0, colaS = [], cantado = {}, fxEn = [], finales = "porfa";   // estado de la partida
   let act = null;                                                                             // rutina en marcha: { corte, cerrar }
   let tPausa = 0, tmPausa = null;
 
@@ -169,7 +172,7 @@
   const precarga = m => { const v = document.createElement("video"); v.preload = "auto"; v.playsInline = true; v.src = m.v; return v; };
 
   // Memes con efecto especial (memesfx.js). El cartón que no era: la primera vez, final de película; las siguientes, los de siempre
-  const FX = { nervios: "terremoto", peli: "pelicula", ardilla: "ardilla", travolta: "travolta", vuelta: "travolta", frio: "frio", bingo: "brindis" };
+  const FX = { nervios: "terremoto", peli: "pelicula", ardilla: "ardilla", travolta: "travolta", vuelta: "travolta", frio: "frio", bingo: "brindis", porfa: "ojitos", titanic: "titanic", homer: "homer", canto: "palomitas", quico: "quico", error: "error", comecocos: "comecocos", thanos: "thanos" };
   async function efecto(a, c, fx, m, nombre) {
     try { return await MemesFX[fx](a, { m, c, nombre, f: eligeFrase(c, MEMEX[c]), meme: playMeme, dice, precarga, duck, sinCara, sleep }); }
     finally { if (!a.cortada) { if (a.limpia) a.limpia(); a.limpia = null; duck(false); } }
@@ -178,9 +181,11 @@
     if (c === "noes" && !prueba && !hechos.peli && on && memesOn && !playing) { hechos.peli = 1; usados.delete(12); if (await momento("peli", false, nombre)) return true; }
     if (!prueba && (!on || !memesOn)) return false;
     const x = MEMEX[c]; if (!x || playing) return false;
-    const L = x.m.filter(n => prueba || !usados.has(n)).map(n => [n, memeN(n)]).filter(z => z[1]); if (!L.length) return false;
+    const L = x.m.filter(n => prueba || !usados.has(n)).map(n => [n, memeN(n)]).filter(z => z[1]);
+    if (!x.m.length) { if (!window.MemesFX || (usados.has(c) && !prueba)) return false; L.push([c, null]); }   // efectos sin vídeo
+    if (!L.length) return false;
     const [n, m] = x.s ? L[0] : L[rnd(0, L.length - 1)]; usados.add(n); lastMeme = lastC;
-    const fx = FX[c]; if (fx && window.MemesFX && !matchMedia("(prefers-reduced-motion: reduce)").matches) return rutina(a => efecto(a, c, fx, m, nombre));
+    const fx = FX[c]; if (fx && window.MemesFX && (!m || !matchMedia("(prefers-reduced-motion: reduce)").matches)) return rutina(a => efecto(a, c, fx, m, nombre));
     if (c === "apagon") return rutina(a => apagon(a, m));
     return rutina(async a => {
       const f = eligeFrase(c, x), media = precarga(m);
@@ -225,7 +230,24 @@
     return typeof k === "string" ? momento(k) : rutina(() => playMeme(k));
   }
 
-  function nueva() { newPlan(); usados = new Set(); hechos = {}; sueltos = 0; cantado = {}; lastMeme = -9; lastC = 0; apagonEn = rnd(17, 26); fxEn = [rnd(9, 11), rnd(37, 40), rnd(52, 55)]; }
+  // Los efectos rotan: cada partida saca cinco de una lista barajada que se recuerda, y ninguno se repite hasta que han salido todos.
+  const RONDA = ["apagon", "ardilla", "travolta", "frio", "titanic", "homer", "quico", "error", "comecocos", "thanos"];
+  let colaFx = [], vistosFx = new Set();
+  const guardaFx = () => { try { localStorage.setItem("bingo.fxCola", JSON.stringify(colaFx)); } catch (e) { } };
+  function sorteoFx() {
+    vistosFx = new Set();
+    try { colaFx = JSON.parse(localStorage.getItem("bingo.fxCola") || "[]").filter(k => RONDA.includes(k)); } catch (e) { colaFx = []; }
+    fxEn = [rnd(8, 11), rnd(19, 23), rnd(36, 40), rnd(51, 54), rnd(64, 67)];
+    let n = 0; try { n = +localStorage.getItem("bingo.fxFinal") || 0; localStorage.setItem("bingo.fxFinal", n + 1); } catch (e) { } finales = n % 2 ? "nervios" : "porfa";   // ojitos y terremoto, una partida cada uno
+  }
+  async function siguienteFx() {
+    for (let v = 0; v < 2; v++) {
+      for (const k of colaFx.slice()) if (await momento(k)) { colaFx = colaFx.filter(z => z !== k); vistosFx.add(k); guardaFx(); return true; }
+      colaFx = colaFx.concat(shuffle(RONDA.filter(k => !colaFx.includes(k) && !vistosFx.has(k))));   // se ha acabado la lista: se baraja otra vez, sin los de esta partida
+    }
+    return false;
+  }
+  function nueva() { newPlan(); usados = new Set(); hechos = {}; sueltos = 0; cantado = {}; lastMeme = -9; lastC = 0; sorteoFx(); }
   function marca(k) { cantado[k] = true; }
 
   // Pausa: si sigue en pausa unos segundos (y no hay nada abierto encima), sale el de la espera; al volver tras más de un minuto, Travolta
@@ -246,7 +268,7 @@
   }
 
   // Momentos según cómo va la partida: [clave, a partir de qué bola, condición]. Tienen 6 bolas de margen por si coinciden con un anuncio u otro meme.
-  const CUANDO = () => [["ardilla", fxEn[0]], ["apagon", apagonEn], ["travolta", fxEn[1]], ["frio", fxEn[2]], ["sinlinea", 32, () => !cantado.linea && !cantado.bingo], ["mitad", 45], ["porfa", 60, () => !cantado.bingo], ["nervios", 70, () => !cantado.bingo]];
+  const CUANDO = () => [...fxEn.map((b, i) => ["fx" + i, b]), ["sinlinea", 30, () => finales === "nervios" && !cantado.linea && !cantado.bingo], ["mitad", 45, () => finales === "porfa"], ["porfa", 59, () => finales === "porfa" && !cantado.bingo], ["nervios", 71, () => finales === "nervios" && !cantado.bingo]];
   async function tick(c) {
     if (!on || playing) return;
     if (!plan || (c <= 1 && lastC > 1)) nueva();
@@ -254,8 +276,8 @@
     const id = plan[c];
     if (id) { delete plan[c]; await sleep(500); await playAd(ADS.find(a => a.id === id)); return; }
     if (!memesOn || c - lastMeme < 2) return;
-    for (const [k, t, si] of CUANDO()) if (!hechos[k] && c >= t && c < t + 6 && (!si || si())) { hechos[k] = 1; await sleep(300); if (await momento(k)) return; }
-    if (c >= 4 && sueltos < 3 && c - lastMeme >= 6 && Math.random() < 0.25) { sueltos++; await sleep(300); await suelto(); }
+    for (const [k, t, si] of CUANDO()) if (!hechos[k] && c >= t && c < t + 6 && (!si || si())) { hechos[k] = 1; await sleep(300); if (await (k.startsWith("fx") ? siguienteFx() : momento(k))) return; }
+    if (c >= 4 && sueltos < 2 && c - lastMeme >= 6 && Math.random() < 0.25) { sueltos++; await sleep(300); await suelto(); }
   }
 
   function setOn(v) {
