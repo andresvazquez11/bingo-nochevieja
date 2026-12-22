@@ -12,11 +12,34 @@
     { id: "cna", f: "publi/anuncio_cna.mp4", t: "Club Natación Axarquía" }
   ];
   const MEMES = [
-    { v: "publi/meme1_viva_espana.mp4" }, { v: "publi/meme2_mi_hijo.mp4" }, { v: "publi/meme3_enchufado.mp4" },
-    { v: "publi/meme4_paco.mp4" }, { v: "publi/meme5_cabra.mp4" },
+    { v: "publi/meme1_viva_espana.mp4", n: "Viva España" }, { v: "publi/meme2_mi_hijo.mp4", n: "Mi hijo" }, { v: "publi/meme3_enchufado.mp4", n: "El enchufe" },
+    { v: "publi/meme4_paco.mp4", n: "Paco" }, { v: "publi/meme5_cabra.mp4", n: "La cabra" },
     { i: "publi/img1.jpg", a: ["to", "ad", "di", "ma", "bn"].map(v => "publi/img1_" + v + ".mp3") },
     { i: "publi/img2.jpg", a: ["ma", "di", "to", "ad", "bt"].map(v => "publi/img2_" + v + ".mp3") },
-    { i: "publi/img3.jpg", a: ["ad", "to", "di", "ma", "bn"].map(v => "publi/img3_" + v + ".mp3") }
+    { i: "publi/img3.jpg", a: ["ad", "to", "di", "ma", "bn"].map(v => "publi/img3_" + v + ".mp3") },
+    // añadidos el 22-dic (recortes de YouTube; originales en memes/nuevos/)
+    { v: "publi/meme6_messi_no_termino.mp4", n: "Messi: uh, no termino más" },
+    { v: "publi/meme7_risitas.mp4", n: "El Risitas" },
+    { v: "publi/meme9_maricarmen.mp4", n: "Hasta luego, Mari Carmen" },
+    { v: "publi/meme10_homer.mp4", n: "Homer en el arbusto" },
+    { v: "publi/meme11_ardilla.mp4", n: "Ardilla dramática" },
+    { v: "publi/meme12_dirigido.mp4", n: "Directed by Robert B. Weide" },
+    { v: "publi/meme13_rajoy.mp4", n: "Rajoy y el alcalde" },
+    { v: "publi/meme14_belen.mp4", n: "Belén Esteban" },
+    { v: "publi/meme15_perro.mp4", n: "Perro temblando" },
+    { v: "publi/meme16_minions.mp4", n: "Minions muertos de risa" },
+    { v: "publi/meme17_lucas.mp4", n: "Chiquito: ¡hasta luego, Lucas!" },
+    { v: "publi/meme18_patricio.mp4", n: "Patricio: nunca lo sabremos" },
+    { v: "publi/meme19_popcorn.mp4", n: "Michael Jackson y las palomitas" },
+    { v: "publi/meme20_travolta.mp4", n: "Travolta perdido" },
+    { v: "publi/meme21_gatobotas.mp4", n: "El Gato con Botas pone ojitos" },
+    { v: "publi/meme22_gatsby.mp4", n: "Brindis de DiCaprio" },
+    { v: "publi/meme23_cabra_grita.mp4", n: "La oveja que grita" },
+    { v: "publi/meme24_marmota.mp4", n: "La marmota que grita" },
+    { v: "publi/meme25_basta.mp4", n: "Ricardo Fort: basta, chicos" },
+    { v: "publi/meme26_vino.mp4", n: "Rajoy: ¡viva el vino!" },
+    { v: "publi/meme28_comorl.mp4", n: "Chiquito: ¿te comor?" },
+    { v: "publi/meme29_mrbean.mp4", n: "Mr. Bean esperando" }
   ];
   const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
   const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -134,7 +157,7 @@
     const sel = document.getElementById("publiSel"), go = document.getElementById("btnPubliTest");
     if (sel) {
       sel.innerHTML = '<option value="ad">Un anuncio al azar</option>' + ADS.map(a => `<option value="ad:${a.id}">Anuncio: ${a.t}</option>`).join("") +
-        '<option value="meme">Un meme al azar</option>' + MEMES.map((m, i) => `<option value="meme:${i}">Meme ${i + 1}${m.i ? " (foto)" : " (vídeo)"}</option>`).join("");
+        '<option value="meme">Un meme al azar</option>' + MEMES.map((m, i) => `<option value="meme:${i}">Meme ${i + 1}: ${m.n || "foto"}</option>`).join("");
     }
     if (go) go.onclick = async () => {
       if (playing) return; const v = sel.value; let r;
