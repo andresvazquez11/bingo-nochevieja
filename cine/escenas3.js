@@ -1,6 +1,8 @@
 /* Las 24 escenas de película de la bola (el bombo está en cine.js). Cada una: decorado, personajes con las caras de la familia,
    varios planos de cámara y final con la bola. Todo depende solo de t. */
 import * as THREE from "three";
+import { addScenes4 } from "./escenas4.js?v=1";
+import { addScenes5 } from "./escenas5.js?v=1";
 
 export function addScenes(w, c) {
   const { V, M, X, G, luz, oro, caja, cil, esf, cono, cap, toro, suelo, lienzo, cartel, brillo, haz, inst, publico, hierba, relieve, roca, domo, agua, olaH, pantalla, LAVA, particulas, esfDir, fuegos, llama, humo, viste, vistePor, P, bicho } = w;
@@ -305,5 +307,6 @@ export function addScenes(w, c) {
       P(0, -1.0, 0, -.6, t, { a: t < 1 ? "corre" : t < 3.7 ? "alza" : "salta", s: 1.0, r: t < 1 ? 1.5 : .5, rx: 0, rz: pa * (1 - sstep(3.4, 3.9, t)) * .75 }); for (let i = 1; i < 5; i++) P(i, [0, 1.3, -2.1, 2.2, -2.8][i], 0, [0, -2.2, -2, -2.8, -3.1][i], t * .5, { a: t > 3.8 ? "salta" : "quieto", s: .98 }); },
     tomas: [[4.0, (t, k) => { const a = lerp(-1.15, .15, sstep(.8, 3.9, t)), d = 3.6; return [S(a) * d, 1.3 + .35 * S(k * PI), .3 + C(a) * d, 0, 1.15, 0, 46]; }], [9, t => [S(t * .3 - 1) * .2, 1.25, 4.0, 0, 1.15, 0, 44]]] });
 
+  const xx = { mk, bola, llega, bote, foco, tit }; addScenes4(w, c, xx); addScenes5(w, c, xx);
   return out;
 }

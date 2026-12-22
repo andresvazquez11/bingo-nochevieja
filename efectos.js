@@ -222,7 +222,7 @@
     if (cineP || cineSlow) return cineP;
     try {
       build(); const c = document.createElement("canvas"); c.className = "cinecv"; root.insertBefore(c, root.firstChild); cineCv = c;
-      cineP = import("./cine/cine.js?v=20261222c").then(m => { cineI = m.createCine(c, { width: innerWidth, height: innerHeight, bars: 0, pixelRatio: 1, number: 34 }); cineI.warm(); return cineI; })
+      cineP = import("./cine/cine.js?v=20261222f").then(m => { cineI = m.createCine(c, { width: innerWidth, height: innerHeight, bars: 0, pixelRatio: 1, number: 34 }); cineI.warm(); return cineI; })
         .catch(e => { cineP = null; cineI = null; if (cineCv) { cineCv.remove(); cineCv = null; } console.warn("[cine]", e); });
     } catch (e) { console.warn("[cine]", e); }
     return cineP;
@@ -240,8 +240,13 @@
   function cineSetup(n) {                                              // elige escena, pasa las caras y fotos del bingo
     const esc = window.FX_CINE_ESC || "auto"; let id = esc;
     if (esc === "auto" || !cineI.ids.includes(esc)) {
-      const pool = []; const li = cineI.listas && cineI.listas.size > 3 ? cineI.ids.filter(k => cineI.listas.has(k)) : cineI.ids; li.forEach(k => { const w = k === "bombo" ? 2 : 3; if (!cineHist.slice(-2).includes(k)) for (let i = 0; i < w; i++) pool.push(k); });
-      id = pool[Math.floor(Math.random() * pool.length)] || "bombo";
+      // Baraja: no se repite ninguna escena hasta que han salido todas. Se recuerda entre partidas.
+      const lista = k => !(cineI.listas && cineI.listas.size > 3) || cineI.listas.has(k);
+      let cola = []; try { cola = JSON.parse(localStorage.getItem("bingo.cineCola") || "[]").filter(k => cineI.ids.includes(k)); } catch (e) { }
+      try { const n = String(cineI.ids.length); if (localStorage.getItem("bingo.cineN") !== n) { cola = []; localStorage.setItem("bingo.cineN", n); } } catch (e) { } // escenas nuevas: se baraja otra vez
+      if (!cola.length) { cola = cineI.ids.slice(); for (let i = cola.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [cola[i], cola[j]] = [cola[j], cola[i]]; } const u = cineHist.slice(-6); cola = cola.filter(k => !u.includes(k)).concat(cola.filter(k => u.includes(k))); }
+      id = cola.find(lista) || cineI.ids.filter(k => lista(k) && !cineHist.includes(k))[0] || "bombo";
+      cola = cola.filter(k => k !== id); try { localStorage.setItem("bingo.cineCola", JSON.stringify(cola)); } catch (e) { }
     }
     cineHist.push(id); if (cineHist.length > 6) cineHist.shift();
     const cs = window.CARAS; if (Array.isArray(cs) && cs.length && cineFacesKey !== cs) { cineFacesKey = cs; cineI.setFaces(cs.map(c => c.u)); }

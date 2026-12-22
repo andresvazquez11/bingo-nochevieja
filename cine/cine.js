@@ -12,7 +12,7 @@ import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { Reflector } from "three/addons/objects/Reflector.js";
 import { crearMundo } from "./mundo.js?v=2";
-import { addScenes } from "./escenas3.js?v=3";
+import { addScenes } from "./escenas3.js?v=4";
 
 const COLS = ["#ff2d2d", "#ff8a00", "#ffd400", "#17b94a", "#00b8d9", "#2f7bff", "#8a3dff", "#ff2d8a", "#12d4b4"];   // más vivos para que la bola destaque
 const colOf = n => COLS[Math.min(8, Math.floor((n - 1) / 10))];
