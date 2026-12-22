@@ -41,7 +41,7 @@
     { v: "publi/meme26_vino.mp4", n: "Rajoy: ¡viva el vino!" },
     { v: "publi/meme28_comorl.mp4", n: "Chiquito: ¿te comor?" },
     { v: "publi/meme29_mrbean.mp4", n: "Mr. Bean esperando" },
-    { v: "publi/meme30_fort_luz.mp4", n: "Ricardo Fort: mamá, cortaste toda la luz" }
+    { v: "publi/meme30_fort_mama.mp4", n: "Ricardo Fort: mamá, cortaste toda la luz" }
   ];
   const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
   const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -73,7 +73,7 @@
 #publiMeme.gr video{max-height:74vh}
 #publiMeme.gr .lb{font-size:clamp(13px,1.5vw,20px);padding:8px 14px}
 #publiBtn.off{opacity:.55}
-#apagon{position:fixed;inset:0;z-index:9300;background:#000;opacity:0;display:flex;align-items:flex-end;justify-content:center;padding-bottom:7vh;color:#ffe9a8;font:800 clamp(24px,4vw,54px) system-ui;text-align:center;animation:apOff 1.9s linear forwards}
+#apagon{position:fixed;inset:0;z-index:9300;background:#000;opacity:0;display:flex;align-items:flex-end;justify-content:center;padding-bottom:7vh;color:#ffe9a8;font:800 clamp(24px,4vw,54px) system-ui;text-align:center;animation:apOff 2s linear forwards}
 #apagon.luz{animation:apOn .9s linear forwards}
 @keyframes apOff{0%{opacity:0}18%{opacity:.75}38%{opacity:.1}58%{opacity:.85}76%{opacity:.25}100%{opacity:.985}}
 @keyframes apOn{0%{opacity:.985}35%{opacity:.4}55%{opacity:.85}100%{opacity:0}}
@@ -187,16 +187,20 @@
       const c = new (window.AudioContext || window.webkitAudioContext)(), o = c.createOscillator(), g = c.createGain(), t = c.currentTime;
       o.type = "sawtooth"; o.connect(g); g.connect(c.destination);
       o.frequency.setValueAtTime(sube ? 50 : 260, t); o.frequency.exponentialRampToValueAtTime(sube ? 420 : 28, t + (sube ? .7 : 1.7));
-      g.gain.setValueAtTime(.09, t); g.gain.exponentialRampToValueAtTime(.0008, t + (sube ? .85 : 1.9)); o.start(t); o.stop(t + 2); setTimeout(() => c.close(), 2300);
+      g.gain.setValueAtTime(sube ? .09 : .045, t); g.gain.exponentialRampToValueAtTime(.0008, t + (sube ? .85 : 1.9)); o.start(t); o.stop(t + 2); setTimeout(() => c.close(), 2300);
     } catch (e) { }
   }
-  // El apagón: la luz parpadea y se va, sale Fort, alguien pide que vuelva y se enciende todo de golpe
+  // El apagón: la luz falla mientras se oye a Fort («Opa, opa, ¿qué hiciste?»), se va del todo y, ya a oscuras, sale él («Mamá, cortaste toda la luz»);
+  // alguien de casa pide que vuelva y se enciende todo de golpe
   async function apagon(a, m) {
+    const opa = new Audio("publi/apagon_opa.mp3"); opa.preload = "auto";
+    await Promise.race([new Promise(r => { opa.oncanplaythrough = opa.onerror = r; }), sleep(1500)]); if (a.cortada) return true;   // cargado antes de empezar, para que vaya a la vez que los parpadeos
     const d = document.createElement("div"); d.id = "apagon"; document.body.appendChild(d);
-    a.limpia = () => { d.classList.add("luz"); setTimeout(() => d.remove(), 900); };
+    a.limpia = () => { opa.pause(); d.classList.add("luz"); setTimeout(() => d.remove(), 900); };
     const media = precarga(m), f = eligeFrase("apagon", MEMEX.apagon);
-    duck(true); ruidoLuz(false); await sleep(2300); if (a.cortada) return true;
-    await playMeme(m, { gr: 1, lb: "¿QUIÉN HA APAGADO LA LUZ?", media }); if (a.cortada) return true;
+    duck(true); sinCara(); ruidoLuz(false); await sleep(350); if (a.cortada) return true;
+    opa.play().catch(() => { }); await sleep(2050); if (a.cortada) return true;
+    await playMeme(m, { gr: 1, lb: "MAMÁ, ¡CORTASTE TODA LA LUZ!", media }); if (a.cortada) return true;
     duck(true); await sleep(350); if (a.cortada) return true;
     if (f) d.textContent = f.t; await dice("apagon", f); if (a.cortada) return true;
     d.textContent = ""; a.limpia(); a.limpia = null; ruidoLuz(true); await sleep(700); duck(false);
