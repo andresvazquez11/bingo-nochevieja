@@ -237,7 +237,8 @@
     const go = u => { if (tk !== musTok) return; try { const a = new Audio(u); a.volume = 0.4; musA = a; window.FX_MUSLOW = false; window.FX_MUSON = true; a.play().catch(() => { }); } catch (e) { } };
     if (window.MusicaLocal) window.MusicaLocal.url(id).then(u => go(u || norm), () => go(norm)); else go(norm);
   }
-  function cineSetup(n) {                                              // elige escena, pasa las caras y fotos del bingo
+  let cineNum = 1;
+  function cineSetup(n) { cineNum = n;                                             // elige escena, pasa las caras y fotos del bingo
     const esc = window.FX_CINE_ESC || "auto"; let id = esc;
     if (esc === "auto" || !cineI.ids.includes(esc)) {
       // Baraja: no se repite ninguna escena hasta que han salido todas. Se recuerda entre partidas.
@@ -336,10 +337,13 @@
     cx.restore();
   }
 
+  // Si una escena falla, esa bola se ve con el número normal y la siguiente vuelve a tener película (solo se apagan tras 3 fallos).
+  let cineErr = 0;
+  function cineFallo(e) { console.warn("[cine] fallo en la escena " + window.__fxEsc, e); cineOn = false; if (++cineErr > 2) cineSlow = true; initDrum(cineNum); root.classList.remove("cine"); if (cineCv) cineCv.style.display = "none"; capEl.className = "fx-cap"; ball.classList.add("enter", "alive"); inEl.classList.add("shown"); }
   function loop(ts) {
-    const t = ts - t0; cx.clearRect(0, 0, W, H);
+    const t = Math.max(0, ts - t0); cx.clearRect(0, 0, W, H);      // el primer fotograma puede llegar unas milésimas antes de t0
     if (cineOn && cineI) {
-      try { cineI.seek(Math.min(t / 1000, cineI.duration)); const c = cineI.caption(t / 1000), k = c ? c.t : ""; if (k !== capKey) { capKey = k; capEl.textContent = k; capEl.className = "fx-cap" + (c && c.c ? " " + c.c : "") + (k ? " on" : ""); } } catch (e) { cineOn = false; cineSlow = true; }
+      try { cineI.seek(Math.min(t / 1000, cineI.duration)); const c = cineI.caption(t / 1000), k = c ? c.t : ""; if (k !== capKey) { capKey = k; capEl.textContent = k; capEl.className = "fx-cap" + (c && c.c ? " " + c.c : "") + (k ? " on" : ""); } } catch (e) { cineFallo(e); }
       if (t > 1200 && t < 3000) { cineAcc += ts - (cineLast || ts); cineN++; cineLast = ts; if (t > 2900 && cineN && cineAcc / cineN > 55) { cineSlow = true; console.warn("[cine] equipo lento: vuelvo a la animación clásica"); } } else cineLast = ts;
     } else if (!quick) drawDrum(t);
     if (style === "waves") {
