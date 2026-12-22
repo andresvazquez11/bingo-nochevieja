@@ -1,0 +1,1 @@
+window.INVITADOS_X=[];

@@ -223,7 +223,11 @@ const MARILO={
     {k:"real_robado",t:"O me han robado el coche o no me acuerdo. Tío, mi coche no está.",w:1},
     {k:"real_pistaroja",t:"Vamos cuesta abajo y sin freno, como si fuéramos con los esquís, como por una pista roja.",w:1},
     {k:"real_miedo",t:"Mira que a mí me gusta esquiar, pero me da miedo todo. Me da miedo todo, hasta esquiar.",w:1},
-    {k:"real_hueco",t:"Ay, por favor, que he visto un hueco aquí y digo: me han quitado el coche.",w:1}
+    {k:"real_hueco",t:"Ay, por favor, que he visto un hueco aquí y digo: me han quitado el coche.",w:1},
+    {k:"real_quenumero",t:"¿Qué puta mierda número es ese?",w:1,p:1},   // p:1 = lleva palabrota (no sale con «modo peques»)
+    {k:"real_mecago",t:"Me cago en todo.",w:1,p:1},
+    {k:"real_esenumero",t:"¿Ese número qué es?",w:1},
+    {k:"real_gordo",t:"Han estado todo el rato saliendo noventas, ochentas… o sea, números altos. Y ahora el gordo ya salió.",w:1}
   ],
   berta:[   // Berta es la hija de Mariló y Tomy: lo dice Mariló (ma) o Tomy (to)
     {a:"ma",k:"fam_berta_0",t:"Berta, hija mía, tacha, que tu madre se lo juega todo a este cartón."},
@@ -350,9 +354,9 @@ Object.assign(INVITADOS,{
     "En este bingo, como en las fotos, yo salgo siempre destrozado.",
     "Esto lo digo sin compromiso ninguno: ojo con el número que viene.",
     "David por aquí. Si ganáis, que sea con la foto bien hecha.",
-    "Un bingo es como un triatlón: hay que saber guardar fuerzas para el final.",
-    "Yo hago triatlones, pero tachar sin equivocarse es lo que de verdad cansa.",
-    "Si el bingo fuera un triatlón, yo ya habría salido del agua y vosotros todavía estaríais en el vestuario.",
+    "Un bingo es como una carrera de montaña: hay que saber guardar fuerzas para la última subida.",
+    "Yo corro trail por el monte, pero tachar sin equivocarse es lo que de verdad cansa.",
+    "Si el bingo fuera una carrera de trail, yo ya estaría en la cumbre y vosotros todavía atándoos las zapatillas.",
     "Ritmo constante, respiración tranquila y a tachar: así se gana en meta.",
     "Una línea es el kilómetro diez. El bingo es la meta."],
    reales:[{k:"real_foto",t:"La foto es de las pocas que salgo bien. De las poquillas que salgo bien, porque las demás salgo destrozado perdido."},
@@ -401,7 +405,7 @@ INVITADOS.piques.push(
   ["ar","Benicio, ¿qué efectos tiene tu proyecto?","bn","Este es de arcoíris, este es el de fuego.","real_arcoiris"],
   ["ma","Pepe, ¿qué música ponemos?","pe","Rock, Marilo, rock del bueno. A-Ce-De-Ce a todo volumen."],
   ["ar","Bea, pon orden en la clase, por favor.","be","A ver, niños, silencio, que va a salir el siguiente número."],
-  ["ma","David, ¿qué tal el entreno?","da","Hoy toca nadar, correr y pedalear. Y luego bingo, que es el descanso del guerrero."],
+  ["ma","David, ¿qué tal el entreno?","da","Hoy tocaba monte: subir, bajar y barro hasta las orejas. Y luego bingo, que es el descanso del guerrero."],
   ["ar","Pepe, ¿tu canción favorita para cantar bingo?","pe","Cualquiera de A-Ce-De-Ce, que con eso se canta hasta la línea."],
   ["ma","Pepe, ¿qué música escuchabas de joven?","pe","Rock, Marilo: Barón Rojo, Leño y los A-Ce-De-Ce de siempre."],
   ["ar","Pepe, ¿cómo se jugaba antes al bingo?","pe","Con pesetas, con garbanzos en el cartón y con el transistor de fondo."]);
@@ -440,4 +444,20 @@ function catalogoMixP(){ const out=[];
   for(const [c,[q,t]] of Object.entries(MIXP.milestone)) out.push({acc:q,key:"mx_hito"+c,text:t});
   return out; }
 
-if(typeof module!=="undefined") module.exports={words,cantoresDe,catalogoCantores,catalogoMixP,MIXP,VOCES_NUEVAS,CANTORES_TXT,nick,ballText,andaluz,spokenText,P,catalogo,MARILO,catalogoMarilo,INVITADOS,catalogoInvitados,GENERO,RECORTES,NAMED_F,generoDe,namedOk,namedText};
+/* ===== Invitados que se dan de alta desde la página (viaje, amigos…). Frases neutras: sirven para cualquiera. gusto = afición (opcional). ===== */
+function frasesInvitado(x){
+  const n=x.n, g=(x.gusto||"").replace(/[.!?]+$/,"");
+  const gen=x.nino?[
+    `¡Hola, aquí ${n}, y hoy gano yo!`,"¡Casi! Tenía el de al lado.","¿Cuánto falta para que alguien cante bingo?","Me faltan poquitos, pero no digo cuántos.",
+    "Mamá, papá, dejad de hablar y tachad.","¡Que salga el mío, que salga el mío!","Si gano, elijo yo el postre.","Yo no hago trampas. Bueno, hoy no."
+  ]:[
+    `Buenas, aquí ${n}. Vengo a pasarlo bien, pero sobre todo a ganar.`,"¿Quién mezcla estas bolas? Porque a mí no me toca ni una.","Me falta uno. Bueno, uno y cinco más.",
+    "Que nadie cante bingo todavía, que estoy remontando.","Yo ese número lo tenía en el cartón de la partida anterior.","Una consulta: ¿se puede cambiar de cartón a mitad de partida?",
+    "Si canto línea, invito yo. Si no, invitáis vosotros.","Menos hablar y más bolas, que se nos hace de día."
+  ];
+  if(g) gen.push(x.nino?`A mí lo que más me gusta es ${g}. Y ganar al bingo.`:`Yo de ${g} sé un rato. De bingo, lo justo para dar guerra.`);
+  return { gen, linea:x.nino?"¡Línea! ¡Han cantado línea!":"¡Línea! Atentos, que esto se pone serio.", bingo:x.nino?"¡Bingo, bingo, bingo!":"¡Bingo! Un aplauso, y que conste que me alegro. Un poco." };
+}
+const cantaInvitado=(x,n)=>x.nino?`¡El ${words(n)}!`:(n%2?`El ${words(n)}.`:`Y ahora, el ${words(n)}.`);
+
+if(typeof module!=="undefined") module.exports={frasesInvitado,cantaInvitado,words,cantoresDe,catalogoCantores,catalogoMixP,MIXP,VOCES_NUEVAS,CANTORES_TXT,nick,ballText,andaluz,spokenText,P,catalogo,MARILO,catalogoMarilo,INVITADOS,catalogoInvitados,GENERO,RECORTES,NAMED_F,generoDe,namedOk,namedText};

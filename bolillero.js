@@ -70,7 +70,7 @@
 
     function size() {
       const rc = cv.getBoundingClientRect(); dpr = Math.min(2, window.devicePixelRatio || 1);
-      W = Math.max(260, rc.width || 600); H = Math.max(150, rc.height || 190);
+      W = Math.max(260, rc.width || 600); H = Math.max(90, rc.height || 190);
       cv.width = W * dpr; cv.height = H * dpr; c.setTransform(dpr, 0, 0, dpr, 0, 0);
       r = Math.max(15, Math.min(24, H * 0.12)); cageR = Math.min(44, H * 0.22); cageX = cageR + 26; cageY = cageR + 10;
       baseY = H - r - 16; max = Math.max(3, Math.floor((W - cageX - r - 14) / (2 * r + gap)) + 1);

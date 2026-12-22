@@ -222,7 +222,7 @@
     if (cineP || cineSlow) return cineP;
     try {
       build(); const c = document.createElement("canvas"); c.className = "cinecv"; root.insertBefore(c, root.firstChild); cineCv = c;
-      cineP = import("./cine/cine.js?v=20261211b").then(m => { cineI = m.createCine(c, { width: innerWidth, height: innerHeight, bars: 0, pixelRatio: 1, number: 34 }); cineI.warm(); return cineI; })
+      cineP = import("./cine/cine.js?v=20261222c").then(m => { cineI = m.createCine(c, { width: innerWidth, height: innerHeight, bars: 0, pixelRatio: 1, number: 34 }); cineI.warm(); return cineI; })
         .catch(e => { cineP = null; cineI = null; if (cineCv) { cineCv.remove(); cineCv = null; } console.warn("[cine]", e); });
     } catch (e) { console.warn("[cine]", e); }
     return cineP;
@@ -240,7 +240,7 @@
   function cineSetup(n) {                                              // elige escena, pasa las caras y fotos del bingo
     const esc = window.FX_CINE_ESC || "auto"; let id = esc;
     if (esc === "auto" || !cineI.ids.includes(esc)) {
-      const pool = []; cineI.ids.forEach(k => { const w = k === "bombo" ? 2 : 3; if (!cineHist.slice(-2).includes(k)) for (let i = 0; i < w; i++) pool.push(k); });
+      const pool = []; const li = cineI.listas && cineI.listas.size > 3 ? cineI.ids.filter(k => cineI.listas.has(k)) : cineI.ids; li.forEach(k => { const w = k === "bombo" ? 2 : 3; if (!cineHist.slice(-2).includes(k)) for (let i = 0; i < w; i++) pool.push(k); });
       id = pool[Math.floor(Math.random() * pool.length)] || "bombo";
     }
     cineHist.push(id); if (cineHist.length > 6) cineHist.shift();
