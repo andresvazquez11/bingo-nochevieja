@@ -1,0 +1,147 @@
+/* Dos bingos en la misma página: «Nochevieja» y «Padres Panas».
+   - Cada uno guarda aparte su partida, sus jugadores y sus ajustes: al cambiar, lo del otro se aparta entero («guardado.<bingo>») y vuelve igual.
+   - Lo de los Panas (guion, voces nuevas, fotos) NO está aquí. En el Mac sale de panas-guion.js y panas-audios.js; en la web, de panas/*.bin, cifrado:
+     sin la clave no se puede leer (AES-GCM, la clave sale de la contraseña con PBKDF2). Lo prepara cifrar-panas.mjs.
+   - Las frases nuevas usan de nombre de audio pn_<huella de quién+texto>: si cambia el texto, cambia el audio. Las que aún no están grabadas salen escritas, sin voz robótica. */
+"use strict";
+(function (raiz) {
+  const huella = s => { let a = 0xdeadbeef, b = 0x41c6ce57; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); }
+    a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+    return (b >>> 0).toString(16).padStart(8, "0") + (a >>> 0).toString(16).padStart(8, "0"); };
+  const trozos = s => s.split("|").map(l => ({ q: l.slice(0, 2), t: l.slice(3) }));
+
+  // Mezcla el guion de los Panas con el de siempre. D = datos.js, R = relato-guion.js (se modifican). Devuelve las frases nuevas y cómo encontrar cada audio.
+  function construye(PN, D, R) {
+    const V = new Set(PN.ROSTER.map(r => r[0])), veto = new RegExp(PN.FUERA.texto, "i"), vale = s => trozos(s).every(l => V.has(l.q) && !veto.test(l.t));
+    const viejas = new Map(), nuevas = new Map();
+    R.catalogoRelato(D.MARILO.nombresAudio).forEach(x => viejas.set(x.acc + "|" + x.text, x.key));
+    const mete = s => trozos(s).forEach(l => { const k = l.q + "|" + l.t; if (!viejas.has(k)) nuevas.set(k, "pn_" + huella(k)); });
+    const pon = (L, N) => { L.length = 0; L.push(...N); N.forEach(mete); };
+    const cambia = (O, N) => { Object.keys(O).forEach(k => delete O[k]); Object.assign(O, N); };
+    const T = {}; for (const [id, t] of Object.entries(PN.TRAMAS)) { T["pn" + id] = t; [t.inicio, ...t.caps, t.linea, t.resumen, t.final, ...Object.values(t.pasa), ...t.meme].forEach(mete); } cambia(R.RL_TRAMAS, T);
+    const pel = {}; for (const [id, L] of Object.entries(R.RL_PELIS)) { if (PN.FUERA.pelis.includes(id)) continue; const [c, r] = PN.PELIS[id] || [], u = L[L.length - 1];
+      pel[id] = [...L.slice(0, -1).filter(vale), ...(c ? [c] : []), ...(r ? [r] : vale(u) ? [u] : [])]; pel[id].forEach(mete); } cambia(R.RL_PELIS, pel);
+    const junta = (O, N) => { const X = {}; for (const k of new Set([...Object.keys(O), ...Object.keys(N)])) { const L = [...(O[k] || []).filter(vale), ...(N[k] || [])]; if (L.length) X[k] = L; L.forEach(mete); } cambia(O, X); };
+    junta(R.RL_BOLAS, PN.BOLAS); junta(R.RL_MEMES, PN.MEMES);
+    pon(R.RL_CHISTES, [...R.RL_CHISTES.filter(vale), ...PN.CHISTES, ...Object.values(PN.MOTES)]);
+    pon(R.RL_SUELTAS, [...R.RL_SUELTAS.filter(vale), ...Object.entries(PN.LINEAS).flatMap(([q, L]) => L.map(t => q + ":" + t)), ...(PN.RECORTES || [])]);
+    const par = s => { mete(s); const l = trozos(s)[0]; return [l.q, l.t]; };
+    for (const [g, L] of Object.entries(PN.FIJAS)) D.MIXP[g].push(...L.map(par));
+    for (const [c, s] of Object.entries(PN.HITOS)) D.MIXP.milestone[c] = par(s);
+    for (const x of Object.values(D.MEMEX)) x.f.forEach(f => { if (veto.test(f[1])) f[0] = "pe"; });      // «pe» no juega aquí: esa frase no sale
+    for (const [c, s] of Object.entries(PN.MEMEX)) D.MEMEX[c].f.push(par(s));
+    for (const [q, n, slug, g] of PN.ROSTER) { R.RL_QUIEN[q] = slug; if (!D.MARILO.nombresAudio[slug]) { D.MARILO.nombresAudio[slug] = n;
+      if (!D.GENERO.f.includes(slug) && !D.GENERO.m.includes(slug)) D.GENERO[/f/.test(g || "") ? "f" : "m"].push(slug);
+      D.MARILO.nombres.forEach(t => mete("ma:" + t.replace("{n}", n))); R.RL_NOMBRES.filter(x => V.has(x[0])).forEach(([v, t]) => mete(v + ":" + t.replace("{n}", n))); } }
+    return { V, veto, viejas, nuevas, clave: (q, t, k) => nuevas.get(q + "|" + t) || viejas.get(q + "|" + t) || k };
+  }
+  if (typeof module !== "undefined") { module.exports = { construye, huella }; return; }
+
+  /* ---------- a partir de aquí, solo en el navegador ---------- */
+  const LS = localStorage, lee = k => { try { return JSON.parse(LS.getItem(k)); } catch (e) { return null; } };
+  const NOMBRE = { nochevieja: "Nochevieja", panas: "Padres Panas" };
+  let modo = LS.getItem("modo.bingo") === "panas" ? "panas" : "nochevieja", audios = new Set(raiz.PANAS_AUDIOS || []), paq = null, X = null;
+  const b64 = { a: u => btoa(String.fromCharCode(...new Uint8Array(u))), de: s => Uint8Array.from(atob(s), c => c.charCodeAt(0)) };
+
+  // En la web: lo descifrado se queda en este navegador para arrancar sin esperar
+  if (!raiz.PN) { paq = lee("panas.paquete"); if (paq) try { (0, eval)(paq.guion); audios = new Set(paq.audios); } catch (e) { paq = null; } }
+  if (modo === "panas" && !raiz.PN) modo = "falta";                    // está elegido, pero aquí no hay clave: se pide más abajo
+
+  // Aparta todo lo del bingo actual y trae lo del otro. Si algo falla (sin sitio), no se toca nada.
+  const COMUN = ["bingo.tele"], NO_COPIAR = ["called", "relato", "reparto", "plan", "fotosUsadas", "cineCola", "cineHist", "players", "grupos", "grupoAct", "marcador", "mmFrase", "liveId", "fxCola", "publiOrden", "nombresGen", "favSel", "favTxt"].map(k => "bingo." + k);
+  const propias = () => Object.keys(LS).filter(k => k.startsWith("bingo.") && !COMUN.includes(k));
+  function cambia(a) {
+    const de = LS.getItem("modo.bingo") === "panas" ? "panas" : "nochevieja"; if (a === de) return location.reload();
+    const foto = {}; propias().forEach(k => foto[k] = LS.getItem(k)); let otra = lee("guardado." + a);
+    if (!otra) { otra = {}; if (a === "panas") { for (const k in foto) if (!NO_COPIAR.includes(k)) otra[k] = foto[k];          // la primera vez, con los mismos ajustes de sonido, ritmo…
+      Object.assign(otra, { "bingo.acc": '"mix"', "bingo.persModo": '"eleccion"', "bingo.marilo": "true", "bingo.invOn": "true", "bingo.relOn": "true", "bingo.bromasOn": "true", "bingo.players": JSON.stringify(raiz.PN.ROSTER.map(r => r[1]).join(", ")) }); } }
+    const J = JSON.stringify(foto);
+    try { LS.setItem("guardado." + de, J); if (LS.getItem("guardado." + de) !== J) throw 0; } catch (e) { alert("No hay sitio en el navegador para guardar el otro bingo. No he cambiado nada."); return; }
+    try { propias().forEach(k => LS.removeItem(k)); for (const k in otra) LS.setItem(k, otra[k]); LS.setItem("modo.bingo", a); LS.removeItem("guardado." + a); }
+    catch (e) { propias().forEach(k => LS.removeItem(k)); for (const k in foto) LS.setItem(k, foto[k]); LS.setItem("modo.bingo", de); alert("No se ha podido cambiar de bingo. Todo sigue como estaba."); return; }
+    Storage.prototype.setItem = () => { };                              // nada de lo que quede en marcha escribe ya en el bingo nuevo
+    location.reload();
+  }
+
+  const on = modo === "panas";
+
+  /* ---- cifrado (web) ---- */
+  let llave = null; const sal = async () => (await fetch("panas/sal.json?t=" + Date.now(), { cache: "no-store" })).json();
+  const abre = async (k, buf) => { const u = new Uint8Array(buf); return crypto.subtle.decrypt({ name: "AES-GCM", iv: u.slice(0, 12) }, k, u.slice(12)); };
+  const llaveDe = async (clave, s) => { const m = await crypto.subtle.importKey("raw", new TextEncoder().encode(clave.normalize("NFC").trim().toLowerCase().replace(/\s+/g, " ")), "PBKDF2", false, ["deriveKey"]);
+    return crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64.de(s.sal), iterations: s.vueltas, hash: "SHA-256" }, m, { name: "AES-GCM", length: 256 }, true, ["decrypt"]); };
+  const guardada = async () => llave || (LS.getItem("panas.k") ? llave = await crypto.subtle.importKey("raw", b64.de(LS.getItem("panas.k")), "AES-GCM", true, ["decrypt"]) : null);
+  async function trae(k, s) { const r = await fetch("panas/paquete.bin?v=" + s.v); if (!r.ok) throw new Error("red"); const t = new TextDecoder().decode(await abre(k, await r.arrayBuffer())); const p = JSON.parse(t); p.v = s.v; LS.setItem("panas.paquete", JSON.stringify(p)); return p; }
+  async function entra(clave) {      // «mal» = clave equivocada; «red» = no hay conexión o no está publicado
+    let s, k; try { s = await sal(); } catch (e) { return "red"; }
+    k = await llaveDe(clave, s); let p; try { p = await trae(k, s); } catch (e) { return e.message === "red" || e instanceof TypeError ? "red" : "mal"; }
+    LS.setItem("panas.k", b64.a(await crypto.subtle.exportKey("raw", k))); llave = k; (0, eval)(p.guion); paq = p; return "ok";
+  }
+  const cache = new Map();
+  function archivo(ruta) {           // ruta → dirección que se puede poner en un <audio> o <img>
+    if (!paq) return Promise.resolve(ruta); if (cache.has(ruta)) return cache.get(ruta);
+    const P = (async () => { const f = paq.archivos[ruta], k = await guardada(); const r = await fetch("panas/" + f + ".bin"); if (!r.ok) throw new Error("red");
+      return URL.createObjectURL(new Blob([await abre(k, await r.arrayBuffer())], { type: /mp3$/.test(ruta) ? "audio/mpeg" : /mp4$/.test(ruta) ? "video/mp4" : "image/jpeg" })); })();
+    cache.set(ruta, P); P.catch(() => cache.delete(ruta)); return P;
+  }
+
+  /* ---- la foto de quien se nombra, encima de la cara del que habla ---- */
+  let caja = null, cajaT = 0; const vez = {};
+  async function menciona(t) {
+    const c = on && (raiz.PN.CARTAS || []).map(c => [t.search(new RegExp(c.re)), c]).filter(x => x[0] >= 0).sort((a, b) => a[0] - b[0]).map(x => x[1])[0]; if (!c || (caja && caja.dataset.n === c.n)) return;
+    const i = vez[c.n] = (vez[c.n] === undefined ? -1 : vez[c.n]) + 1; let u; try { u = await archivo(c.f[i % c.f.length]); } catch (e) { return; }
+    if (caja) caja.remove(); clearTimeout(cajaT); const d = caja = document.createElement("div"); d.dataset.n = c.n; d.className = "pnCarta";
+    d.innerHTML = `<style>.pnCarta{position:fixed;right:2.2vmin;bottom:27vmin;z-index:99989;width:24vmin;min-width:120px;background:#fff;color:#1c1030;padding:1vmin 1vmin 1.2vmin;border-radius:1.2vmin;box-shadow:0 1.4vmin 4vmin #000b;text-align:center;pointer-events:none;rotate:3deg;opacity:0;translate:0 3vmin;transition:opacity .3s,translate .35s cubic-bezier(.2,.8,.2,1)}.pnCarta.on{opacity:1;translate:none}.pnCarta img{width:100%;display:block;border-radius:.6vmin}.pnCarta b{display:block;font:800 max(3vmin,18px)/1.2 var(--f-display,system-ui);margin-top:.6vmin}.pnCarta span{display:block;font:600 max(1.9vmin,13px)/1.25 system-ui}@media(prefers-reduced-motion:reduce){.pnCarta{transition:opacity .3s;translate:none}}</style><img alt=""><b></b><span></span>`;
+    const im = d.querySelector("img"); d.querySelector("b").textContent = c.n; d.querySelector("span").textContent = c.s[i % c.s.length]; im.onerror = () => { d.remove(); if (caja === d) caja = null; };
+    im.onload = () => { document.body.appendChild(d); requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add("on"))); cajaT = setTimeout(() => { d.classList.remove("on"); setTimeout(() => { d.remove(); if (caja === d) caja = null; }, 400); }, 5500); }; im.src = u;
+  }
+
+  /* ---- elegir bingo ---- */
+  function elegir(falta) {
+    if (document.getElementById("pnSel")) return; const d = document.createElement("div"); d.id = "pnSel"; d.setAttribute("role", "dialog"); d.setAttribute("aria-label", "¿Qué bingo jugamos?");
+    d.innerHTML = `<style>#pnSel{position:fixed;inset:0;z-index:99997;background:#0b0618f2;display:flex;align-items:center;justify-content:center;font-family:var(--f-display,system-ui,sans-serif);color:#fff;padding:20px}#pnSel>div{width:min(860px,94vw);text-align:center}#pnSel h2{font-size:clamp(26px,4vw,46px);margin:0 0 24px}
+#pnSel .op{display:grid;grid-template-columns:1fr 1fr;gap:20px}#pnSel .op button{padding:34px 16px;font-size:clamp(20px,2.6vw,32px);border-radius:22px;border:3px solid transparent;color:#fff;cursor:pointer;line-height:1.25}#pnSel .op button b{display:block;font-size:2.1em;line-height:1.2}#pnSel .n{background:#4b2a9c}#pnSel .p{background:#0a6f8f}#pnSel .op button.ya{border-color:#ffd24a}
+#pnSel form{margin-top:24px}#pnSel input{font:600 22px system-ui;padding:12px 16px;border-radius:12px;border:0;width:min(420px,80vw)}#pnSel form button,#pnSel .x{font:700 20px system-ui;padding:12px 22px;border-radius:12px;border:0;margin:10px;cursor:pointer;background:#ffd24a;color:#1c1030}#pnSel .x{background:#ffffff22;color:#fff;margin-top:26px}#pnSel p{font:500 19px/1.4 system-ui;min-height:1.4em;margin:12px 0 0}@media(max-width:560px){#pnSel .op{grid-template-columns:1fr}}</style>
+<div><h2>¿Qué bingo jugamos?</h2><div class="op"><button type="button" class="n"><b>🎆</b>Nochevieja</button><button type="button" class="p"><b>🏊</b>Padres Panas</button></div><form hidden><label for="pnClave" style="display:block;font:600 20px system-ui;margin-bottom:8px">Clave del grupo</label><input id="pnClave" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"><button>Entrar</button></form><p role="status"></p><button type="button" class="x">Seguir como estaba</button></div>`;
+    document.body.appendChild(d); const q = s => d.querySelector(s), f = q("form"), msg = q("p"), pide = () => { f.hidden = false; q("input").focus(); };
+    q(modo === "nochevieja" ? ".n" : ".p").classList.add("ya");
+    q(".n").onclick = () => modo === "nochevieja" ? d.remove() : cambia("nochevieja");
+    q(".p").onclick = () => modo === "panas" ? d.remove() : raiz.PN ? cambia("panas") : pide();
+    f.onsubmit = async e => { e.preventDefault(); const b = f.querySelector("button"); b.disabled = true; msg.textContent = "Abriendo…"; const r = await entra(q("input").value).catch(() => "red"); b.disabled = false;
+      if (r === "ok") return cambia("panas"); msg.textContent = r === "mal" ? "Esa clave no es. Prueba otra vez." : "No se puede abrir ahora. Revisa la conexión a internet."; q("input").select(); };
+    const x = q(".x"); if (falta) { x.hidden = true; pide(); } else x.onclick = () => d.remove(); d.addEventListener("keydown", e => { if (e.key === "Escape" && !falta) d.remove(); e.stopPropagation(); }); if (!falta) q(".ya").focus();
+  }
+
+  const api = raiz.PANAS = { on, elegir, cambia, archivo,
+    clave: (q, t, k) => X ? X.clave(q, t, k) : k,
+    // null = como siempre · "" = aún sin grabar (solo texto) · promesa = audio cifrado
+    audio: (q, k) => !X || !/^pn_/.test(k || "") ? null : !audios.has(q + "/" + k) ? "" : paq ? archivo(`audio/${q}/${k}.mp3`) : null,
+    menciona, cerrada: t => !!paq && /fotos\/panas\/|blob:/.test(t),      // no se manda a los móviles: no tienen la clave
+    lectura: t => 900 + t.length * 58 };
+  if (on) {
+    X = construye(raiz.PN, { MARILO, MIXP, MEMEX, GENERO }, { RL_TRAMAS, RL_PELIS, RL_BOLAS, RL_MEMES, RL_CHISTES, RL_SUELTAS, RL_NOMBRES, RL_QUIEN, catalogoRelato });
+    raiz.PN.ROSTER.forEach(r => { if (/m/.test(r[3] || "") && !MENORES.includes(r[2])) MENORES.push(r[2]); }); raiz.PANAS_SIN = raiz.PN.FUERA.pelis; document.title = raiz.PN.titulo;
+    if (paq) sal().then(async s => { if (s.v !== paq.v) { await trae(await guardada(), s); if (!running && !S.called.length) location.reload(); } }).catch(() => { });      // hay algo nuevo publicado
+  }
+  // Tras invitados.js y las fotos, antes de la página: quién juega, qué caras y qué fotos
+  api.antes = () => { if (!on) return; const L = raiz.PN.ROSTER, fuera = new Set(raiz.PN.FUERA.voces);
+    FAMILIA_V.length = 0; FAMILIA_V.push(...L.map(r => [r[0], r[1]]));
+    const g0 = () => store.get("grupos", {}); Grupos.act = () => "familia"; Grupos.todos = () => { const o = Object.assign({ v: {} }, g0().familia, { n: "Padres Panas", ic: "🏊" }); o.v = Object.assign({}, o.v); fuera.forEach(q => o.v[q] = false); return { familia: o }; };
+    INVX.length = 0; raiz.FOTOS = (raiz.PN.FOTOS || []).filter(f => !paq || !f.mac);
+    if (raiz.PN.CARAS) { raiz.CARAS_ALL.push(...raiz.PN.CARAS.map(c => ({ u: c.u, g: c.g }))); const nom = lee("bingo.carasNom") || {}; let n = 0; raiz.PN.CARAS.forEach(c => { if (!nom[c.u]) { nom[c.u] = c.n; n = 1; } }); if (n) LS.setItem("bingo.carasNom", JSON.stringify(nom)); }
+    if (paq) { const d = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, "src");      // las imágenes cifradas se abren solas al ponerlas
+      Object.defineProperty(HTMLImageElement.prototype, "src", { configurable: true, enumerable: true, get() { return d.get.call(this); }, set(v) { const s = String(v); this._pn = s; if (!/^fotos\/panas\//.test(s)) return d.set.call(this, v);
+        archivo(s).then(u => { if (this._pn === s) d.set.call(this, u); }).catch(() => { if (this._pn === s) this.dispatchEvent(new Event("error")); }); } }); }
+    carasFuera = () => { const nom = store.get("carasNom", {}), si = new Set(L.filter(r => vOn(r[0])).map(r => r[2])); return new Set((raiz.CARAS_ALL || []).filter(c => { const s = nom[c.u] ? slugAudio(nom[c.u]).replace("@", "") : ""; return !si.has(s); }).map(c => c.u)); }; };
+  // Después de la página
+  api.listo = () => {
+    const h = document.querySelector("header h1"); if (h) { const t = [...h.childNodes].find(n => n.nodeType === 3); if (on && t) t.textContent = raiz.PN.titulo; h.style.cursor = "pointer"; h.tabIndex = 0; h.setAttribute("role", "button"); h.title = "Cambiar de bingo: Nochevieja o Padres Panas"; h.onclick = () => elegir(); h.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); elegir(); } }; }
+    const b = document.getElementById("btnCambiaBingo"); if (b) { b.textContent = "🎲 Cambiar de bingo (ahora: " + (on ? NOMBRE.panas : NOMBRE.nochevieja) + ")"; b.onclick = () => { document.getElementById("ajX").click(); elegir(); }; }
+    if (modo === "falta") { elegir(true); return; } if (!on) return;
+    raiz.PN.ROSTER.forEach(([q, n, s]) => { if (!HABLA[q]) HABLA[q] = { n, k: [s] }; HABLA_CANON[q] = s; NOM_VOZ[q] = n; if (!NOMBRES_AUDIO.includes(s)) NOMBRES_AUDIO.push(s); });
+    document.getElementById("accSel").style.display = "none";           // aquí siempre hablamos nosotros
+    const E = Reparto.elige, txt = x => x == null ? [] : x.ls ? x.ls.map(l => l.t) : Array.isArray(x) && x[0] && x[0].t ? x.map(l => l.t) : x.p4 ? [x.p4[1], x.p4[3]] : [x.t || x.rn || ""];
+    Reparto.elige = (L, c, p) => { const F = (L || []).filter(x => !txt(x).some(t => X.veto.test(String(t)))); return E(F.length ? F : L, c, p); };
+    syncCaras(); pintaRoster();
+  };
+})(typeof window !== "undefined" ? window : globalThis);

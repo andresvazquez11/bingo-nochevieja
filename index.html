@@ -155,6 +155,7 @@
 <div id="ajVelo"></div>
 <aside id="ajustes" aria-label="Ajustes" tabindex="-1">
   <div class="aj-cab"><h2>Ajustes</h2><button class="sec" id="btnEstilo" type="button" title="Cambiar entre estilo Fiesta y Gala" onclick="cambiarEstilo()">🎨 Estilo</button><button class="sec" id="ajX" type="button">Cerrar</button></div>
+      <button class="sec" id="btnCambiaBingo" type="button">🎲 Cambiar de bingo</button>
       <button class="sec" id="btnTele" type="button">📺 Ajustar a la tele (si se cortan los bordes)</button>
 
       <details class="pers" data-k="pers" open>
@@ -329,19 +330,21 @@
 <script src="qrcode.js"></script>
 <script src="datos.js?v=20261222h"></script>
 <script src="relato-guion.js?v=20261223b"></script>
+<script>if(location.protocol==="http:")document.write('<script src="panas-guion.js?v=20261223a"><\/script><script src="panas-fotos.js?t='+Date.now()+'"><\/script><script src="panas-audios.js?t='+Date.now()+'"><\/script>')</script>
+<script src="panas.js?v=20261223a"></script>
 <script src="invitados/lista.js"></script>
 <script src="invitados.js?v=20261223a"></script>
 <script src="bolillero.js?v=20261222a"></script>
 <script type="importmap">{"imports":{"three":"./lib/three/three.module.js","three/addons/":"./lib/three/addons/"}}</script>
 <script src="bolahistorias.js?v=20261223a"></script>
-<script src="efectos.js?v=20261223a"></script>
+<script src="efectos.js?v=20261223b"></script>
 <script src="memesfx.js?v=20261222d"></script>
 <script src="publi.js?v=20261223b"></script>
 <script src="marcador.js?v=20261212a"></script>
 <script src="musica-local.js?v=20261212a"></script>
 <script src="fotos/lista.js"></script>
 <script src="fotos/caras.js"></script>
-<script>window.CARAS_ALL=(window.CARAS||[]).slice();</script>
+<script>window.CARAS_ALL=(window.CARAS||[]).slice(); window.PANAS&&(PANAS.on)&&PANAS.antes();</script>
 <script src="fotos.js?v=20261222a"></script>
 <script>
 "use strict";
@@ -415,11 +418,16 @@ let sayPend=null, enAnim=false, turno=0, corteFn=null, corteP=new Promise(r=>cor
 function hablaP(f){ return new Promise(res=>{ const p={cut:false}; sayPend=p; f(v=>{ if(p.cut) return; if(sayPend===p) sayPend=null; res(v); }); }); }
 function cortaVoz(){ if(!sayPend) return; sayPend.cut=true; sayPend=null; if(busy&&!enAnim) busy=false; const f=corteFn; corteP=new Promise(r=>corteFn=r); f(); render(); }
 function say(text,key,accOv){
-  const acc=accOv||A();
+  const acc=accOv||A(); let pn=null; if(window.PANAS&&PANAS.on){ PANAS.menciona(text); key=PANAS.clave(acc,text,key); pn=PANAS.audio(acc,key); }
   $("say").textContent=text; lastSay=text; broadcast();
-  return hablaP(res=>{
+  const lee=(res,yo)=>{ vozIni(acc); setTimeout(()=>{ if(sayPend===yo) vozFin(); res(); },PANAS.lectura(text)); };
+  if(pn==="") return hablaP(res=>lee(res,sayPend));   // aún sin grabar: se lee en pantalla, sin voz robótica
+  if(pn) return hablaP(res=>{ const yo=sayPend; pn.catch(()=>null).then(u=>{ if(sayPend!==yo) return; u?diceAudio(acc,text,key,res,u):lee(res,yo); }); });   // audio cifrado (web)
+  return hablaP(res=>diceAudio(acc,text,key,res));
+}
+function diceAudio(acc,text,key,res,ya){
     if(S.useAudio && key){
-      const url=key[0]==="@"?`${LOCAL}/audio/${acc}/${key.slice(1)}.mp3`:`audio/${acc}/${key}.mp3`;
+      const url=ya?ya:key[0]==="@"?`${LOCAL}/audio/${acc}/${key.slice(1)}.mp3`:`audio/${acc}/${key}.mp3`;
       const a=vEl(), mi=a._u; a.src=url; a.volume=volFor(acc); curAudio=a; const muerto=()=>a._x||a._u!==mi;
       let on=false; const ini=()=>{ if(!on){on=true;vozIni(acc)} }, fin=()=>{ if(on){on=false;vozFin()} };
       let fell=false; const fb=()=>{ if(fell)return; fell=true; (window.FALLOS_VOZ=window.FALLOS_VOZ||[]).push(acc+"/"+key); console.warn("Voz del sistema (falta el audio):",acc+"/"+key,text); avisoVoz(acc+"/"+key,text); ini(); vRel(a); tts(text,acc).then(()=>{fin();res()}); };
@@ -434,7 +442,6 @@ function say(text,key,accOv){
       // Vigilante: si el navegador deja la frase pausada sin haberla acabado (pasa a veces con la primera, tras desbloquear el sonido), se relanza; si no, el bingo se quedaba esperando
       const vig=setInterval(()=>{ if(muerto()||fell||ended) return clearInterval(vig); if(!reint&&!tocaOv&&a.paused&&!a.ended&&a.readyState>=3) intenta(); },400);
     } else { vozIni(acc); tts(text,acc).then(()=>{vozFin();res()}); }
-  });
 }
 function avisoVoz(k,t){ try{ const d=document.createElement("div"); d.style.cssText="position:fixed;left:10px;bottom:10px;z-index:99999;background:#7a1020;color:#fff;border:2px solid #ffb3b3;border-radius:10px;padding:8px 12px;font:600 14px system-ui;max-width:60vw;box-shadow:0 4px 18px #000a"; d.textContent="⚠️ Voz del sistema ("+k+"): "+String(t).slice(0,90); document.body.appendChild(d); setTimeout(()=>d.remove(),9000); }catch(e){} }
 function stopVoice(){ try{speechSynthesis.cancel()}catch(e){} if(curAudio){ const c=curAudio; c._x=1; vRel(c); curAudio=null; } vozN=0; window.FX_VOZ=false; hablaOff(); if(window.Publi) Publi.corta(); if(window.Fotos) Fotos.grandeCierra(); cortaVoz(); }
@@ -467,7 +474,7 @@ function playerNames(){ return S.players.split(",").map(s=>s.trim()).filter(Bool
 
 /* ============ Mezcla de sonido: ganancia por voz, bajadas suaves y música de fondo ============ */
 // Cada voz suena a un nivel distinto (medido en LUFS); se iguala bajando las más fuertes.
-const VOZ_GAIN={ma:.74,to:.74,di:.67,ad:.56,pe:.94,be:.79,da:1,ol:.83,bt:.94,bn:1,ar:1,an:1,jp:.74};
+const VOZ_GAIN={ma:.74,to:.74,di:.67,ad:.56,pe:.94,be:.79,da:1,ol:.83,bt:.94,bn:1,js:.75,te:.79,es:.83,mr:.78,ro:1,mi:.94,ar:1,an:1,jp:.74};
 const volFor=acc=>Math.min(1,S.vol*(VOZ_GAIN[acc]||1));
 let vozN=0;
 function vozIni(acc){ vozN++; window.FX_VOZ=true; hablaOn(acc); }
@@ -857,11 +864,11 @@ document.addEventListener("keydown",e=>{ if(e.code==="Space"&&!/INPUT|SELECT|TEX
 
 /* ============ EN VIVO (conexión directa entre móviles con PeerJS) ============ */
 let peer=null; const conns=new Map(); // peerId -> {c, name}
-function carasCfg(){ return { on:!!window.FX_CARAS, caras:(window.CARAS||[]).map(c=>c.u), nom:window.CARAS_NOMBRES||{}, favs:window.CARAS_FAVS||[], mix:(window.FX_MIX&&typeof window.FX_MIX.cara==="number")?window.FX_MIX.cara:1 }; }
-function stateMsg(){ const pf=window.Fotos&&window.MARCO_OK&&marcoOn()?Fotos.marcoEstado(S.called.length):null; return {t:"state",called:S.called,acc:A(),say:lastSay,running,puz:pf,cfg:carasCfg()}; }
+function carasCfg(){ return { on:!!window.FX_CARAS, caras:(window.CARAS||[]).map(c=>c.u).filter(u=>!(window.PANAS&&PANAS.cerrada(u))), nom:window.CARAS_NOMBRES||{}, favs:window.CARAS_FAVS||[], mix:(window.FX_MIX&&typeof window.FX_MIX.cara==="number")?window.FX_MIX.cara:1 }; }
+function stateMsg(){ const pf=window.Fotos&&window.MARCO_OK&&marcoOn()?Fotos.marcoEstado(S.called.length):null; return {t:"state",called:S.called,acc:A(),say:lastSay,running,puz:pf&&window.PANAS&&PANAS.cerrada(JSON.stringify(pf))?null:pf,cfg:carasCfg()}; }
 // Las fotos que salen aquí (polaroids, lluvia, revelado) se repiten en los móviles conectados
 window.fxHook=m=>window.fotosHook(m);
-window.fotosHook=m=>{ const msg=Object.assign({t:"foto"},m); conns.forEach(({c})=>{ try{ c.open&&c.send(msg) }catch(e){} }); pushLocal(msg); };
+window.fotosHook=m=>{ if(window.PANAS&&PANAS.cerrada(JSON.stringify(m))) return; const msg=Object.assign({t:"foto"},m); conns.forEach(({c})=>{ try{ c.open&&c.send(msg) }catch(e){} }); pushLocal(msg); };
 function broadcast(){ conns.forEach(({c})=>{ try{ c.open&&c.send(stateMsg()) }catch(e){} }); pushLocal(stateMsg()); }
 function broadcastEvent(kind,name){ const m={t:"event",kind,name:name||""}; conns.forEach(({c})=>{ try{ c.open&&c.send(m) }catch(e){} }); pushLocal(m); }
 
@@ -874,7 +881,7 @@ function pushLocal(obj){
 async function refreshLocal(){
   try{
     const r=await (await fetch(localBase+"/info")).json();
-    const u=(r.urls&&r.urls[0])?r.urls[0]+"/participante.html":"";
+    const u=(r.urls&&r.urls[0])?r.urls[0]+"/participante.html"+(window.PANAS&&PANAS.on?"?b=panas":""):"";
     $("localLink").textContent=u?("Enlace wifi local: "+u+(r.urls.length>1?"  (otras: "+r.urls.slice(1).join(", ")+")":"")):"El servidor no ve ninguna red wifi.";
     if(u&&window.qrcode){ const q=qrcode(0,"M"); q.addData(u); q.make(); $("localQR").innerHTML=q.createImgTag(5); $("localQR").style.display="inline-block"; }
     $("localInfo").textContent=r.clientes.length?`📶 ${r.clientes.length} por wifi: ${r.clientes.join(", ")}`:"📶 Wifi local activo. Esperando participantes…";
@@ -932,7 +939,7 @@ function showLiveLink(){
   const id=store.get("liveId",""); if(!peer||!id) return;
   const base=liveBase();
   if(!base){ $("liveLink").textContent="Escribe arriba la dirección donde publiques participante.html."; $("liveQR").style.display="none"; return; }
-  const url=base+"#"+id;
+  const url=base+(window.PANAS&&PANAS.on?"?b=panas":"")+"#"+id;
   $("liveLink").textContent="Enlace para los participantes: "+url;
   if(window.qrcode){ const q=qrcode(0,"M"); q.addData(url); q.make(); $("liveQR").innerHTML=q.createImgTag(5); $("liveQR").style.display="inline-block"; }
 }
@@ -1233,6 +1240,7 @@ syncCaras(); fotosInfo(); restorePuzzle(); if(plan) mostrarPlan(); else planPart
 if(store.get("liveOn",false)) startLive(true);
 if(location.protocol==="http:") startLocal();
 </script>
+<script>window.PANAS&&PANAS.listo()</script>
 <script src="relato.js?v=20261223a"></script>
 <script>document.getElementById("btnEstilo").textContent="🎨 "+(window.ESTILO==="fiesta"?"Fiesta → Gala":"Gala → Fiesta")</script>
 </body>
