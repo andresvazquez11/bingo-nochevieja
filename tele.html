@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<!-- «Ajustar a la tele»: muchos televisores recortan los bordes de lo que llega por HDMI. Esta página mete el bingo entero (index.html) en un marco
+     un poco más pequeño, con márgenes a medida que se recuerdan en este navegador (bingo.tele = {x,y} en % por lado). -->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bingo de Nochevieja</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#12081f;font-family:system-ui,sans-serif;color:#fff}
+#marco{position:fixed;left:var(--x);right:var(--x);top:var(--y);bottom:var(--y)}
+#marco iframe{width:100%;height:100%;border:0;display:block}
+#ajuste{display:none}
+.aj #ajuste{display:block}
+#guia{position:fixed;left:var(--x);right:var(--x);top:var(--y);bottom:var(--y);box-sizing:border-box;border:6px solid #ffd24a;background:#12081fcc;pointer-events:auto}
+#guia i{position:absolute;width:9vmin;height:9vmin;background:#ffd24a}
+#guia i:nth-child(1){left:0;top:0;clip-path:polygon(0 0,100% 0,0 100%)}
+#guia i:nth-child(2){right:0;top:0;clip-path:polygon(0 0,100% 0,100% 100%)}
+#guia i:nth-child(3){left:0;bottom:0;clip-path:polygon(0 0,100% 100%,0 100%)}
+#guia i:nth-child(4){right:0;bottom:0;clip-path:polygon(100% 0,100% 100%,0 100%)}
+#panel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(640px,70vw);background:#2a1650;border-radius:22px;padding:26px 30px;text-align:center;box-shadow:0 20px 60px #000a}
+#panel h1{margin:0 0 8px;font-size:30px}
+#panel p{margin:0 0 18px;font-size:19px;line-height:1.4}
+.fila{display:flex;align-items:center;justify-content:center;gap:14px;margin:10px 0;font-size:21px;font-weight:700}
+.fila span{width:210px;text-align:right}
+.fila b{width:74px}
+button{font:800 21px system-ui;border:0;border-radius:14px;padding:12px 22px;cursor:pointer;background:#6a3fd0;color:#fff}
+button:focus-visible{outline:4px solid #fff}
+#ok{background:#ffb938;color:#24104a}
+#pie{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+</style>
+</head>
+<body>
+<div id="marco"><iframe id="juego" src="index.html" title="Bingo" allow="fullscreen; autoplay; camera; microphone; screen-wake-lock; clipboard-write"></iframe></div>
+<div id="ajuste">
+  <div id="guia"><i></i><i></i><i></i><i></i></div>
+  <div id="panel" role="dialog" aria-labelledby="tit">
+    <h1 id="tit">📺 Ajustar a la tele</h1>
+    <p>Mirando el televisor, pulsa <b>+</b> hasta que se vean enteros el borde y las cuatro esquinas amarillas.</p>
+    <div class="fila"><span>Izquierda y derecha</span><button data-k="x" data-d="-0.5" aria-label="Menos margen a los lados">−</button><b id="vx"></b><button data-k="x" data-d="0.5" aria-label="Más margen a los lados">+</button></div>
+    <div class="fila"><span>Arriba y abajo</span><button data-k="y" data-d="-0.5" aria-label="Menos margen arriba y abajo">−</button><b id="vy"></b><button data-k="y" data-d="0.5" aria-label="Más margen arriba y abajo">+</button></div>
+    <div id="pie"><button id="fs">⛶ Pantalla completa</button><button id="ok">Listo, a jugar</button><button id="quitar">Quitar el ajuste</button></div>
+  </div>
+</div>
+<script>
+"use strict";
+window.esTele = true;                                   // el bingo (dentro del marco) lo mira para pedir la pantalla completa de esta página, no la suya
+const $ = id => document.getElementById(id), R = document.documentElement;
+let m = null; try { m = JSON.parse(localStorage.getItem("bingo.tele")); } catch (e) { }
+const nuevo = !m || typeof m.x !== "number" || typeof m.y !== "number"; if (nuevo) m = { x: 2.5, y: 2.5 };      // lo habitual en los televisores que recortan
+function pinta() { R.style.setProperty("--x", m.x + "vw"); R.style.setProperty("--y", m.y + "vh"); $("vx").textContent = m.x.toFixed(1).replace(".", ",") + " %"; $("vy").textContent = m.y.toFixed(1).replace(".", ",") + " %"; }
+function guarda() { try { localStorage.setItem("bingo.tele", JSON.stringify(m)); } catch (e) { } }
+function abre() { document.body.classList.add("aj"); $("ok").focus(); }
+window.abreAjuste = abre;
+document.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { m[b.dataset.k] = Math.max(0, Math.min(10, m[b.dataset.k] + +b.dataset.d)); pinta(); guarda(); });
+$("ok").onclick = () => { guarda(); document.body.classList.remove("aj"); $("juego").focus(); };
+$("quitar").onclick = () => { try { localStorage.removeItem("bingo.tele"); } catch (e) { } location.href = "index.html"; };
+$("fs").onclick = () => { const on = document.fullscreenElement || document.webkitFullscreenElement; try { on ? (document.exitFullscreen || document.webkitExitFullscreen).call(document) : (R.requestFullscreen || R.webkitRequestFullscreen).call(R); } catch (e) { } };
+pinta(); abre();
+</script>
+</body>
+</html>

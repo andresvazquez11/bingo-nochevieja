@@ -155,6 +155,7 @@
 <div id="ajVelo"></div>
 <aside id="ajustes" aria-label="Ajustes" tabindex="-1">
   <div class="aj-cab"><h2>Ajustes</h2><button class="sec" id="btnEstilo" type="button" title="Cambiar entre estilo Fiesta y Gala" onclick="cambiarEstilo()">🎨 Estilo</button><button class="sec" id="ajX" type="button">Cerrar</button></div>
+      <button class="sec" id="btnTele" type="button">📺 Ajustar a la tele (si se cortan los bordes)</button>
 
       <details class="pers" data-k="pers" open>
         <summary>🎭 BINGO PERSONALIZADO <span id="persEstado" class="persEstado"></span></summary>
@@ -811,11 +812,14 @@ $("btnBingo").onclick=async()=>{ await pauseLoop(); stopVoice(); pickAcc(); tras
 function abreAjustes(si,k){ document.body.classList.toggle("aj",si); $("btnAjustes").setAttribute("aria-expanded",si); if(si){ $("ajustes").focus({preventScroll:true}); if(k){ const d=document.querySelector(`#ajustes details[data-k="${k}"]`); for(let p=d;p;p=p.parentElement&&p.parentElement.closest("details")) p.open=true; setTimeout(()=>d.scrollIntoView({block:"start",behavior:"smooth"}),60); } } else $("btnAjustes").focus({preventScroll:true}); }
 $("btnAjustes").onclick=()=>abreAjustes(!document.body.classList.contains("aj")); $("ajX").onclick=$("ajVelo").onclick=()=>abreAjustes(false); $("btnMoviles").onclick=()=>abreAjustes(true,"vivo");
 addEventListener("keydown",e=>{ if(e.key==="Escape"&&document.body.classList.contains("aj")&&!document.getElementById("invOv")) abreAjustes(false); });
-(function(){ const b=$("btnFS"), de=document.documentElement;
-  const on=()=>document.fullscreenElement||document.webkitFullscreenElement;
-  b.onclick=()=>{ try{ if(on()){ (document.exitFullscreen||document.webkitExitFullscreen).call(document); } else { (de.requestFullscreen||de.webkitRequestFullscreen).call(de); } }catch(e){} };
+// Dentro de tele.html (márgenes para el televisor) la pantalla completa es la de esa página, para que no se pierdan los márgenes
+const TELE=(()=>{ try{ return window.parent!==window&&window.parent.esTele?window.parent:null; }catch(e){ return null; } })();
+$("btnTele").onclick=()=>{ if(TELE){ abreAjustes(false); TELE.abreAjuste(); return; } if(S.called.length&&running) pauseLoop(); stopVoice(); location.href="tele.html"; };
+(function(){ const b=$("btnFS"), doc=TELE?TELE.document:document, de=doc.documentElement;
+  const on=()=>doc.fullscreenElement||doc.webkitFullscreenElement;
+  b.onclick=()=>{ try{ if(on()){ (doc.exitFullscreen||doc.webkitExitFullscreen).call(doc); } else { (de.requestFullscreen||de.webkitRequestFullscreen).call(de); } }catch(e){} };
   const up=()=>{ b.textContent=on()?"🗗":"⛶"; b.title=on()?"Salir de pantalla completa":"Pantalla completa"; };
-  document.addEventListener("fullscreenchange",up); document.addEventListener("webkitfullscreenchange",up);
+  doc.addEventListener("fullscreenchange",up); doc.addEventListener("webkitfullscreenchange",up);
   if(!(de.requestFullscreen||de.webkitRequestFullscreen)) b.style.display="none";
   addEventListener("keydown",e=>{ if((e.key==="f"||e.key==="F")&&!/INPUT|TEXTAREA|SELECT/.test((e.target.tagName||""))&&!e.metaKey&&!e.ctrlKey) b.click(); });
 })();
