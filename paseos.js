@@ -1,5 +1,5 @@
 /* Personajes que cruzan la pantalla por delante del bingo (dibujados, con las caras que se les pasen).
-   Paseos.corre(id, [direcciones de las caras], ms) → promesa que acaba cuando han pasado. Aquí no hay nombres: quién sale lo dice quien llama.
+   Paseos.corre(id, [direcciones de las caras], {img, son, ms}) → promesa que acaba cuando han pasado. Aquí no hay nombres: quién sale lo dice quien llama.
    Lienzo de 1600×900 apoyado abajo; lo que se sale por los lados se sigue viendo si la pantalla es más ancha. */
 (function () {
   "use strict";
@@ -55,15 +55,57 @@
       return (k, s, pon) => { const x = mez(-380, 2480, k); pon(c, x, 884 + S(s * 22) * 2, S(s * 9) * .8, 1.1); R.forEach(e => e.style.transform = `rotate(${(s * 220) % 360}deg)`); pon(p, x - 440, 884, 10); anda(p, s, 9, 38); brazos(p, -88, -84 + S(s * 9) * 5); h.forEach((e, i) => { const q = (s * .42 + i / 16) % 1; pon(e, x + 250 - q * 420, 660 - q * 470 + S(s * 2 + i) * 22, 0, .4 + q * 2.1); e.style.opacity = (1 - q) * .72; }); }; } }
   };
 
-  async function corre(id, caras, ms) {
+  // Siesta: un recorte dormido en el centro, dos personas que entran de puntillas mandando callar, una tercera que lo mima, y al final salta el flash y el recorte cambia al segundo. extra.img = [dormido, con sorpresa] (920×1440 los dos)
+  P.siesta = { n: 3, s: 15, fondo: "radial-gradient(circle at 50% 60%,#1b2a6bb0,#050a24f0)", arma(z, [a, b, c3], X) {
+    const im = i => `<image href="${X.img[i] || ""}" x="-274" y="-858" width="548" height="858"/>`, luna = z(emo("🌙", 0, 0, 150)), est = Array.from({ length: 14 }, (_, i) => z(emo("✦", 0, 0, 22 + i % 3 * 12, 'fill="#ffe9a8"')));
+    const j = z(im(0)), m = z(im(1)), zs = Array.from({ length: 5 }, () => z(`<text font-size="92" font-weight="900" fill="#fff" stroke="#1b2a6b" stroke-width="14" paint-order="stroke" text-anchor="middle" font-family="var(--f-display,system-ui)">Z</text>`));
+    const calle = (u, c) => persona(u, { c, p: "#2b3a67" }).replace(/<\/g>$/, `<g class="sh"><path d="M38 -214L86 -238L24 -258" fill="none" stroke="${T}" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 -214L86 -238L24 -258" fill="none" stroke="${c}" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 -262L2 -304" stroke="${T}" stroke-width="22" stroke-linecap="round"/><circle cx="12" cy="-258" r="18" fill="${PIEL}" stroke="${T}" stroke-width="5"/><path d="M8 -262L2 -304" stroke="${PIEL}" stroke-width="13" stroke-linecap="round"/></g></g>`);
+    const p = z(calle(a, "#1f9e8f")), q = z(calle(b, "#c2417c")), r3 = z(persona(c3, { c: "#e08a1e", p: "#2b3a67" })), co = Array.from({ length: 3 }, () => z(emo("❤️", 0, 0, 58))), chis = (g, v) => { g.querySelector(".sh").style.opacity = v ? 1 : 0; g.querySelector(".b2").style.opacity = v ? 0 : 1; };
+    const g1 = z(cartel("¡SHHHHH!", 0, 0, 62, "#fff")), g2 = z(cartel("Hay gente que duerme", 0, 0, 40)), fl = z(`<rect x="-3000" y="-2000" width="7600" height="4000" fill="#fff"/>`), clic = z(cartel("¡CLIC!", 0, 0, 66)); let foto = false;
+    if (X.son) ronca(4, 2.8);
+    return (k, s, pon) => { const F = 12.4, tras = s >= F, en = li(s / 1.1), su = 1 - Math.pow(1 - en, 3), res = tras ? 1 : 1 + S(s * 2.3) * .008;
+      pon(luna, 210, 150 + S(s) * 8, -12); est.forEach((e, i) => { pon(e, (i * 367) % 1600, 60 + (i * 131) % 330); e.style.opacity = .35 + .6 * Math.abs(S(s * 1.4 + i)); });
+      pon(j, 800, 905 + (1 - su) * 900, 0, res); pon(m, 800, 905, 0, tras ? 1 + .05 * Math.max(0, 1 - (s - F) * 3) : 1); j.style.opacity = tras ? 0 : 1; m.style.opacity = tras ? 1 : 0;
+      zs.forEach((e, i) => { const u = (s * .3 + i / 5) % 1; pon(e, 880 + u * 230 + S(u * 9) * 26, 330 - u * 270, S(u * 7) * 14, .35 + u * .9); e.style.opacity = tras || s < 1 ? 0 : S(u * Math.PI); });
+      const w = li((s - .5) / 2), pa = w < 1 ? s : 0; pon(p, mez(-420, 260, w), 884, tras ? -4 : 5); anda(p, pa, 7, 22); brazos(p, tras ? 150 : 16, tras ? -150 : -16); chis(p, s > 1.2 && !tras); pon(q, mez(2020, 1410, w), 884, tras ? 4 : -5, -1); q.querySelector(".ca").style.transform = "translate(0,-318px) scaleX(-1)"; anda(q, pa + .4, 7, 22); brazos(q, tras ? 150 : 16, tras ? -150 : -16); chis(q, s > 1.2 && !tras);
+      const w3 = li((s - 2.2) / 1.6); pon(r3, mez(2250, 1130, w3), 892, tras ? 0 : -4, -1); r3.querySelector(".ca").style.transform = "translate(0,-318px) scaleX(-1)"; anda(r3, w3 < 1 ? s : 0, 7, 22); brazos(r3, tras ? 150 : 16, tras ? -150 : w3 < 1 ? -16 : -74 + S(s * 5) * 12);
+      co.forEach((e, i) => { const u = (s * .4 + i / 3) % 1; pon(e, 1000 + S(u * 7 + i) * 34, 560 - u * 230, 0, .5 + u * .6); e.style.opacity = tras || w3 < 1 ? 0 : S(u * Math.PI); });
+      const o = tras ? 0 : li((s - 1.4) / .3); pon(g1, 300, 440 + S(s * 3) * 6, -5, .7 + o * .3); g1.style.opacity = o; const o2 = tras ? 0 : li((s - 2.4) / .3); pon(g2, 1300, 440 - S(s * 3) * 6, 4, .7 + o2 * .3); g2.style.opacity = o2;
+      if (tras && !foto) { foto = true; if (X.son) clica(); } fl.style.opacity = tras ? Math.max(0, 1 - (s - F) / .7) : 0; pon(clic, 1270, 190, 8, 1); clic.style.opacity = tras ? 1 : 0; }; } };
+  // Grada: un recorte sentado que no se mueve, alguien con megáfono que pide desalojar y la policía, que viene con la sirena y se vuelve. extra.img = [recorte 458×860], extra.t = [cartel del megáfono, respuesta, lona]
+  P.grada = { n: 1, s: 14, fondo: "linear-gradient(#0d5f86c8,#06263de8)", arma(z, [a], X) {
+    const t = X.t || [], AZ = "#1d6fd0", K = .74, X0 = 1050, Y0 = 92, W = 458 * K, H = 860 * K;
+    z(Array.from({ length: 5 }, (_, i) => `<path d="M-900 ${90 + i * 62}q50 -22 100 0${"t100 0".repeat(33)}" fill="none" stroke="#7fd6f2" stroke-width="7" opacity="${.32 - i * .04}"/>`).join("") + `<path d="M-900 420H2500M-900 470H2500" stroke="#c9d2dc" stroke-width="12"/>`);
+    const luz = z(`<rect x="-3000" y="-2000" width="7600" height="4000"/>`), h = z(`<image href="${X.img[0] || ""}" width="${W}" height="${H}"/>`), b = x => X0 + (x - 60) * K, c = y => Y0 + (y - 40) * K;
+    z(`<path d="M${b(499)} ${c(-80)}L${b(495)} ${c(90)}Q${b(462)} ${c(200)} ${b(448)} ${c(300)}Q${b(436)} ${c(420)} ${b(438)} ${c(540)}Q${b(428)} ${c(760)} ${b(421)} ${c(960)}H1640V${c(-80)}Z" fill="#e9dfc4" stroke="${T}" stroke-width="7" stroke-linejoin="round"/><path d="M${b(560)} ${c(-70)}Q${b(500)} 400 ${b(520)} ${c(950)}M${b(690)} ${c(-70)}Q${b(650)} 400 ${b(660)} ${c(950)}" fill="none" stroke="#b9ab85" stroke-width="6"/><text transform="translate(1500 420) rotate(90)" text-anchor="middle" font-size="60" font-weight="900" fill="${AZ}" font-family="var(--f-display,system-ui)">${t[2] || ""}</text>`);
+    const fila = (x, y, w, n) => `<rect x="${x}" y="${y}" width="${w}" height="${900 - y + 60}" fill="#c9d2dc" stroke="${T}" stroke-width="7"/>` + Array.from({ length: n }, (_, i) => `<path d="M${x + 20 + i * (w - 20) / n} ${y + 62}v-34q0 -34 34 -34h${(w - 20) / n - 88}q34 0 34 34v34z" fill="${AZ}" stroke="${T}" stroke-width="6"/>`).join("");
+    z(fila(930, 712, 1700, 9));
+    const co = z(`<g>${emo("🚓", 0, -96, 270)}</g>`), p = z(persona(a, { c: "#2f9e57", p: "#2b3a67", mano: `<g transform="translate(4 92) rotate(90)">${emo("📣", 0, 0, 96)}</g>` }));
+    const g1 = z(cartel(t[0] || "", 0, 0, 46, "#fff")), g2 = z(cartel(t[1] || "", 0, 0, 50)), g3 = z(emo("💨", 0, 0, 120)); let sir = false;
+    return (k, s, pon) => { const Y = 6.7, ve = s >= Y, w = li((s - .2) / 1.3), hu = li((s - 11.4) / 1.6);
+      pon(h, X0, Y0 + (1 - Math.pow(li(s / .7), .5)) * 700); luz.style.opacity = ve ? .30 * (1 - hu) * Math.abs(S((s - Y) * 6)) : 0; luz.firstChild.setAttribute("fill", Math.floor((s - Y) * 6 / Math.PI) % 2 ? "#ff2136" : "#2f6bff");
+      pon(p, mez(-300, 560, w) - (ve ? 60 * li((s - Y) / .6) : 0), 884, 0); anda(p, w < 1 ? s : 0, 9, 26); brazos(p, s > 9 ? 150 : 14, s > 9 ? -150 : w < 1 ? -30 : -112 + S(s * 11) * (s < 4 ? 5 : 0));
+      const v = 1 - Math.pow(1 - li((s - Y) / 1.7), 3); pon(co, mez(-700, 215, v) - hu * hu * 1200, 884 - (ve && v < 1 ? Math.abs(S(s * 20)) * 5 : 0), 0, -1); co.style.opacity = ve ? 1 : 0;
+      const o = s < 4.1 ? li((s - 1.3) / .25) : 0; pon(g1, 560, 420 + S(s * 4) * 5, -3, .7 + o * .3); g1.style.opacity = o; const o2 = li((s - 4.2) / .25); pon(g2, 800, 215 + S(s * 3) * 5, 3, .7 + o2 * .3); g2.style.opacity = o2;
+      pon(g3, 420 - hu * 200, 830, 0, 1 + hu); g3.style.opacity = hu > 0 && hu < 1 ? 1 - hu : 0;
+      if (ve && !sir) { sir = true; if (X.son) sirena(5.4); } }; } };
+  let ac = null; const audio = () => { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === "suspended") ac.resume(); return ac; };
+  function ruido(d, f, tipo, vol, forma, espera) { try { const c = audio(), n = Math.floor(c.sampleRate * d), b = c.createBuffer(1, n, c.sampleRate), D = b.getChannelData(0); for (let i = 0; i < n; i++) D[i] = forma(i / c.sampleRate, i / n); const s = c.createBufferSource(), q = c.createBiquadFilter(), g = c.createGain(); s.buffer = b; q.type = tipo; q.frequency.value = f; g.gain.value = vol; s.connect(q).connect(g).connect(c.destination); s.start(c.currentTime + (espera || 0)); suena.push(s); } catch (e) { } }
+  let suena = []; const calla = () => { suena.forEach(s => { try { s.stop(); } catch (e) { } }); suena = []; };
+  const ronca = (n, cada) => { for (let i = 0; i < n; i++) ruido(1.5, 420, "lowpass", .16, (t, u) => ((t * 46 % 1) * 2 - 1) * (.5 + .5 * Math.random()) * Math.pow(S(Math.PI * u), 2), .3 + i * cada); };
+  const sirena = d => { try { const c = audio(), o = c.createOscillator(), q = c.createBiquadFilter(), g = c.createGain(), t = c.currentTime; o.type = "sawtooth"; q.type = "lowpass"; q.frequency.value = 1900; for (let i = 0; i < d / .48; i++) o.frequency.setValueAtTime(i % 2 ? 440 : 587, t + i * .48); g.gain.setValueAtTime(.001, t); g.gain.exponentialRampToValueAtTime(.24, t + 1); g.gain.setValueAtTime(.24, t + d - 1.6); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(q).connect(g).connect(c.destination); o.start(t); o.stop(t + d); suena.push(o); } catch (e) { } };
+  const clica = () => ruido(.42, 900, "highpass", 1, t => { const g = u => t >= u ? Math.exp(-(t - u) * 60) : 0; return Math.max(-1, Math.min(1, (Math.random() * 2 - 1) * (g(0) + g(.13) * 1.1) + S(t * 1500) * .5 * (g(0) + g(.13)))); });   // cla-clac
+
+  async function corre(id, caras, extra) {
+    const X = Object.assign({ img: [] }, extra), ms = X.ms;
     const E = P[id]; if (!E) return false; const L = (caras || []).slice(0, E.n); while (L.length < E.n) L.push("");
-    await Promise.race([Promise.all(L.filter(Boolean).map(u => { const i = new Image(); i.src = u; return i.decode().catch(() => { }); })), new Promise(r => setTimeout(r, 2500))]);
+    await Promise.race([Promise.all(L.concat(X.img).filter(Boolean).map(u => { const i = new Image(); i.src = u; return i.decode().catch(() => { }); })), new Promise(r => setTimeout(r, 2500))]);
     const d = document.createElement("div"); d.className = "paseo"; d.setAttribute("aria-hidden", "true"); d.style.cssText = "position:fixed;inset:0;z-index:9200;pointer-events:none;overflow:hidden;opacity:0;transition:opacity .35s;background:" + (E.fondo || "linear-gradient(#0000 35%,#0b0618b8)");
     const v = document.createElementNS(NS, "svg"); v.setAttribute("viewBox", "0 0 1600 900"); v.setAttribute("preserveAspectRatio", "xMidYMax meet"); v.style.cssText = "position:absolute;inset:0;width:100%;height:100%;overflow:visible"; d.appendChild(v);
     const z = h => { const g = document.createElementNS(NS, "g"); g.innerHTML = h; v.appendChild(g); return g; };
     const pon = (g, x, y, r = 0, e = 1) => g.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${e < 0 ? "-1 1" : e.toFixed(3)}) rotate(${r.toFixed(2)})`);
-    const pinta = E.arma(z, L), dur = ms || E.s * 1000; document.body.appendChild(d); void d.offsetWidth; d.style.opacity = 1;
-    return new Promise(ok => { const t0 = performance.now(); let hecho = false; const fin = () => { if (hecho) return; hecho = true; clearInterval(guarda); d.style.opacity = 0; setTimeout(() => d.remove(), 380); ok(true); }, guarda = setInterval(() => { if (performance.now() - t0 > dur + 1500) fin(); }, 500);   // con la pestaña oculta no hay fotogramas: acaba igual
+    const pinta = E.arma(z, L, X), dur = ms || E.s * 1000; document.body.appendChild(d); void d.offsetWidth; d.style.opacity = 1;
+    return new Promise(ok => { const t0 = performance.now(); let hecho = false; const fin = () => { if (hecho) return; hecho = true; calla(); clearInterval(guarda); d.style.opacity = 0; setTimeout(() => d.remove(), 380); ok(true); }, guarda = setInterval(() => { if (performance.now() - t0 > dur + 1500) fin(); }, 500);   // con la pestaña oculta no hay fotogramas: acaba igual
       d.fin = fin; (function paso(t) { if (hecho) return; const k = Math.max(0, (t - t0) / dur); if (k >= 1) return fin(); try { pinta(k, k * dur / 1000, pon); } catch (e) { console.warn("[paseo]", id, e); return fin(); } requestAnimationFrame(paso); })(t0); });
   }
   window.Paseos = { corre, ids: Object.keys(P), caras: id => P[id] ? P[id].n : 0, corta: () => document.querySelectorAll(".paseo").forEach(d => d.fin && d.fin()) };
