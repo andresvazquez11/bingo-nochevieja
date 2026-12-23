@@ -330,8 +330,8 @@
 <script src="qrcode.js"></script>
 <script src="datos.js?v=20261222h"></script>
 <script src="relato-guion.js?v=20261223b"></script>
-<script>if(location.protocol==="http:")document.write('<script src="panas-guion.js?v=20261223e"><\/script><script src="panas-fotos.js?t='+Date.now()+'"><\/script><script src="panas-audios.js?t='+Date.now()+'"><\/script>')</script>
-<script src="panas.js?v=20261223e"></script>
+<script>if(location.protocol==="http:")document.write('<script src="panas-guion.js?v=20261223f"><\/script><script src="panas-fotos.js?t='+Date.now()+'"><\/script><script src="panas-audios.js?t='+Date.now()+'"><\/script>')</script>
+<script src="panas.js?v=20261223f"></script>
 <script src="invitados/lista.js"></script>
 <script src="invitados.js?v=20261223a"></script>
 <script src="bolillero.js?v=20261222a"></script>
@@ -340,7 +340,7 @@
 <script src="efectos.js?v=20261223c"></script>
 <script src="memesfx.js?v=20261222d"></script>
 <script src="publi.js?v=20261223c"></script>
-<script src="paseos.js?v=20261223b"></script>
+<script src="paseos.js?v=20261223c"></script>
 <script src="marcador.js?v=20261212a"></script>
 <script src="musica-local.js?v=20261212a"></script>
 <script src="fotos/lista.js"></script>
@@ -483,7 +483,7 @@ function vozFin(){ vozN=Math.max(0,vozN-1); if(!vozN){ window.FX_VOZ=false; habl
 const Bed={els:null,i:0,vol:0};
 function bedTick(){
   const want=S.bedOn&&(running||busy)&&!document.hidden&&S.bedVol>0;
-  const tgt=want&&!window.PUBLI_ON?S.bedVol/100*(vozN>0?0.4:(window.FX_MUSON?0.25:1)):0;
+  const tgt=want&&!window.PUBLI_ON&&!window.PASEO_MUS?S.bedVol/100*(vozN>0?0.4:(window.FX_MUSON?0.25:1)):0;
   Bed.vol+=(tgt-Bed.vol)*0.12;
   if(Bed.vol>0.004){
     if(!Bed.els){ Bed.els=["fondo1","fondo2"].map(k=>{ const a=new Audio(`audio/fondo/${k}.mp3`); a.preload="auto"; return a; });
