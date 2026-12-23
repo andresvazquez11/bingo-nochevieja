@@ -173,16 +173,18 @@ window.Reparto = (function () {
 @keyframes chFloat{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-4vmin) rotate(3deg)}}
 @keyframes chBall{0%{transform:translateY(0) scale(1.15,.8)}50%{transform:translateY(-9vmin) scale(.92,1.1)}100%{transform:translateY(0) scale(1.15,.8)}}
 #fx .peek{position:absolute;z-index:6;width:26vmin;height:26vmin;opacity:0;pointer-events:none;top:50%;margin-top:-13vmin}
-#fx .favbg{position:absolute;inset:0;background-size:cover;opacity:0;transform:scale(1.02);transition:opacity .9s;box-shadow:inset 0 0 25vmin 8vmin #000}
-#fx .favbg.in{opacity:.62;animation:favZoom 9s ease-out forwards}
-@keyframes favZoom{to{transform:scale(1.14)}}
+#fx .favbg{position:absolute;inset:0;overflow:hidden;opacity:0;transition:opacity .9s;box-shadow:inset 0 0 25vmin 8vmin #000}
+#fx .favbg::before{content:"";position:absolute;inset:-6vmin;background:var(--u) center/cover;filter:blur(3vmin) brightness(.55)}
+#fx .favbg::after{content:"";position:absolute;inset:0;background:var(--u) center/contain no-repeat;transform:scale(.9);animation:favZoom 9s ease-out forwards}
+#fx .favbg.in{opacity:.72}
+@keyframes favZoom{to{transform:scale(1)}}
 #fx .favcap{position:absolute;left:0;right:0;bottom:5vmin;z-index:7;text-align:center;color:#fff;font:800 6vmin "Bradley Hand","Segoe Script","Comic Sans MS",cursive;text-shadow:0 .4vmin 1.6vmin #000,0 0 3vmin #000;opacity:0;transition:opacity .6s .6s;padding:0 4vmin}
 #fx .favcap.in{opacity:1}
-#fx .favbig{position:absolute;z-index:6;width:46vmin;background:#fff;padding:1.6vmin 1.6vmin 0;border-radius:.8vmin;box-shadow:0 2vmin 7vmin #000b,0 0 8vmin var(--gold,#f0d58a)77;top:50%;pointer-events:none;opacity:0}
-#fx .favbig img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
+#fx .favbig{position:absolute;z-index:6;width:var(--an,46vmin);background:#fff;padding:1.6vmin 1.6vmin 0;border-radius:.8vmin;box-shadow:0 2vmin 7vmin #000b,0 0 8vmin var(--gold,#f0d58a)77;top:50%;pointer-events:none;opacity:0}
+#fx .favbig img{display:block;width:100%;aspect-ratio:var(--ar,4/5);object-fit:contain}
 #fx .favbig span{display:block;font:700 4vmin "Bradley Hand","Segoe Script","Comic Sans MS",cursive;color:#222;text-align:center;padding:1.2vmin .5vmin 1.6vmin;min-height:2.4em;line-height:1.1}
 #fx .favbig .tape{position:absolute;top:-2.2vmin;left:50%;width:14vmin;height:4vmin;margin-left:-7vmin;background:rgba(255,236,150,.85);transform:rotate(-3deg)}
-#fx .favbig.l{left:1vmin;transform:translate(-130%,-50%) rotate(-18deg) scale(.5)} #fx .favbig.r{right:1vmin;transform:translate(130%,-50%) rotate(18deg) scale(.5)}
+#fx .favbig.l{left:4vmin;transform:translate(-130%,-50%) rotate(-18deg) scale(.5)} #fx .favbig.r{right:4vmin;transform:translate(130%,-50%) rotate(18deg) scale(.5)}
 #fx .favbig.l.in{opacity:1;animation:favL .9s cubic-bezier(.2,1.3,.4,1) forwards,favWob 1.8s ease-in-out .9s infinite alternate}
 #fx .favbig.r.in{opacity:1;animation:favR .9s cubic-bezier(.2,1.3,.4,1) forwards,favWob 1.6s ease-in-out .9s infinite alternate-reverse}
 @keyframes favL{to{transform:translate(0,-50%) rotate(-7deg) scale(1)}} @keyframes favR{to{transform:translate(0,-50%) rotate(7deg) scale(1)}}
@@ -211,9 +213,9 @@ window.Reparto = (function () {
   #fx .peek.l.in,#fx .peek.l.big.in{animation:peekLP .9s cubic-bezier(.2,1.4,.4,1) forwards,peekWobP 1.6s ease-in-out .9s infinite alternate}
   #fx .peek.r.in,#fx .peek.r.big.in{animation:peekRP .9s cubic-bezier(.2,1.4,.4,1) forwards,peekWobP 1.4s ease-in-out .9s infinite alternate-reverse}
   #fx .peek.l.gone{transform:translateY(-160%) rotate(-12deg) scale(.4)!important} #fx .peek.r.gone{transform:translateY(160%) rotate(12deg) scale(.4)!important}
-  #fx .favbig{width:26vmin;top:auto}
-  #fx .favbig.l{top:3vh;left:50%;right:auto;margin-left:-13vmin;transform:translateY(-140%) rotate(-10deg) scale(.5)}
-  #fx .favbig.r{bottom:3vh;right:auto;left:50%;margin-left:-13vmin;transform:translateY(140%) rotate(10deg) scale(.5)}
+  #fx .favbig{width:calc(var(--an,46vmin)*.58);top:auto}
+  #fx .favbig.l{top:3vh;left:50%;right:auto;margin-left:calc(var(--an,46vmin)*-.29);transform:translateY(-140%) rotate(-10deg) scale(.5)}
+  #fx .favbig.r{bottom:3vh;right:auto;left:50%;margin-left:calc(var(--an,46vmin)*-.29);transform:translateY(140%) rotate(10deg) scale(.5)}
   #fx .favbig.l.in{animation:favLP .9s cubic-bezier(.2,1.3,.4,1) forwards,peekWobP 1.8s ease-in-out .9s infinite alternate}
   #fx .favbig.r.in{animation:favRP .9s cubic-bezier(.2,1.3,.4,1) forwards,peekWobP 1.6s ease-in-out .9s infinite alternate-reverse}
 }
@@ -238,7 +240,7 @@ window.Reparto = (function () {
     if (cineP || cineSlow) return cineP;
     try {
       build(); const c = document.createElement("canvas"); c.className = "cinecv"; root.insertBefore(c, root.firstChild); cineCv = c;
-      cineP = import("./cine/cine.js?v=20261223c").then(m => { cineI = m.createCine(c, { width: innerWidth, height: innerHeight, bars: 0, pixelRatio: 1, number: 34 }); cineI.warm(cineCola); return cineI; })
+      cineP = import("./cine/cine.js?v=20261223d").then(m => { cineI = m.createCine(c, { width: innerWidth, height: innerHeight, bars: 0, pixelRatio: 1, number: 34 }); cineI.warm(cineCola); return cineI; })
         .catch(e => { cineP = null; cineI = null; if (cineCv) { cineCv.remove(); cineCv = null; } console.warn("[cine]", e); });
     } catch (e) { console.warn("[cine]", e); }
     return cineP;
@@ -454,17 +456,16 @@ window.Reparto = (function () {
     if (window.fxHook) window.fxHook({ k: "fav", u: f.u, fx: f.fx, fy: f.fy, cap: f.t || "", mode: modo, side: lado });
   }
   function renderFav(f, modo, lado) {
-    const pos = `${(f.fx * 100).toFixed(0)}% ${(f.fy * 100).toFixed(0)}%`;
     if (modo === "bg") {                                         // modo fondo
       const d = document.createElement("div"); d.className = "favbg";
-      d.style.backgroundImage = `url("${f.u}")`; d.style.backgroundPosition = pos;
+      const im = new Image(); im.onload = () => d.style.setProperty("--u", `url("${im.currentSrc}")`); im.src = f.u;   /* currentSrc: también vale con las fotos cifradas */
       root.insertBefore(d, root.firstChild); requestAnimationFrame(() => d.classList.add("in"));
       if (f.t) { const c = document.createElement("div"); c.className = "favcap"; c.textContent = f.t; root.appendChild(c); requestAnimationFrame(() => c.classList.add("in")); }
     } else {                                                     // modo gigante
       favSide = lado;
       const d = document.createElement("div"); d.className = "favbig " + favSide;
       d.innerHTML = '<i class="tape"></i><img alt=""><span></span>';
-      const im = d.querySelector("img"); im.src = f.u; im.style.objectPosition = pos; d.querySelector("span").textContent = f.t || "";
+      const im = d.querySelector("img"); im.onload = () => { const ar = im.naturalWidth / im.naturalHeight; d.style.setProperty("--ar", `${im.naturalWidth}/${im.naturalHeight}`); d.style.setProperty("--an", (Math.min(Math.sqrt(2500 * ar), 62, 60 * ar) + 3.2).toFixed(1) + "vmin"); }; im.src = f.u; d.querySelector("span").textContent = f.t || "";
       root.appendChild(d); requestAnimationFrame(() => d.classList.add("in"));
     }
   }

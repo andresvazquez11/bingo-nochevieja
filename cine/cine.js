@@ -106,11 +106,11 @@ export function createCine(canvas, opts = {}) {
     const g = new THREE.Group(), c = document.createElement("canvas"); c.width = 256; c.height = 256; const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
     const fr = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.46, 0.012), new THREE.MeshStandardMaterial({ color: 0xf4efe6, roughness: 0.7 })); fr.castShadow = true;
     const ph = new THREE.Mesh(new THREE.PlaneGeometry(0.32, 0.32), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })); ph.position.set(0, 0.03, 0.0075);
-    g.add(fr, ph); g.userData = { c, tex, has: false }; g.visible = false; scene.add(g); pols.push(g);
+    g.add(fr, ph); g.userData = { c, tex, fr, ph, has: false }; g.visible = false; scene.add(g); pols.push(g);
   }
   function setPhotos(urls) {
     if (!urls || !urls.length) return; const l = urls.slice().sort(() => Math.random() - 0.5);
-    pols.forEach((g, i) => { const im = new Image(); im.onload = () => { const { c, tex } = g.userData, x = c.getContext("2d"), s = Math.min(im.naturalWidth, im.naturalHeight); x.drawImage(im, (im.naturalWidth - s) / 2, (im.naturalHeight - s) / 2, s, s, 0, 0, 256, 256); tex.needsUpdate = true; g.userData.has = true; }; im.src = l[i % l.length]; });
+    pols.forEach((g, i) => { const im = new Image(); im.onload = () => { const { c, tex } = g.userData, x = c.getContext("2d"), a = Math.sqrt(im.naturalWidth / im.naturalHeight), { fr, ph } = g.userData; x.drawImage(im, 0, 0, 256, 256); ph.scale.set(a, 1 / a, 1); fr.scale.set((0.32 * a + 0.06) / 0.38, (0.32 / a + 0.14) / 0.46, 1);   /* foto entera: el marco toma su forma */ tex.needsUpdate = true; g.userData.has = true; }; im.src = l[i % l.length]; });
   }
   const usePols = () => pols.some(g => g.userData.has);
 
