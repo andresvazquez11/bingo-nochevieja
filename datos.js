@@ -229,7 +229,7 @@ const MARILO={
     {k:"real_esenumero",t:"¿Ese número qué es?",w:1},
     {k:"real_gordo",t:"Han estado todo el rato saliendo noventas, ochentas… o sea, números altos. Y ahora el gordo ya salió.",w:1}
   ],
-  berta:[   // Berta es la hija de Mariló y Tomy: lo dice Mariló (ma) o Tomy (to)
+  berta:[   // Berta es la hija de Mariló (Tomy es la pareja de Mariló, no su padre): lo dice Mariló (ma) o Tomy (to)
     {a:"ma",k:"fam_berta_0",t:"Berta, hija mía, tacha, que tu madre se lo juega todo a este cartón."},
     {a:"ma",k:"fam_berta_1",t:"Berta, si cantas línea, te dejo ver YouTube. Cinco minutitos, que luego se te queda la cara tonta."},
     {a:"to",k:"fam_berta_2",t:"Berta, que llevo toda la noche sin cantar una línea. Échame una mano."},

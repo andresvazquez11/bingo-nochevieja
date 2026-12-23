@@ -307,7 +307,9 @@ export function createCine(canvas, opts = {}) {
   // Calienta las escenas de una en una y solo cuando no se está usando (la primera vez de cada escena compila el dibujo). `listas` = las que ya van fluidas.
   const listas = new Set(); let uso = 0, calentando = null;
   function warmUna(id) { setScene(id, 34); const e = cur.T.end; for (const t of [0.3, 1.2, 2.0, 2.7, 3.5, 4.4, 5.2, e - 0.6]) seek(t); listas.add(id); }
-  function warm() { if (calentando) return calentando; const cola = ["bombo", ...ids.filter(i => i !== "bombo").sort(() => Math.random() - 0.5)]; return calentando = new Promise(ok => { (function sig() { if (!cola.length) return ok(); if (performance.now() - uso < 2500) return setTimeout(sig, 600); try { warmUna(cola.shift()); } catch (e) { console.warn("[cine] escena", e); } setTimeout(sig, 120); })(); }); }
+  const prepara = id => { if (listas.has(id)) return; try { warmUna(id); } catch (e) { listas.add(id); console.warn("[cine] escena", id, e); } };
+  // `orden` da las escenas en el orden en que van a salir: así la siguiente está siempre lista aunque haya pocos segundos entre bola y bola.
+  function warm(orden) { if (calentando) return calentando; return calentando = new Promise(ok => { (function sig() { if (performance.now() - uso < 1200) return setTimeout(sig, 300); const o = orden ? orden() : [], id = [...o, ...ids].find(i => !listas.has(i)); if (!id) return ok(); prepara(id); setTimeout(sig, 120); })(); }); }
   setScene("bombo", opts.number || 34);
-  return { seek: t => { uso = performance.now(); seek(t); }, listas, setNumber, setScene, resize, warm, caption, setFaces, setPhotos, ids, get T() { return cur.T; }, get scene() { return cur; }, get duration() { return cur.T.end; }, renderer, composer, THREE };
+  return { seek: t => { uso = performance.now(); seek(t); }, listas, setNumber, setScene, resize, warm, prepara, caption, setFaces, setPhotos, ids, get T() { return cur.T; }, get scene() { return cur; }, get duration() { return cur.T.end; }, renderer, composer, THREE };
 }

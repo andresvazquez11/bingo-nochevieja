@@ -60,7 +60,7 @@
   let on = true; try { const v = localStorage.getItem(KEY); on = v === null ? true : v === "1"; } catch (e) { }
   let plan = null, lastC = 0, lastMeme = -9, playing = false;
   let memesOn = true; try { memesOn = localStorage.getItem("bingo.memesOn") !== "0"; } catch (e) { }
-  let usados = new Set(), hechos = {}, sueltos = 0, colaS = [], cantado = {}, fxEn = [], finales = "porfa";   // estado de la partida
+  let usados = new Set(), hechos = {}, sueltos = 0, cantado = {}, fxEn = [], finales = "porfa";   // estado de la partida
   let act = null;                                                                             // rutina en marcha: { corte, cerrar }
   let tPausa = 0, tmPausa = null;
 
@@ -95,6 +95,7 @@
   function sinCara() { try { if (window.hablaOff) window.hablaOff(); const b = document.getElementById("hablaBox"); if (b) b.classList.remove("on"); } catch (e) { } }
 
   function playAd(ad) {
+    ultimo = ad.id;
     return new Promise(async res => {
       playing = true; duck(true); sinCara();
       const o = document.createElement("div"); o.id = "publiAd";
@@ -192,7 +193,7 @@
     const L = x.m.filter(n => prueba || !usados.has(n)).map(n => [n, memeN(n)]).filter(z => z[1]);
     if (!x.m.length) { if (!window.MemesFX || (usados.has(c) && !prueba)) return false; L.push([c, null]); }   // efectos sin vídeo
     if (!L.length) return false;
-    const [n, m] = x.s ? L[0] : L[rnd(0, L.length - 1)]; usados.add(n); lastMeme = lastC;
+    ultimo = c; const [n, m] = x.s ? L[0] : L[rnd(0, L.length - 1)]; usados.add(n); lastMeme = lastC;
     const fx = FX[c]; if (fx && window.MemesFX && (!m || !matchMedia("(prefers-reduced-motion: reduce)").matches)) return rutina(a => efecto(a, c, fx, m, nombre));
     if (c === "apagon") return rutina(a => apagon(a, m));
     return rutina(async a => {
@@ -230,11 +231,10 @@
   }
 
   const noPeques = k => typeof S !== "undefined" && S.peques && (k === "s3" || k === "s5");   // llevan tacos: fuera en modo peques
-  // Memes sueltos: bolsa sin repetir que dura toda la noche (las fotos llevan su propia locución)
+  // Memes sueltos: no se repiten hasta que han salido todos, tampoco al recargar (las fotos llevan su propia locución)
   function suelto() {
-        if (!colaS.length) colaS = shuffle([...Object.keys(MEMEX).filter(k => MEMEX[k].s), ...FOTOS]);
-    const i = colaS.findIndex(k => !usados.has(k)); if (i < 0) { colaS = []; return Promise.resolve(false); }
-    const k = colaS.splice(i, 1)[0]; usados.add(k); lastMeme = lastC;
+    const k = Reparto.elige([...Object.keys(MEMEX).filter(k => MEMEX[k].s), ...FOTOS].filter(k => !usados.has(k)), k => "meme/" + (typeof k === "string" ? k : k.i));
+    if (!k) return Promise.resolve(false); usados.add(k); ultimo = "foto"; lastMeme = lastC;
     return typeof k === "string" ? momento(k) : rutina(() => playMeme(k));
   }
 
@@ -282,7 +282,9 @@
 
   // Momentos según cómo va la partida: [clave, a partir de qué bola, condición]. Tienen 6 bolas de margen por si coinciden con un anuncio u otro meme.
   const CUANDO = () => [...fxEn.map((b, i) => ["fx" + i, b]), ["sinlinea", 30, () => finales === "nervios" && !cantado.linea && !cantado.bingo], ["mitad", 45, () => finales === "porfa"], ["porfa", 59, () => finales === "porfa" && !cantado.bingo], ["nervios", 71, () => finales === "nervios" && !cantado.bingo]];
+  let ultimo = null;   // qué ha salido en este turno (lo comenta la historia de la noche)
   async function tick(c) {
+    ultimo = null;
     if (!on || playing) return;
     if (!plan || (c <= 1 && lastC > 1)) nueva();
     lastC = c;
@@ -315,5 +317,5 @@
     };
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initUI); else initUI();
-  window.Publi = { momento, corta, marca, nueva, pausa, sigue, activo: () => !!act, tick, setOn, isOn: () => on, playAd, playMeme, ADS, MEMES };
+  window.Publi = { ultimo: () => ultimo, momento, corta, marca, nueva, pausa, sigue, activo: () => !!act, tick, setOn, isOn: () => on, playAd, playMeme, ADS, MEMES };
 })();

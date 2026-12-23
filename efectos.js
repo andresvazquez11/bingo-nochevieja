@@ -1,4 +1,20 @@
 "use strict";
+/* Reparto: memoria única de lo que ya ha salido (frases, recortes, chistes, caras…). Se guarda en el navegador, así que dura entre partidas y al recargar.
+   elige(lista, claves, peso): primero lo que no ha salido nunca (al azar); después, al azar entre el cuarto que más tiempo lleva sin salir.
+   claves(x) = audio o audios que usa: si dos frases comparten un audio, cuentan como la misma. peso 2 = vuelve el doble de pronto (⭐). */
+window.Reparto = (function () {
+  const K = "bingo.reparto"; let M = null;
+  const lee = () => { if (M) return M; try { M = JSON.parse(localStorage.getItem(K)); } catch (e) { } if (!M || !M.u) M = { t: 0, u: {} }; return M; };
+  const guarda = () => { try { localStorage.setItem(K, JSON.stringify(M)); } catch (e) { } };
+  function usa(ks) { const m = lee(); m.t++; ks.forEach(k => m.u[k] = m.t); guarda(); }
+  function elige(L, claves, peso) {
+    if (!L || !L.length) return null; const m = lee(), C = x => [].concat(claves(x));
+    const E = L.map(x => ({ x, v: Math.min(...C(x).map(k => m.u[k] === undefined ? Infinity : m.t - m.u[k])) * (peso ? peso(x) : 1) }));
+    let P = E.filter(e => e.v === Infinity); if (!P.length) P = E.sort((a, b) => b.v - a.v).slice(0, Math.max(1, Math.ceil(E.length / 4)));
+    const x = P[Math.floor(Math.random() * P.length)].x; usa(C(x)); return x;
+  }
+  return { elige, usa, foto: u => "f/" + String(u).slice(-40) };
+})();
 /* Animación a pantalla completa cuando sale una bola.
    fxShow(n, acc, ms, {quick}) -> Promise que se resuelve cuando la bola ya se ve (para cantar justo entonces).
    Secuencia: 1) el bombo gira con bolas dentro  2) sale la bola y estalla  3) los dígitos cobran vida (ojos, brazos,
@@ -49,7 +65,7 @@
   let root, cv, cx, inEl, ball, charsEl, nickEl, topEl, raf = null, parts = [], timers = [], resolveReveal = null;
   let t0 = 0, last = 0, style = "burst", emo = ["🎉"], burst2 = false, nextFw = 0, flashes = [0, 0, 0], th = null, quick = false;
   let drum = [], cross = null, W = 0, H = 0;
-  let musA = null, capEl, capKey = "", cineFacesKey = null, cineHist = [], cineAcc = 0, cineN = 0, cineLast = 0, cineI = null, cineP = null, cineCv = null, cineOn = false, cineSlow = false;
+  let musA = null, capEl, capKey = "", cineFacesKey = null, cineHist = (() => { try { return JSON.parse(localStorage.getItem("bingo.cineHist") || "[]"); } catch (e) { return []; } })(), cineAcc = 0, cineN = 0, cineLast = 0, cineI = null, cineP = null, cineCv = null, cineOn = false, cineSlow = false, cineLento = 0, cineDescanso = 0;
 
   const CSS = `
 #fx{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;cursor:pointer;opacity:0;transition:opacity .45s;overflow:hidden;
@@ -222,7 +238,7 @@
     if (cineP || cineSlow) return cineP;
     try {
       build(); const c = document.createElement("canvas"); c.className = "cinecv"; root.insertBefore(c, root.firstChild); cineCv = c;
-      cineP = import("./cine/cine.js?v=20261222f").then(m => { cineI = m.createCine(c, { width: innerWidth, height: innerHeight, bars: 0, pixelRatio: 1, number: 34 }); cineI.warm(); return cineI; })
+      cineP = import("./cine/cine.js?v=20261223a").then(m => { cineI = m.createCine(c, { width: innerWidth, height: innerHeight, bars: 0, pixelRatio: 1, number: 34 }); cineI.warm(cineCola); return cineI; })
         .catch(e => { cineP = null; cineI = null; if (cineCv) { cineCv.remove(); cineCv = null; } console.warn("[cine]", e); });
     } catch (e) { console.warn("[cine]", e); }
     return cineP;
@@ -238,18 +254,26 @@
     if (window.MusicaLocal) window.MusicaLocal.url(id).then(u => go(u || norm), () => go(norm)); else go(norm);
   }
   let cineNum = 1;
+  // Baraja de escenas: no se repite ninguna hasta que han salido todas. Se recuerda entre partidas, igual que las 12 últimas (para que no salgan al principio de la baraja nueva).
+  function cineCola() {
+    const lee = k => { try { return JSON.parse(localStorage.getItem(k) || "[]"); } catch (e) { return []; } };
+    let cola = lee("bingo.cineCola").filter(k => cineI.ids.includes(k)); const n = String(cineI.ids.length);
+    try { if (localStorage.getItem("bingo.cineN") !== n) { cola = []; localStorage.setItem("bingo.cineN", n); } } catch (e) { }      // escenas nuevas: se baraja otra vez
+    if (!cola.length) {
+      cola = cineI.ids.slice(); for (let i = cola.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [cola[i], cola[j]] = [cola[j], cola[i]]; }
+      const u = lee("bingo.cineHist"); cola = cola.filter(k => !u.includes(k)).concat(cola.filter(k => u.includes(k)));
+      try { localStorage.setItem("bingo.cineCola", JSON.stringify(cola)); } catch (e) { }
+    }
+    return cola;
+  }
   function cineSetup(n) { cineNum = n;                                             // elige escena, pasa las caras y fotos del bingo
     const esc = window.FX_CINE_ESC || "auto"; let id = esc;
     if (esc === "auto" || !cineI.ids.includes(esc)) {
-      // Baraja: no se repite ninguna escena hasta que han salido todas. Se recuerda entre partidas.
-      const lista = k => !(cineI.listas && cineI.listas.size > 3) || cineI.listas.has(k);
-      let cola = []; try { cola = JSON.parse(localStorage.getItem("bingo.cineCola") || "[]").filter(k => cineI.ids.includes(k)); } catch (e) { }
-      try { const n = String(cineI.ids.length); if (localStorage.getItem("bingo.cineN") !== n) { cola = []; localStorage.setItem("bingo.cineN", n); } } catch (e) { } // escenas nuevas: se baraja otra vez
-      if (!cola.length) { cola = cineI.ids.slice(); for (let i = cola.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [cola[i], cola[j]] = [cola[j], cola[i]]; } const u = cineHist.slice(-6); cola = cola.filter(k => !u.includes(k)).concat(cola.filter(k => u.includes(k))); }
-      id = cola.find(lista) || cineI.ids.filter(k => lista(k) && !cineHist.includes(k))[0] || "bombo";
-      cola = cola.filter(k => k !== id); try { localStorage.setItem("bingo.cineCola", JSON.stringify(cola)); } catch (e) { }
+      // Se cogen en el orden en que se van preparando; si la que toca aún no está lista, una de las tres siguientes; y si no, se prepara ahora mismo. Nunca se repite para salir del paso.
+      const cola = cineCola(); id = cola.slice(0, 4).find(k => cineI.listas.has(k)) || cola[0]; cineI.prepara(id);
+      try { localStorage.setItem("bingo.cineCola", JSON.stringify(cola.filter(k => k !== id))); } catch (e) { }
     }
-    cineHist.push(id); if (cineHist.length > 6) cineHist.shift();
+    cineHist = cineHist.filter(k => k !== id).concat(id).slice(-12); try { localStorage.setItem("bingo.cineHist", JSON.stringify(cineHist)); } catch (e) { }
     const cs = window.CARAS; if (Array.isArray(cs) && cs.length && cineFacesKey !== cs) { cineFacesKey = cs; cineI.setFaces(cs.map(c => c.u)); }
     const fo = (window.FX_FAVS || []).map(f => f.u).concat((window.FOTOS || []).map(f => f.u)); if (fo.length) cineI.setPhotos(fo);
     cineI.setNumber(n, id); musicaPlay(id); capKey = "\u0001"; window.__fxEsc = id;
@@ -344,7 +368,9 @@
     const t = Math.max(0, ts - t0); cx.clearRect(0, 0, W, H);      // el primer fotograma puede llegar unas milésimas antes de t0
     if (cineOn && cineI) {
       try { cineI.seek(Math.min(t / 1000, cineI.duration)); const c = cineI.caption(t / 1000), k = c ? c.t : ""; if (k !== capKey) { capKey = k; capEl.textContent = k; capEl.className = "fx-cap" + (c && c.c ? " " + c.c : "") + (k ? " on" : ""); } } catch (e) { cineFallo(e); }
-      if (t > 1200 && t < 3000) { cineAcc += ts - (cineLast || ts); cineN++; cineLast = ts; if (t > 2900 && cineN && cineAcc / cineN > 55) { cineSlow = true; console.warn("[cine] equipo lento: vuelvo a la animación clásica"); } } else cineLast = ts;
+      if (t > 1200 && t < 3000) { cineAcc += Math.min(250, ts - (cineLast || ts)); cineN++; } else if (t >= 3000 && cineN) {
+        // Un tirón suelto (el Mac ocupado un momento) no apaga las películas: hacen falta tres seguidas lentas, y aun así se vuelve a probar a las 5 bolas.
+        cineLento = cineAcc / cineN > 55 ? cineLento + 1 : 0; cineN = 0; if (cineLento >= 3) { cineLento = 2; cineDescanso = 5; console.warn("[cine] equipo lento: animación clásica durante 5 bolas"); } } cineLast = ts;
     } else if (!quick) drawDrum(t);
     if (style === "waves") {
       cx.fillStyle = "rgba(80,160,255,.28)";
@@ -406,7 +432,7 @@
   function favShow(when) {
     const L = window.FX_FAVS; favSide = "";
     if (quick || window.FX_CARAS === false || !Array.isArray(L) || !L.length || Math.random() * 100 >= (window.FX_FAV_PROB == null ? 30 : window.FX_FAV_PROB)) return;
-    let f; for (let t = 0; t < 5; t++) { f = L[Math.floor(Math.random() * L.length)]; if (f.u !== favLast || L.length === 1) break; } favLast = f.u;
+    const f = Reparto.elige(L, x => Reparto.foto(x.u));
     const modo = cineOn ? "big" : Math.random() < 0.5 ? "bg" : "big", lado = Math.random() < 0.5 ? "l" : "r";
     renderFav(f, modo, lado);
     if (window.fxHook) window.fxHook({ k: "fav", u: f.u, fx: f.fx, fy: f.fy, cap: f.t || "", mode: modo, side: lado });
@@ -428,7 +454,6 @@
   }
   // En los móviles: la foto favorita que el Mac sacó en esta bola, mostrada en su animación
   window.fxFavRemote = function (m, tries) { tries = tries || 0; if (!m || !m.u) return; if (!root || !root.classList.contains("on")) { if (tries < 15) setTimeout(() => window.fxFavRemote(m, tries + 1), 150); return; } clearFav(); renderFav({ u: m.u, fx: m.fx, fy: m.fy, t: m.cap || "" }, m.mode === "bg" ? "bg" : "big", m.side === "r" ? "r" : "l"); };
-  let favLast = "";
   function clearFav() { if (root) root.querySelectorAll(".favbg,.favbig,.favcap").forEach(e => e.remove()); favSide = ""; }
   function peekers() {
     if (!root) return;
@@ -438,7 +463,7 @@
       if (window.fxLados && window.fxLados[side]) continue;
       if (favSide === side) continue;                          // ahí va la foto gigante   // ahí hay una polaroid: tiene prioridad
       const favs = window.CARAS_FAVS, esFav = Array.isArray(favs) && favs.length && Math.random() < 0.6;
-      const f = esFav ? { u: favs[Math.floor(Math.random() * favs.length)] } : cara(); if (!f) continue;
+      const f = esFav ? { u: Reparto.elige(favs, Reparto.foto) } : carasOn() ? Reparto.elige(window.CARAS, c => Reparto.foto(c.u)) : null; if (!f) continue;
       const d = document.createElement("div"); d.className = "peek " + side + (esFav ? " big" : "");
       const im = document.createElement("img"); im.src = f.u; d.appendChild(im);
       const nm = window.CARAS_NOMBRES && window.CARAS_NOMBRES[f.u];
@@ -462,7 +487,7 @@
       try {
         build(); clearTimers(); settle(); resolveReveal = resolve; root.querySelectorAll(".peek").forEach(e => e.remove()); clearFav();
         acc = acc || "ar"; quick = !!(opts && opts.quick) || reduced(); ms = Math.max(ms || 7000, quick ? 3500 : 6500);
-        cineOn = !quick && !cineSlow && window.FX_CINE !== false && !!cineI; cineAcc = cineN = cineLast = 0;
+        cineOn = !quick && !cineSlow && window.FX_CINE !== false && !!cineI; if (cineOn && cineDescanso > 0) { cineDescanso--; cineOn = false; } cineAcc = cineN = cineLast = 0;
         root.classList.toggle("cine", cineOn); if (cineCv) cineCv.style.display = cineOn ? "" : "none";
         if (cineOn) { cineSetup(n); if (cineCv.width !== Math.round(innerWidth) || cineCv.height !== Math.round(innerHeight)) cineI.resize(innerWidth, innerHeight); ms = Math.max(ms, cineI.duration * 1000 + 700); }
         th = theme(n, acc); style = th.style; emo = th.em;

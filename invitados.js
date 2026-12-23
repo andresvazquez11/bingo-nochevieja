@@ -22,7 +22,7 @@ function carasFuera(){   // fotos que hoy no deben salir: invitados que no está
 function invRegistra(){ INVX.forEach(x=>{ HABLA[x.id]={n:x.n,k:[slugN(x.n)],cara:x.cara}; NOM_VOZ[x.id]=x.n;
   if(x.cara&&!(window.CARAS_ALL||[]).some(c=>c.u===x.cara)) (window.CARAS_ALL=window.CARAS_ALL||[]).push({u:x.cara,g:9000,nueva:1});
   if(x.cara){ const nom=store.get("carasNom",{}); if(nom[x.cara]===undefined){ nom[x.cara]=x.n; store.set("carasNom",nom); } } }); }
-function rosterCambia(){ marBolsa=[]; nuestrosBolsa=[]; invBolsa=[]; syncCaras(); pintaRoster(); }
+function rosterCambia(){ syncCaras(); pintaRoster(); }
 function cambiaGrupo(k){ const a=Grupos.act(); if(a===k) return; Grupos.guarda(a,{players:S.players,carasSel:store.get("carasSel",null)});
   store.set("grupoAct",k); const g=Grupos.todos()[k];
   if(g.players!==undefined){ S.players=g.players; store.set("players",S.players); $("players").value=S.players; }
