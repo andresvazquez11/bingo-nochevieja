@@ -238,7 +238,7 @@ window.Reparto = (function () {
     if (cineP || cineSlow) return cineP;
     try {
       build(); const c = document.createElement("canvas"); c.className = "cinecv"; root.insertBefore(c, root.firstChild); cineCv = c;
-      cineP = import("./cine/cine.js?v=20261223b").then(m => { cineI = m.createCine(c, { width: innerWidth, height: innerHeight, bars: 0, pixelRatio: 1, number: 34 }); cineI.warm(cineCola); return cineI; })
+      cineP = import("./cine/cine.js?v=20261223c").then(m => { cineI = m.createCine(c, { width: innerWidth, height: innerHeight, bars: 0, pixelRatio: 1, number: 34 }); cineI.warm(cineCola); return cineI; })
         .catch(e => { cineP = null; cineI = null; if (cineCv) { cineCv.remove(); cineCv = null; } console.warn("[cine]", e); });
     } catch (e) { console.warn("[cine]", e); }
     return cineP;
@@ -266,6 +266,19 @@ window.Reparto = (function () {
     }
     return cola;
   }
+  // Las caras se turnan por PERSONA (la que lleva más tiempo sin salir) y, dentro de ella, por foto: quien tiene muchas fotos no sale más que quien tiene una.
+  let cineSig = null;
+  const quien = u => (window.CARAS_NOMBRES && window.CARAS_NOMBRES[u]) || u;
+  function turno(L, papel) {
+    if (!L.length) return null; const G = new Map(); L.forEach(c => { const q = quien(c.u); G.has(q) ? G.get(q).push(c) : G.set(q, [c]); });
+    const q = Reparto.elige([...G.keys()], k => papel + "/" + String(k).slice(-40)); return Reparto.elige(G.get(q), c => Reparto.foto(c.u));
+  }
+  // Los 4 primeros son los protagonistas de la escena (van por turno); el resto, gente distinta al azar para el fondo.
+  function elenco(n) {
+    let L = (window.CARAS || []).slice(); const R = []; const saca = c => { R.push(c.u); const q = quien(c.u); L = L.filter(x => quien(x.u) !== q); };
+    while (R.length < n && L.length) saca(R.length < 4 ? turno(L, "prota") : L[Math.floor(Math.random() * L.length)]);
+    return R;
+  }
   function cineSetup(n) { cineNum = n;                                             // elige escena, pasa las caras y fotos del bingo
     const esc = window.FX_CINE_ESC || "auto"; let id = esc;
     if (esc === "auto" || !cineI.ids.includes(esc)) {
@@ -274,7 +287,10 @@ window.Reparto = (function () {
       try { localStorage.setItem("bingo.cineCola", JSON.stringify(cola.filter(k => k !== id))); } catch (e) { }
     }
     cineHist = cineHist.filter(k => k !== id).concat(id).slice(-12); try { localStorage.setItem("bingo.cineHist", JSON.stringify(cineHist)); } catch (e) { }
-    const cs = window.CARAS; if (Array.isArray(cs) && cs.length && cineFacesKey !== cs) { cineFacesKey = cs; cineI.setFaces(cs.map(c => c.u)); }
+    const cs = window.CARAS; if (Array.isArray(cs) && cs.length) {                  // cada bola, otro reparto; el de la siguiente se deja ya cargado
+      if (cineFacesKey !== cs || !cineSig) { cineFacesKey = cs; cineSig = elenco(10); }
+      window.__cineCaras = cineSig.map(quien); cineI.setFaces(cineSig); cineSig = elenco(10); cineI.preparaCaras(cineSig);
+    }
     const fo = (window.FX_FAVS || []).map(f => f.u).concat((window.FOTOS || []).map(f => f.u)); if (fo.length) cineI.setPhotos(fo);
     cineI.setNumber(n, id); musicaPlay(id); capKey = "\u0001"; window.__fxEsc = id;
   }
@@ -463,7 +479,7 @@ window.Reparto = (function () {
       if (window.fxLados && window.fxLados[side]) continue;
       if (favSide === side) continue;                          // ahí va la foto gigante   // ahí hay una polaroid: tiene prioridad
       const favs = window.CARAS_FAVS, esFav = Array.isArray(favs) && favs.length && Math.random() < 0.6;
-      const f = esFav ? { u: Reparto.elige(favs, Reparto.foto) } : carasOn() ? Reparto.elige(window.CARAS, c => Reparto.foto(c.u)) : null; if (!f) continue;
+      const f = esFav ? { u: Reparto.elige(favs, Reparto.foto) } : carasOn() ? turno(window.CARAS, "asoma") : null; if (!f) continue;
       const d = document.createElement("div"); d.className = "peek " + side + (esFav ? " big" : "");
       const im = document.createElement("img"); im.src = f.u; d.appendChild(im);
       const nm = window.CARAS_NOMBRES && window.CARAS_NOMBRES[f.u];

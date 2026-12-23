@@ -95,9 +95,12 @@ export function createCine(canvas, opts = {}) {
   }
   for (let i = 0; i < NF; i++) { const m = mkFace(); paintFace(m, null, EMO[i % EMO.length]); m.visible = false; scene.add(m); faceMs.push(m); }
   function setFaces(urls) {
-    if (!urls || !urls.length) return; const l = urls.slice().sort(() => Math.random() - 0.5);
-    faceMs.forEach((m, i) => { const im = new Image(); im.onload = () => paintFace(m, im); im.src = l[i % l.length]; });
+    if (!urls || !urls.length) return;                                    // en el orden que llegan: los primeros son los protagonistas
+    faceMs.forEach((m, i) => { const u = urls[i % urls.length], im = carga(u); m.userData.u = u; const pinta = () => { if (m.userData.u === u && im.naturalWidth) paintFace(m, im); }; if (im.complete && im.naturalWidth) pinta(); else im.addEventListener("load", pinta, { once: true }); });
+    for (const k of prep.keys()) if (!urls.includes(k)) prep.delete(k);
   }
+  const prep = new Map(), carga = u => { let im = prep.get(u); if (!im) { im = new Image(); im.src = u; prep.set(u, im); } return im; };
+  const preparaCaras = urls => (urls || []).forEach(carga);
   const pols = [], NP = 8;
   for (let i = 0; i < NP; i++) {
     const g = new THREE.Group(), c = document.createElement("canvas"); c.width = 256; c.height = 256; const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
@@ -311,5 +314,5 @@ export function createCine(canvas, opts = {}) {
   // `orden` da las escenas en el orden en que van a salir: así la siguiente está siempre lista aunque haya pocos segundos entre bola y bola.
   function warm(orden) { if (calentando) return calentando; return calentando = new Promise(ok => { (function sig() { if (performance.now() - uso < 1200) return setTimeout(sig, 300); const o = orden ? orden() : [], id = [...o, ...ids].find(i => !listas.has(i)); if (!id) return ok(); prepara(id); setTimeout(sig, 120); })(); }); }
   setScene("bombo", opts.number || 34);
-  return { seek: t => { uso = performance.now(); seek(t); }, listas, setNumber, setScene, resize, warm, prepara, caption, setFaces, setPhotos, ids, get T() { return cur.T; }, get scene() { return cur; }, get duration() { return cur.T.end; }, renderer, composer, THREE };
+  return { seek: t => { uso = performance.now(); seek(t); }, listas, setNumber, setScene, resize, warm, prepara, caption, setFaces, preparaCaras, setPhotos, ids, get T() { return cur.T; }, get scene() { return cur; }, get duration() { return cur.T.end; }, renderer, composer, THREE };
 }

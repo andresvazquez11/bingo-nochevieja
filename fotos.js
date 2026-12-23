@@ -135,7 +135,7 @@
   }
 
   /* ---------- foto-puzzle en su columna: cada bola destapa una pieza; con 12 está entera, se queda 3 bolas más y cambia (6 fotos en 90 bolas) ---------- */
-  const PIEZAS = 12, CICLO = 15;
+  const PIEZAS = 12, PNS = !!(window.PANAS && PANAS.on), CICLO = PNS ? 9 : 15, POR = PNS ? 2 : 1;      // Panas: 2 piezas por bola y 10 fotos por partida
   let mz = null, lista = [], destapada = false;
   const corta = f => f ? { u: f.u, fx: f.fx, fy: f.fy } : null;
   // orden en que se destapan: al azar pero fijo para cada foto, dejando la cara principal para el final
@@ -182,12 +182,12 @@
   function marcoEstado(c) {
     if (!fotos.length) return null;
     const i = c ? Math.floor((c - 1) / CICLO) : 0; while (lista.length <= i) lista.push(next());
-    return { ...corta(lista[i]), k: c ? Math.min(PIEZAS, (c - 1) % CICLO + 1) : 0, num: i + 1, de: 90 / CICLO, todo: destapada };
+    return { ...corta(lista[i]), k: c ? Math.min(PIEZAS, ((c - 1) % CICLO + 1) * POR) : 0, num: i + 1, de: 90 / CICLO, todo: destapada };
   }
   function marcoCambia(c) { const i = c ? Math.floor((c - 1) / CICLO) : 0; lista[i] = next(); }
   function marcoDestapa(v) { destapada = v; }
   const marcoLista = () => lista.map(f => f.u);
-  const marcoRecien = c => c > 0 && (c - 1) % CICLO + 1 === PIEZAS;
+  const marcoRecien = c => c > 0 && ((c - 1) % CICLO + 1) * POR === PIEZAS;
   // La foto entera a pantalla grande unos segundos (un toque la cierra). Se resuelve al cerrarse.
   let cierraG = null;
   function grande(f, ms) {
@@ -200,8 +200,21 @@
       document.body.appendChild(d); im.src = f.u;
     });
   }
-  function grandeCierra() { if (cierraG) cierraG(); }
+  // Tira de película: n fotos enteras que cruzan la pantalla seguidas. Se resuelve al terminar (un toque la quita).
+  let cierraT = null;
+  async function tira(n, ms) {
+    if (cierraT) cierraT(); if (!fotos.length) return; const L = []; for (let i = 0; i < Math.min(n || 8, fotos.length); i++) L.push(next());
+    const d = document.createElement("div"); d.id = "ftira"; let fuera = false, ok; const P = new Promise(r => ok = r), fin = () => { if (fuera) return; fuera = true; cierraT = null; d.classList.remove("on"); setTimeout(() => d.remove(), 400); ok(); };
+    cierraT = fin; d.onclick = fin;
+    d.innerHTML = `<style>#ftira{position:fixed;inset:0;z-index:2400;background:#08031ac7;opacity:0;transition:opacity .35s;cursor:pointer;overflow:hidden;display:flex;align-items:center}#ftira.on{opacity:1}#ftira .t{display:flex;gap:1.6vmin;padding:7vmin 3vmin;background:repeating-linear-gradient(90deg,#0000 0 2vmin,#fff 2vmin 5vmin,#0000 5vmin 7vmin) 0 2vmin/auto 3vmin repeat-x,repeating-linear-gradient(90deg,#0000 0 2vmin,#fff 2vmin 5vmin,#0000 5vmin 7vmin) 0 calc(100% - 2vmin)/auto 3vmin repeat-x,#15121c;box-shadow:0 2vmin 8vmin #000;rotate:-2deg;width:max-content;will-change:transform;transform:translateX(100vw)}#ftira img{height:56vh;width:auto;display:block;border-radius:.8vmin}</style><div class="t"></div>`;
+    const t = d.querySelector(".t"); await Promise.race([Promise.all(L.map(f => new Promise(r => { const im = new Image(); im.alt = ""; im.onload = () => im.decode().then(() => r(1), () => r(1)); im.onerror = () => { im.remove(); r(0); }; t.appendChild(im); im.src = f.u; }))), new Promise(r => setTimeout(r, 5000))]);
+    if (fuera) return P; t.querySelectorAll("img").forEach(i => { if (!i.naturalWidth) i.remove(); }); if (!t.children.length) { fin(); return P; }
+    document.body.appendChild(d); const w = t.offsetWidth; d.classList.add("on"); const a = t.animate([{ transform: "translateX(100vw)" }, { transform: `translateX(${-w - 40}px)` }], { duration: ms || 11000, easing: "linear", fill: "forwards" }); a.onfinish = fin; setTimeout(fin, (ms || 11000) + 1500);
+    return P;
+  }
+  function tiraCierra() { if (cierraT) cierraT(); }
+  function grandeCierra() { tiraCierra(); if (cierraG) cierraG(); }
 
-  window.Fotos = { init, count, groups, next, add, pop, collage, rain, marcoPinta, marcoNueva, marcoEstado, marcoCambia, marcoDestapa, marcoLista, marcoRecien, grande, grandeCierra };
+  window.Fotos = { init, count, groups, next, add, pop, collage, rain, marcoPinta, marcoNueva, marcoEstado, marcoCambia, marcoDestapa, marcoLista, marcoRecien, grande, grandeCierra, tira, tiraCierra };
   init();
 })();

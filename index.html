@@ -330,22 +330,23 @@
 <script src="qrcode.js"></script>
 <script src="datos.js?v=20261222h"></script>
 <script src="relato-guion.js?v=20261223b"></script>
-<script>if(location.protocol==="http:")document.write('<script src="panas-guion.js?v=20261223c"><\/script><script src="panas-fotos.js?t='+Date.now()+'"><\/script><script src="panas-audios.js?t='+Date.now()+'"><\/script>')</script>
-<script src="panas.js?v=20261223c"></script>
+<script>if(location.protocol==="http:")document.write('<script src="panas-guion.js?v=20261223d"><\/script><script src="panas-fotos.js?t='+Date.now()+'"><\/script><script src="panas-audios.js?t='+Date.now()+'"><\/script>')</script>
+<script src="panas.js?v=20261223d"></script>
 <script src="invitados/lista.js"></script>
 <script src="invitados.js?v=20261223a"></script>
 <script src="bolillero.js?v=20261222a"></script>
 <script type="importmap">{"imports":{"three":"./lib/three/three.module.js","three/addons/":"./lib/three/addons/"}}</script>
 <script src="bolahistorias.js?v=20261223a"></script>
-<script src="efectos.js?v=20261223b"></script>
+<script src="efectos.js?v=20261223c"></script>
 <script src="memesfx.js?v=20261222d"></script>
 <script src="publi.js?v=20261223c"></script>
+<script src="paseos.js?v=20261223a"></script>
 <script src="marcador.js?v=20261212a"></script>
 <script src="musica-local.js?v=20261212a"></script>
 <script src="fotos/lista.js"></script>
 <script src="fotos/caras.js"></script>
 <script>window.CARAS_ALL=(window.CARAS||[]).slice(); window.PANAS&&(PANAS.on)&&PANAS.antes();</script>
-<script src="fotos.js?v=20261222a"></script>
+<script src="fotos.js?v=20261223a"></script>
 <script>
 "use strict";
 /* ============ ESTADO ============ */
@@ -444,7 +445,7 @@ function diceAudio(acc,text,key,res,ya){
     } else { vozIni(acc); tts(text,acc).then(()=>{vozFin();res()}); }
 }
 function avisoVoz(k,t){ try{ const d=document.createElement("div"); d.style.cssText="position:fixed;left:10px;bottom:10px;z-index:99999;background:#7a1020;color:#fff;border:2px solid #ffb3b3;border-radius:10px;padding:8px 12px;font:600 14px system-ui;max-width:60vw;box-shadow:0 4px 18px #000a"; d.textContent="⚠️ Voz del sistema ("+k+"): "+String(t).slice(0,90); document.body.appendChild(d); setTimeout(()=>d.remove(),9000); }catch(e){} }
-function stopVoice(){ try{speechSynthesis.cancel()}catch(e){} if(curAudio){ const c=curAudio; c._x=1; vRel(c); curAudio=null; } vozN=0; window.FX_VOZ=false; hablaOff(); if(window.Publi) Publi.corta(); if(window.Fotos) Fotos.grandeCierra(); cortaVoz(); }
+function stopVoice(){ try{speechSynthesis.cancel()}catch(e){} if(curAudio){ const c=curAudio; c._x=1; vRel(c); curAudio=null; } vozN=0; window.FX_VOZ=false; hablaOff(); if(window.Publi) Publi.corta(); if(window.Fotos) Fotos.grandeCierra(); if(window.PANAS) PANAS.corta(); cortaVoz(); }
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 // Acento efectivo: en modo «Mezcla» cada bola (y su charla) sale con uno de los dos, variando sin repetir más de 2 seguidas.
 let curAcc="ar", streak=0;
@@ -593,7 +594,8 @@ async function sacaBola(){
   vozN=0; window.FX_VOZ=false; hablaOff();   // acabó el turno: la cara del que hablaba se quita siempre
   if(busy&&t===turno&&RI().foto&&marcoOn()&&Fotos.marcoRecien(S.called.length)){ await wait2(500); await Fotos.grande(Fotos.marcoEstado(S.called.length),5000); }   // foto completa: se ve entera unos segundos
   if(window.Publi&&RI().publi&&busy&&t===turno&&S.called.length<90){ try{ await Publi.tick(S.called.length); if(busy&&t===turno) await Relato.tras(Publi.ultimo()); }catch(e){} }
-  if(window.PANAS&&PANAS.on&&RI().k&&busy&&t===turno&&S.called.length<90&&!(window.Publi&&Publi.ultimo())){ try{ await PANAS.sonido(S.called.length); }catch(e){} if(t!==turno) return; }
+  let tira=false; if(window.PANAS&&PANAS.on&&RI().foto&&S.fotoOn&&photosReady()&&busy&&t===turno){ try{ tira=await PANAS.tira(S.called.length); }catch(e){} if(t!==turno) return; }
+  if(window.PANAS&&PANAS.on&&RI().k&&!tira&&busy&&t===turno&&S.called.length<90&&!(window.Publi&&Publi.ultimo())){ try{ await PANAS.sonido(S.called.length); }catch(e){} if(t!==turno) return; }
   if(t!==turno) return;
   busy=false; render();
 }
@@ -1093,7 +1095,7 @@ function hayFavs(){ return (window.FX_FAVS||[]).length>0; }
 function planPartida(){
   let t=S.tema;
   if(t==="auto"){
-    const w={mixto:35,polaroids:20,favoritas:hayFavs()?20:0,caras:15,tranqui:10};
+    const pn=window.PANAS&&PANAS.on, w={mixto:35,polaroids:pn?35:20,favoritas:hayFavs()?20:0,caras:pn?0:15,tranqui:pn?0:10};
     if(plan&&w[plan.tema]!=null) w[plan.tema]=Math.floor(w[plan.tema]/4);          // no repetir tema seguido
     let r=Math.random()*Object.values(w).reduce((a,b)=>a+b,0); t="mixto";
     for(const k in w){ if((r-=w[k])<0){t=k;break} }
