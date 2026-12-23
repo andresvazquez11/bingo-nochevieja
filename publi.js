@@ -101,7 +101,7 @@
       const o = document.createElement("div"); o.id = "publiAd";
       o.innerHTML = '<div class="rays"></div><div class="tv"><video playsinline></video></div>';
       document.body.appendChild(o);
-      const v = o.querySelector("video"); v.src = ad.f; v.volume = 1;
+      const v = o.querySelector("video"); v.volume = 1; if (!ad.pn) v.src = ad.f; else try { v.src = await PANAS.archivo(ad.f); } catch (e) { o.remove(); duck(false); playing = false; return res(false); }
       let done = false;
       const fin = async () => {
         if (done) return; done = true;
@@ -270,14 +270,14 @@
   function newPlan() {
     let order = []; try { order = JSON.parse(localStorage.getItem("bingo.publiOrden") || "[]"); } catch (e) { }
     order = order.filter(i => ADS.some(a => a.id === i));
-    const take = [], marca = i => ADS.find(a => a.id === i).m;   // tres de marcas distintas; ninguno se repite hasta que han salido todos
+    const propio = i => ADS.find(a => a.id === i).pn ? 1 : 0, take = [], marca = i => ADS.find(a => a.id === i).m;   // tres de marcas distintas; ninguno se repite hasta que han salido todos
     for (let v = 0; v < 2 && take.length < 3; v++) {
       for (const i of order.slice()) if (take.length < 3 && !take.some(k => marca(k) === marca(i))) { take.push(i); order.splice(order.indexOf(i), 1); }
-      if (take.length < 3) order = order.concat(shuffle(ADS.map(a => a.id).filter(i => !order.includes(i) && !take.includes(i))));
+      if (take.length < 3) order = order.concat(shuffle(ADS.map(a => a.id).filter(i => !order.includes(i) && !take.includes(i))).sort((a, b) => propio(b) - propio(a)));   // primero, los hechos para este grupo
     }
     try { localStorage.setItem("bingo.publiOrden", JSON.stringify(order)); } catch (e) { }
     const at = [rnd(8, 22), rnd(34, 50), rnd(60, 80)];
-    plan = {}; take.forEach((id, i) => plan[at[i]] = id);
+    plan = {}; take.forEach((id, i) => { plan[at[i]] = id; const a = ADS.find(z => z.id === id); if (a.pn) PANAS.archivo(a.f).catch(() => { }); });
   }
 
   // Momentos según cómo va la partida: [clave, a partir de qué bola, condición]. Tienen 6 bolas de margen por si coinciden con un anuncio u otro meme.

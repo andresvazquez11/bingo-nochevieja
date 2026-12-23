@@ -330,8 +330,8 @@
 <script src="qrcode.js"></script>
 <script src="datos.js?v=20261222h"></script>
 <script src="relato-guion.js?v=20261223b"></script>
-<script>if(location.protocol==="http:")document.write('<script src="panas-guion.js?v=20261223a"><\/script><script src="panas-fotos.js?t='+Date.now()+'"><\/script><script src="panas-audios.js?t='+Date.now()+'"><\/script>')</script>
-<script src="panas.js?v=20261223b"></script>
+<script>if(location.protocol==="http:")document.write('<script src="panas-guion.js?v=20261223b"><\/script><script src="panas-fotos.js?t='+Date.now()+'"><\/script><script src="panas-audios.js?t='+Date.now()+'"><\/script>')</script>
+<script src="panas.js?v=20261223c"></script>
 <script src="invitados/lista.js"></script>
 <script src="invitados.js?v=20261223a"></script>
 <script src="bolillero.js?v=20261222a"></script>
@@ -339,7 +339,7 @@
 <script src="bolahistorias.js?v=20261223a"></script>
 <script src="efectos.js?v=20261223b"></script>
 <script src="memesfx.js?v=20261222d"></script>
-<script src="publi.js?v=20261223b"></script>
+<script src="publi.js?v=20261223c"></script>
 <script src="marcador.js?v=20261212a"></script>
 <script src="musica-local.js?v=20261212a"></script>
 <script src="fotos/lista.js"></script>
@@ -593,6 +593,7 @@ async function sacaBola(){
   vozN=0; window.FX_VOZ=false; hablaOff();   // acabó el turno: la cara del que hablaba se quita siempre
   if(busy&&t===turno&&RI().foto&&marcoOn()&&Fotos.marcoRecien(S.called.length)){ await wait2(500); await Fotos.grande(Fotos.marcoEstado(S.called.length),5000); }   // foto completa: se ve entera unos segundos
   if(window.Publi&&RI().publi&&busy&&t===turno&&S.called.length<90){ try{ await Publi.tick(S.called.length); if(busy&&t===turno) await Relato.tras(Publi.ultimo()); }catch(e){} }
+  if(window.PANAS&&PANAS.on&&RI().k&&busy&&t===turno&&S.called.length<90&&!(window.Publi&&Publi.ultimo())){ try{ await PANAS.sonido(S.called.length); }catch(e){} if(t!==turno) return; }
   if(t!==turno) return;
   busy=false; render();
 }
