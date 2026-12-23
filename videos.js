@@ -16,7 +16,7 @@
   function secciones() {
     const L = [], P = window.PANAS && PANAS.on && window.PN;
     if (P) L.push({ t: "🎭 Escenas", v: [...(PN.PASEOS || []), ...(PN.SONIDOS || [])].map(x => ({ t: x.n, f: () => PANAS.sonido(99, x.id) })) });
-    if (window.Publi) { L.push({ t: "📺 Anuncios", v: Publi.ADS.map(a => ({ t: a.t, f: () => Publi.playAd(a) })) }); L.push({ t: "😂 Memes", v: Publi.MEMES.map((m, i) => ({ t: m.n || "Foto " + (i + 1), f: () => Publi.ver(m) })) }); }
+    if (window.Publi) { L.push({ t: "📺 Anuncios", v: Publi.ADS.map(a => ({ t: a.t, f: () => Publi.playAd(a) })) }); L.push({ t: "😂 Memes", v: Publi.momentos().map(m => ({ t: m.t, f: () => Publi.momento(m.k, true) })).concat(Publi.MEMES.filter(m => m.i).map((m, i) => ({ t: "Foto con locución " + (i + 1), f: () => Publi.ver(m) }))) });   /* como en la partida: frase de uno de nosotros y efecto sobre el tablero */ }
     return L.filter(s => s.v.length);
   }
   const para = () => { if (window.Publi) Publi.cierra(); stopVoice(); };

@@ -318,5 +318,5 @@
     };
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initUI); else initUI();
-  window.Publi = { ultimo: () => ultimo, momento, corta, marca, nueva, pausa, sigue, activo: () => !!act, tick, setOn, isOn: () => on, playAd, playMeme, ADS, MEMES, cierra: () => { if (adCierra) adCierra(); }, ver: m => rutina(() => playMeme(m, { gr: 1, lb: m.n })) };
+  window.Publi = { ultimo: () => ultimo, momento, corta, marca, nueva, pausa, sigue, activo: () => !!act, tick, setOn, isOn: () => on, playAd, playMeme, ADS, MEMES, cierra: () => { if (adCierra) adCierra(); }, momentos: () => Object.entries(MEMEX).map(([k, x]) => ({ k, t: x.t || memeN(x.m[0]).n })), ver: m => rutina(() => playMeme(m, { gr: 1, lb: m.n })) };
 })();
