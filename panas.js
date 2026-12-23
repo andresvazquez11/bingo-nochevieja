@@ -138,7 +138,7 @@
     const h = document.querySelector("header h1"); if (h) { const t = [...h.childNodes].find(n => n.nodeType === 3); if (on && t) t.textContent = raiz.PN.titulo; h.style.cursor = "pointer"; h.tabIndex = 0; h.setAttribute("role", "button"); h.title = "Cambiar de bingo: Nochevieja o Padres Panas"; h.onclick = () => elegir(); h.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); elegir(); } }; }
     const b = document.getElementById("btnCambiaBingo"); if (b) { b.textContent = "🎲 Cambiar de bingo (ahora: " + (on ? NOMBRE.panas : NOMBRE.nochevieja) + ")"; b.onclick = () => { document.getElementById("ajX").click(); elegir(); }; }
     if (modo === "falta") { elegir(true); return; } if (!on) return;
-    raiz.PN.ROSTER.forEach(([q, n, s]) => { if (!HABLA[q]) HABLA[q] = { n, k: [s] }; HABLA_CANON[q] = s; NOM_VOZ[q] = n; if (!NOMBRES_AUDIO.includes(s)) NOMBRES_AUDIO.push(s); });
+    raiz.PN.ROSTER.forEach(([q, n, s]) => { if (!HABLA[q]) HABLA[q] = { n, k: [] }; HABLA_CANON[q] = s; NOM_VOZ[q] = n; if (!NOMBRES_AUDIO.includes(s)) NOMBRES_AUDIO.push(s); });
     document.getElementById("accSel").style.display = "none";           // aquí siempre hablamos nosotros
     const E = Reparto.elige, txt = x => x == null ? [] : x.ls ? x.ls.map(l => l.t) : Array.isArray(x) && x[0] && x[0].t ? x.map(l => l.t) : x.p4 ? [x.p4[1], x.p4[3]] : [x.t || x.rn || ""];
     Reparto.elige = (L, c, p) => { const F = (L || []).filter(x => !txt(x).some(t => X.veto.test(String(t)))); return E(F.length ? F : L, c, p); };
