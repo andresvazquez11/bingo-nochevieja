@@ -94,6 +94,7 @@
   function duck(v) { window.PUBLI_ON = v; }
   function sinCara() { try { if (window.hablaOff) window.hablaOff(); const b = document.getElementById("hablaBox"); if (b) b.classList.remove("on"); } catch (e) { } }
 
+  let adCierra = null;   // quita el anuncio que se está viendo (solo lo usa «Nuestros vídeos»)
   function playAd(ad) {
     ultimo = ad.id;
     return new Promise(async res => {
@@ -108,7 +109,7 @@
         o.classList.add("out"); await sleep(750); o.remove(); duck(false); playing = false; res(true);
       };
       v.onended = fin; v.onerror = () => { o.remove(); duck(false); playing = false; done = true; res(false); };
-      setTimeout(fin, 50000);
+      setTimeout(fin, 50000); adCierra = () => { adCierra = null; try { v.pause(); } catch (e) { } fin(); };
       try { await v.play(); } catch (e) { /* sin permiso de sonido: se salta */ v.muted = true; try { await v.play(); } catch (e2) { v.onerror(); return; } }
       requestAnimationFrame(() => o.classList.add("on"));
     });
@@ -193,7 +194,7 @@
     const L = x.m.filter(n => prueba || !usados.has(n)).map(n => [n, memeN(n)]).filter(z => z[1]);
     if (!x.m.length) { if (!window.MemesFX || (usados.has(c) && !prueba)) return false; L.push([c, null]); }   // efectos sin vídeo
     if (!L.length) return false;
-    ultimo = c; const [n, m] = x.s ? L[0] : L[rnd(0, L.length - 1)]; usados.add(n); lastMeme = lastC;
+    const [n, m] = x.s ? L[0] : L[rnd(0, L.length - 1)]; if (!prueba) { ultimo = c; usados.add(n); lastMeme = lastC; }
     const fx = FX[c]; if (fx && window.MemesFX && (!m || !matchMedia("(prefers-reduced-motion: reduce)").matches)) return rutina(a => efecto(a, c, fx, m, nombre));
     if (c === "apagon") return rutina(a => apagon(a, m));
     return rutina(async a => {
@@ -317,5 +318,5 @@
     };
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initUI); else initUI();
-  window.Publi = { ultimo: () => ultimo, momento, corta, marca, nueva, pausa, sigue, activo: () => !!act, tick, setOn, isOn: () => on, playAd, playMeme, ADS, MEMES };
+  window.Publi = { ultimo: () => ultimo, momento, corta, marca, nueva, pausa, sigue, activo: () => !!act, tick, setOn, isOn: () => on, playAd, playMeme, ADS, MEMES, cierra: () => { if (adCierra) adCierra(); }, ver: m => rutina(() => playMeme(m, { gr: 1, lb: m.n })) };
 })();

@@ -101,6 +101,7 @@
   </div>
   <button class="sec" id="btnMarcador" type="button" title="Marcador de la noche y podio">🏆 Marcador</button>
   <button class="sec" id="publiBtn" type="button" title="Activar o quitar la publicidad parodia y los memes" style="padding:6px 10px;min-width:0">📺 Publi: SÍ</button>
+  <button class="sec" id="btnVideos" type="button" title="Ver cuando quieras las escenas, los anuncios y los memes">🎬 Vídeos</button>
   <button class="sec" id="btnMoviles" type="button" title="Que los demás sigan la partida en su móvil">📱 Móviles</button>
   <button class="sec" id="btnAjustes" type="button" aria-expanded="false" aria-controls="ajustes">⚙️ Ajustes</button>
   <button class="sec" id="btnFS" type="button" title="Pantalla completa (tecla F)" aria-label="Pantalla completa">⛶</button>
@@ -331,7 +332,7 @@
 <script src="datos.js?v=20261222h"></script>
 <script src="relato-guion.js?v=20261223b"></script>
 <script>if(location.protocol==="http:")document.write('<script src="panas-guion.js?v=20261223h"><\/script><script src="panas-fotos.js?t='+Date.now()+'"><\/script><script src="panas-audios.js?t='+Date.now()+'"><\/script>')</script>
-<script src="panas.js?v=20261223h"></script>
+<script src="panas.js?v=20261223i"></script>
 <script src="invitados/lista.js"></script>
 <script src="invitados.js?v=20261223a"></script>
 <script src="bolillero.js?v=20261222a"></script>
@@ -339,7 +340,7 @@
 <script src="bolahistorias.js?v=20261223a"></script>
 <script src="efectos.js?v=20261223e"></script>
 <script src="memesfx.js?v=20261222d"></script>
-<script src="publi.js?v=20261223c"></script>
+<script src="publi.js?v=20261223i"></script>
 <script src="paseos.js?v=20261223h"></script>
 <script src="marcador.js?v=20261212a"></script>
 <script src="musica-local.js?v=20261212a"></script>
@@ -1244,6 +1245,7 @@ if(store.get("liveOn",false)) startLive(true);
 if(location.protocol==="http:") startLocal();
 </script>
 <script>window.PANAS&&PANAS.listo()</script>
+<script src="videos.js?v=20261223j"></script>
 <script src="relato.js?v=20261223a"></script>
 <script>document.getElementById("btnEstilo").textContent="🎨 "+(window.ESTILO==="fiesta"?"Fiesta → Gala":"Gala → Fiesta")</script>
 </body>
