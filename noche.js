@@ -78,8 +78,15 @@
     { id: "n_luces", p: "luces", q: ["bn"], c: "bn", n: "Benicio y sus luces", fx: ["luces", "pop"], f: ["bn:@real_luces@Y ahora tiene un montón de luces.", "bn:@real_arcoiris@Este es de arcoíris, este es el de fuego.", "bn:@real_morado@Me gusta el colorcito moradito."] },
     { id: "n_gol", p: "gol", q: ["bn", "*"], c: "bn", n: "Golazo de Benicio", t: ["¡GOOOL!"], fx: ["grada", "chut", "pop"], f: ["bn:@real_messi@Aguante Messi, aguante Messi.", "bn:@real_mate@Me encanta el mate, el mate."] },
     { id: "n_piscina", p: "piscina", q: ["bn"], c: "bn", n: "Benicio, graduado del CNA", fx: ["chapuzon", "burbujas", "pop"], f: ["bn:@real_graduado@Soy graduado del CNA.", "bn:@real_soyben@Hola, soy Benicio."] },
+    // Ale
+    { id: "n_aspiradora", p: "aspiradora", q: ["al"], c: "al", n: "Ale y la aspiradora", fx: ["golpe", "aspiradora", "tapon", "pop"], f: ["al:@real_aspiradora@He visto la aspiradora en la puerta y no la he tocado. Eso es que la habréis colocado mal y se ha caído.|al:@real_culpa@Así que a mí no me echen la culpa."] },
+    { id: "n_puerta", p: "puerta", q: ["al"], c: "al", n: "Ale no ha roto la puerta", fx: ["puerta", "golpe", "pop"], f: ["al:@real_puertas@Y las puertas, a ver, no la he roto yo, y he salido por la puerta.|al:@real_culpa@Así que a mí no me echen la culpa."] },
+    { id: "n_hipotetico", p: "hipotesis", q: ["al"], c: "al", n: "El caso hipotético de Ale", t: ["CASO HIPOTÉTICO"], fx: ["sueno", "pop"], f: ["al:@real_hipotetico@Yo, mamá, es un caso hipotético, de verdad. Imagínate este hipotético caso, va.|al:@real_previsto@En este hipotético caso, todo está previsto."] },
+    { id: "n_perchas", p: "tienda", q: ["al"], c: "al", n: "El armario de Ale", t: ["ARMARIO DE ALE", "FALTAN PERCHAS"], fx: ["perchas", "pop"], f: ["al:@real_perchas@No quedaban perchas, por eso no coloqué el resto.|al:Mira, aquí quedaba una.", "al:@real_faltaban@Se me olvidó a ti decirte que faltaban perchas.|al:Mira, aquí quedaba una."] },
+    { id: "n_nosabia", p: "cole", q: ["ma", "al", "bt"], con: ["al"], c: "ma", n: "Mariló le pregunta a Ale", fx: ["tiza", "pop"], f: ["ma:A ver, Ale. ¿Qué número es este?|al:@real_nosabia@Mami, es que eso tampoco lo sabía yo."] },
+    { id: "n_piscina4", p: "piscina", q: ["al"], c: "al", n: "Ale bucea a por la bola", fx: ["chapuzon", "burbujas", "pop"], f: ["al:A braza se llega igual."] },
   ];
-  const CANTA = { ma: "¡El {w}!", to: "¡El {w}!", ad: "¡El {w}!", di: "¡El {w}, che!", pe: "¡El {w}!", be: "¡El {w}!", da: "¡El {w}!", ol: "¡El {w}!", bt: "¡El {w}!", bn: "¡El {w}!" }, VOCES = Object.keys(CANTA);
+  const CANTA = { ma: "¡El {w}!", to: "¡El {w}!", ad: "¡El {w}!", di: "¡El {w}, che!", pe: "¡El {w}!", be: "¡El {w}!", da: "¡El {w}!", ol: "¡El {w}!", bt: "¡El {w}!", bn: "¡El {w}!", al: "¡El {w}!" }, VOCES = Object.keys(CANTA);
   const trozos = s => s.split("|").map(l => { const m = /^(\w\w):(?:@(\w+)@)?(.*)$/.exec(l); return { q: m[1], real: m[2] || "", t: m[3] }; });
   const huella = s => { let a = 0x811c9dc5, b = 0x1b873593; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 16777619); b = Math.imul(b ^ c, 2246822507) ^ (b >>> 13); } return (a >>> 0).toString(36) + (b >>> 0).toString(36); };
   const clave = l => l.real || "nv_" + huella(l.q + "|" + l.t);

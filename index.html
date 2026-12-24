@@ -331,22 +331,22 @@
 <script src="qrcode.js"></script>
 <script src="datos.js?v=20261222h"></script>
 <script src="relato-guion.js?v=20261223b"></script>
-<script>if(location.protocol==="http:")document.write('<script src="panas-guion.js?v=20261224d"><\/script><script src="panas-fotos.js?t='+Date.now()+'"><\/script><script src="panas-audios.js?t='+Date.now()+'"><\/script>')</script>
-<script src="panas.js?v=20261224d"></script>
+<script>if(location.protocol==="http:")document.write('<script src="panas-guion.js?v=20261224e"><\/script><script src="panas-fotos.js?t='+Date.now()+'"><\/script><script src="panas-audios.js?t='+Date.now()+'"><\/script>')</script>
+<script src="panas.js?v=20261224e"></script>
 <script src="invitados/lista.js"></script>
-<script src="invitados.js?v=20261223a"></script>
+<script src="invitados.js?v=20261224e"></script>
 <script src="bolillero.js?v=20261222a"></script>
 <script type="importmap">{"imports":{"three":"./lib/three/three.module.js","three/addons/":"./lib/three/addons/"}}</script>
 <script src="bolahistorias.js?v=20261223a"></script>
 <script src="efectos.js?v=20261223e"></script>
 <script src="memesfx.js?v=20261222d"></script>
 <script src="publi.js?v=20261223k"></script>
-<script src="paseos.js?v=20261224d"></script>
-<script src="cantes.js?v=20261224d"></script>
-<script src="cantes2.js?v=20261224d"></script>
-<script src="cantes3.js?v=20261224d"></script>
-<script src="noche-audios.js?v=20261224d"></script>
-<script src="noche.js?v=20261224d"></script>
+<script src="paseos.js?v=20261224e"></script>
+<script src="cantes.js?v=20261224e"></script>
+<script src="cantes2.js?v=20261224e"></script>
+<script src="cantes3.js?v=20261224e"></script>
+<script src="noche-audios.js?v=20261224e"></script>
+<script src="noche.js?v=20261224e"></script>
 <script src="marcador.js?v=20261212a"></script>
 <script src="musica-local.js?v=20261212a"></script>
 <script src="fotos/lista.js"></script>
@@ -481,7 +481,7 @@ function playerNames(){ return S.players.split(",").map(s=>s.trim()).filter(Bool
 
 /* ============ Mezcla de sonido: ganancia por voz, bajadas suaves y música de fondo ============ */
 // Cada voz suena a un nivel distinto (medido en LUFS); se iguala bajando las más fuertes.
-const VOZ_GAIN={ma:.74,to:.74,di:.67,ad:.56,pe:.94,be:.79,da:1,ol:.83,bt:.94,bn:1,js:.75,te:.79,es:.83,mr:.78,ro:1,mi:.94,ar:1,an:1,jp:.74};
+const VOZ_GAIN={ma:.74,to:.74,di:.67,ad:.56,pe:.94,be:.79,da:1,ol:.83,bt:.94,al:.8,bn:1,js:.75,te:.79,es:.83,mr:.78,ro:1,mi:.94,ar:1,an:1,jp:.74};
 const volFor=acc=>Math.min(1,S.vol*(VOZ_GAIN[acc]||1));
 let vozN=0;
 function vozIni(acc){ vozN++; window.FX_VOZ=true; hablaOn(acc); }
@@ -501,8 +501,8 @@ setInterval(bedTick,80);
 
 /* ============ Quién habla: carita + micrófono + nombre en una esquina mientras suena su frase ============ */
 const HABLA={ma:{n:"Mariló",k:["marilo","mariloli"]},to:{n:"Tomy",k:["tomy","tommy"]},di:{n:"Diana",k:["diana"]},ad:{n:"Andrés",k:["andres"]},
-  pe:{n:"Abuelo Pepe",k:["abuelopepe","pepe"]},be:{n:"Bea",k:["bea"]},da:{n:"David",k:["david"]},ol:{n:"Oli",k:["oli"]},bt:{n:"Berta",k:["berta"]},bn:{n:"Benicio",k:["benicio","beni"]}};
-const HABLA_CANON={ma:"marilo",to:"tomy",di:"diana",ad:"andres",pe:"abuelopepe",be:"bea",da:"david",ol:"oli",bt:"berta",bn:"beni"};
+  pe:{n:"Abuelo Pepe",k:["abuelopepe","pepe"]},be:{n:"Bea",k:["bea"]},da:{n:"David",k:["david"]},ol:{n:"Oli",k:["oli"]},bt:{n:"Berta",k:["berta"]},al:{n:"Ale",k:["ale"]},bn:{n:"Benicio",k:["benicio","beni"]}};
+const HABLA_CANON={ma:"marilo",to:"tomy",di:"diana",ad:"andres",pe:"abuelopepe",be:"bea",da:"david",ol:"oli",bt:"berta",al:"ale",bn:"beni"};
 let hablaBox=null, hablaTm=null;
 function hablaCara(acc){   // una cara con el nombre que le pusiste (si no hay, solo el micrófono)
   const h=HABLA[acc]; if(!h||!h.k) return null; if(h.cara) return {u:h.cara,n:h.n}; const nom=store.get("carasNom",{});
@@ -610,7 +610,7 @@ async function sacaBola(){
   busy=false; render();
 }
 /* ============ Panel para probar los audios de nosotros ============ */
-const NOM_VOZ={ma:"Mariló",to:"Tomy",di:"Diana",ad:"Andrés",ar:"Tomás",pe:"Abuelo Pepe",be:"Bea",da:"David",ol:"Oli",bt:"Berta",bn:"Benicio"};
+const NOM_VOZ={ma:"Mariló",to:"Tomy",di:"Diana",ad:"Andrés",ar:"Tomás",pe:"Abuelo Pepe",be:"Bea",da:"David",ol:"Oli",bt:"Berta",al:"Ale",bn:"Benicio"};
 let audPrueba=null;
 function playClip(acc,key){ return new Promise(res=>{ const a=new Audio(`audio/${acc}/${key}.mp3`); a.volume=volFor(acc); audPrueba=a; let on=false; a.onplaying=()=>{ if(!on){on=true;vozIni(acc)} }; const fin=()=>{ if(on){on=false;vozFin()} res(); }; a.onended=a.onerror=fin; a.play().catch(fin); }); }
 async function playSeq(items){ stopVoice(); if(audPrueba){audPrueba.pause();audPrueba=null} const tok=++playSeq.t; for(const [acc,key] of items){ if(tok!==playSeq.t) return; await playClip(acc,key); await wait2(350); } }
@@ -1254,7 +1254,7 @@ if(store.get("liveOn",false)) startLive(true);
 if(location.protocol==="http:") startLocal();
 </script>
 <script>window.PANAS&&PANAS.listo()</script>
-<script src="videos.js?v=20261224d"></script>
+<script src="videos.js?v=20261224e"></script>
 <script src="relato.js?v=20261223a"></script>
 <script>document.getElementById("btnEstilo").textContent="🎨 "+(window.ESTILO==="fiesta"?"Fiesta → Gala":"Gala → Fiesta")</script>
 </body>

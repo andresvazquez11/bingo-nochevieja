@@ -1,7 +1,7 @@
 /* ¿Quién está hoy? — grupos (Familia / Viaje), qué voces entran y alta de invitados nuevos (foto + grabación → voz clonada).
    Las voces de la familia salen de datos.js; los invitados, de invitados/lista.js (lo escribe el servidor local). */
 "use strict";
-const FAMILIA_V=[["ma","Mariló"],["to","Tomy"],["di","Diana"],["ad","Andrés"],["pe","Abuelo Pepe"],["be","Bea"],["da","David"],["ol","Oli"],["bt","Berta"],["bn","Benicio"]];
+const FAMILIA_V=[["ma","Mariló"],["to","Tomy"],["di","Diana"],["ad","Andrés"],["pe","Abuelo Pepe"],["be","Bea"],["da","David"],["ol","Oli"],["bt","Berta"],["al","Ale"],["bn","Benicio"]];
 let INVX=(window.INVITADOS_X||[]).slice();
 const Grupos={
   act(){ return store.get("grupoAct","familia"); },
