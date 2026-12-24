@@ -25,7 +25,8 @@
     junta(R.RL_BOLAS, PN.BOLAS); junta(R.RL_MEMES, PN.MEMES);
     pon(R.RL_CHISTES, [...R.RL_CHISTES.filter(vale), ...PN.CHISTES, ...Object.values(PN.MOTES)]);
     pon(R.RL_SUELTAS, [...R.RL_SUELTAS.filter(vale), ...Object.entries(PN.LINEAS).flatMap(([q, L]) => L.map(t => q + ":" + t)), ...(PN.RECORTES || [])]);
-    [...(PN.SONIDOS || []), ...(PN.PASEOS || [])].forEach(x => x.f.forEach(mete));
+    [...(PN.SONIDOS || []), ...(PN.PASEOS || []), ...(PN.CANTES || [])].forEach(x => x.f.forEach(s => s.split("|").filter(l => l[3] !== "@").forEach(mete)));      // «ma:@clave@texto» = un audio suyo de verdad, que ya existe
+    if (D.words) for (const [q, t] of Object.entries(PN.CANTA || {})) for (let n = 1; n <= 90; n++) mete(q + ":" + t.replace("{w}", D.words(n)));
     const par = s => { mete(s); const l = trozos(s)[0]; return [l.q, l.t]; };
     for (const [g, L] of Object.entries(PN.FIJAS)) D.MIXP[g].push(...L.map(par));
     for (const [c, s] of Object.entries(PN.HITOS)) D.MIXP.milestone[c] = par(s);
@@ -107,7 +108,7 @@
   /* ---- aquí hay muchas más fotos: más polaroids, más fotos-puzzle y una tira de cine cuatro veces por partida ---- */
   const TIRAS = [19, 38, 56, 74];
   async function tira(c) { if (!on || !TIRAS.includes(c) || !raiz.Fotos || !Fotos.tira) return false; await Promise.race([Fotos.tira(8, 11000), corteP]); Fotos.tiraCierra(); return true; }
-  let cortes = 0; const corta = () => { cortes++; if (raiz.Paseos) raiz.Paseos.corta(); };      // pausa, línea o bingo: se quita lo que esté cruzando
+  let cortes = 0; const corta = () => { cortes++; if (raiz.Paseos) raiz.Paseos.corta(); if (raiz.Cantes) raiz.Cantes.corta(); };      // pausa, línea o bingo: se quita lo que esté cruzando
   let sHechos = new Set(), sEn = null, sUlt = 99;
   async function sonido(c, prueba) {
     const L = [...(raiz.PN.SONIDOS || []), ...(raiz.PN.PASEOS || [])]; if (!on || !L.length) return false;
@@ -124,6 +125,21 @@
     try { await Promise.race([say(f[0].t, null, f[0].q), corteP]); await new Promise(r => setTimeout(r, 350)); } finally { clearTimeout(tope); fuera(); }
     for (const l of f.slice(1)) { if (cortes !== nc) break; await Promise.race([say(l.t, null, l.q), corteP]); } return true;
   }
+
+  /* ---- bolas que saca y canta uno del grupo (cantes.js): más o menos dos de cada tres; no se repite escena hasta que han salido todas ---- */
+  let cProx = 1, cUlt = 99, cVoz = ""; const textoN = (q, n) => (raiz.PN.CANTA[q] || "").replace("{w}", words(n)), grabado = (q, t) => audios.has(q + "/" + X.clave(q, t));
+  function tocaCante(c) { if (!on || !raiz.Cantes || !raiz.PN.CANTES || matchMedia("(prefers-reduced-motion: reduce)").matches) return false; if (c < cUlt) cProx = 1 + Math.floor(Math.random() * 2); cUlt = c; if (c < cProx) return false; cProx = c + 1 + (Math.random() < .45 ? 1 : 0); return true; }
+  // empieza() = justo antes de decir el número; llega() = la bola cae en su casilla. Devuelve true, "corte" (la han parado) o false (no se ha podido)
+  async function cante(n, id, empieza, llega) {
+    if (!on || !raiz.Cantes) return false; const L = (raiz.PN.CANTES || []).filter(x => (!id || x.id === id) && [x.c, ...x.q, ...(x.con || [])].every(q => q === "*" || vOn(q)) && grabado(x.c, textoN(x.c, n))); if (!L.length) return false;
+    const O = L.filter(z => z.c !== cVoz), x = Reparto.elige(O.length ? O : L, z => "cante/" + z.id), f = trozos(Reparto.elige(x.f, z => "cante/" + z)), nc = cortes; cVoz = x.c; Reparto.usa(f.map(t => { const m = /^@(\w+)@/.exec(t.t); return t.q + "/" + (m ? m[1] : X.clave(t.q, t.t)); })); const FX = {}, suena = []; let caras, vid;
+    try { caras = await elenco(x.q); if (!caras) return false; await Promise.all((x.fx || []).map(async k => FX[k] = await archivo(`fotos/panas/fx_${k}.mp3`))); if (x.vid) vid = await archivo(x.vid); } catch (e) { return false; } if (cortes !== nc) return "corte";
+    const son = (k, v) => { if (!S.sfxOn || !FX[k]) return; const a = new Audio(FX[k]); a.volume = v; suena.push(a); a.play().catch(() => { }); };
+    let r = false; try { r = await raiz.Cantes.corre(x.p, { n, caras, t: x.t, vid, ritmo: x.ritmo, son, llega, dice: i => { if (!f[i]) return 0; const m = /^@(\w+)@(.*)$/.exec(f[i].t); return m ? say(m[2], m[1], f[i].q) : say(f[i].t, null, f[i].q); }, canta: () => { if (empieza) empieza(); return say(textoN(x.c, n), null, x.c); } }); }
+    finally { suena.forEach(a => { let v = a.volume; const q = setInterval(() => { v -= .12; if (v <= 0) { a.pause(); clearInterval(q); } else a.volume = v; }, 40); }); }
+    return cortes !== nc ? "corte" : r;
+  }
+  const muestra = id => { const L = [...Array(90).keys()].map(i => i + 1).filter(n => { const x = raiz.PN.CANTES.find(z => z.id === id); return !S.called.includes(n) && grabado(x.c, textoN(x.c, n)); }); return cante(L.length ? L[Math.floor(Math.random() * L.length)] : 47, id).then(r => r === true); };
 
   /* ---- elegir bingo ---- */
   function elegir(falta) {
@@ -145,10 +161,10 @@
     clave: (q, t, k) => X ? X.clave(q, t, k) : k,
     // null = como siempre · "" = aún sin grabar (solo texto) · promesa = audio cifrado
     audio: (q, k) => !X || !/^pn_/.test(k || "") ? null : !audios.has(q + "/" + k) ? "" : paq ? archivo(`audio/${q}/${k}.mp3`) : null,
-    menciona, sonido, tira, corta, cerrada: t => !!paq && /fotos\/panas\/|blob:/.test(t),      // no se manda a los móviles: no tienen la clave
+    menciona, sonido, tira, corta, cante, tocaCante, muestra, cerrada: t => !!paq && /fotos\/panas\/|blob:/.test(t),      // no se manda a los móviles: no tienen la clave
     lectura: t => 900 + t.length * 58 };
   if (on) {
-    X = construye(raiz.PN, { MARILO, MIXP, MEMEX, GENERO }, { RL_TRAMAS, RL_PELIS, RL_BOLAS, RL_MEMES, RL_CHISTES, RL_SUELTAS, RL_NOMBRES, RL_QUIEN, catalogoRelato });
+    X = construye(raiz.PN, { MARILO, MIXP, MEMEX, GENERO, words }, { RL_TRAMAS, RL_PELIS, RL_BOLAS, RL_MEMES, RL_CHISTES, RL_SUELTAS, RL_NOMBRES, RL_QUIEN, catalogoRelato });
     raiz.PN.ROSTER.forEach(r => { if (/m/.test(r[3] || "") && !MENORES.includes(r[2])) MENORES.push(r[2]); }); raiz.PANAS_SIN = raiz.PN.FUERA.pelis; document.title = raiz.PN.titulo;
     if (paq) sal().then(async s => { if (s.v !== paq.v) { await trae(await guardada(), s); if (!running && !S.called.length) location.reload(); } }).catch(() => { });      // hay algo nuevo publicado
   }

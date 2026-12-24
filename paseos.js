@@ -167,5 +167,5 @@
     return new Promise(ok => { const t0 = performance.now(); let hecho = false; const fin = () => { if (hecho) return; hecho = true; calla(); clearInterval(guarda); d.style.opacity = 0; setTimeout(() => d.remove(), 380); ok(true); }, guarda = setInterval(() => { if (performance.now() - t0 > dur + 1500) fin(); }, 500);   // con la pestaña oculta no hay fotogramas: acaba igual
       d.fin = fin; (function paso(t) { if (hecho) return; const k = Math.max(0, (t - t0) / dur); if (k >= 1) return fin(); try { if (pinta(k, k * dur / 1000, pon) === true) return fin(); } catch (e) { console.warn("[paseo]", id, e); return fin(); } requestAnimationFrame(paso); })(t0); });
   }
-  window.Paseos = { corre, ids: Object.keys(P), caras: id => P[id] ? P[id].n : 0, corta: () => document.querySelectorAll(".paseo").forEach(d => d.fin && d.fin()) };
+  window.Paseos = { util: { persona, cara, emo, cartel, anda, brazos, jabali, coche, gallina, maleta, pez, SOMBRERO, T, PIEL, COL }, corre, ids: Object.keys(P), caras: id => P[id] ? P[id].n : 0, corta: () => document.querySelectorAll(".paseo").forEach(d => d.fin && d.fin()) };
 })();

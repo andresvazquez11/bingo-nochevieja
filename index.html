@@ -331,8 +331,8 @@
 <script src="qrcode.js"></script>
 <script src="datos.js?v=20261222h"></script>
 <script src="relato-guion.js?v=20261223b"></script>
-<script>if(location.protocol==="http:")document.write('<script src="panas-guion.js?v=20261223h"><\/script><script src="panas-fotos.js?t='+Date.now()+'"><\/script><script src="panas-audios.js?t='+Date.now()+'"><\/script>')</script>
-<script src="panas.js?v=20261223i"></script>
+<script>if(location.protocol==="http:")document.write('<script src="panas-guion.js?v=20261224c"><\/script><script src="panas-fotos.js?t='+Date.now()+'"><\/script><script src="panas-audios.js?t='+Date.now()+'"><\/script>')</script>
+<script src="panas.js?v=20261224c"></script>
 <script src="invitados/lista.js"></script>
 <script src="invitados.js?v=20261223a"></script>
 <script src="bolillero.js?v=20261222a"></script>
@@ -341,7 +341,9 @@
 <script src="efectos.js?v=20261223e"></script>
 <script src="memesfx.js?v=20261222d"></script>
 <script src="publi.js?v=20261223k"></script>
-<script src="paseos.js?v=20261223h"></script>
+<script src="paseos.js?v=20261224c"></script>
+<script src="cantes.js?v=20261224c"></script>
+<script src="cantes2.js?v=20261224c"></script>
 <script src="marcador.js?v=20261212a"></script>
 <script src="musica-local.js?v=20261212a"></script>
 <script src="fotos/lista.js"></script>
@@ -563,14 +565,18 @@ async function sacaBola(){
   if(first){ if(window.Publi){ Publi.nueva(); await Publi.momento("inicio"); if(!busy||t!==turno) return; } if(!await Relato.inicio()) await sayPool("start"); if(!busy||t!==turno) return; }
   // Con animación: gira el bombo y la bola aparece; el número se anota y se canta justo en ese momento.
   const ev=RI().foto?planBall():null;
-  window.__fxEsc=""; if(S.fxOn&&RI().fx){ enAnim=true; try{ await fxShow(n,A(),S.fxMs,RI().fx===1?{quick:true}:undefined); }finally{ enAnim=false; } if(t!==turno) return; }
+  window.__fxEsc="";
+  // En Panas, algunas bolas las saca y las canta uno del grupo encima del tablero (cantes.js), en vez de la película
+  let cantada=false; if(S.fxOn&&RI().fx===2&&window.PANAS&&PANAS.tocaCante&&PANAS.tocaCante(S.called.length)){ enAnim=true; let r; try{ r=await PANAS.cante(n,"",()=>{ enAnim=false; cantada=true; S.called.push(n); segMarca(); },()=>render(true)); }finally{ enAnim=false; }
+    if(t!==turno) return; if(r==="corte"){ busy=false; render(); return; } }   // cortada antes de cantarla: la bola vuelve al bombo
+  if(!cantada&&S.fxOn&&RI().fx){ enAnim=true; try{ await fxShow(n,A(),S.fxMs,RI().fx===1?{quick:true}:undefined); }finally{ enAnim=false; } if(t!==turno) return; }
   window.FX_FAV_PROB=0; const esc=window.__fxEsc||"";   // película que ha salido con esta bola
-  S.called.push(n); render(true); segMarca();
+  if(cantada) render(); else { S.called.push(n); render(true); segMarca(); }
   if(ev==="pol") popPhoto();
   const cant=cantorElige(n);
-  await (cant?say(cant.t,cant.k,cant.a):say(ballText(A(),n),"n"+n));
+  if(!cantada) await (cant?say(cant.t,cant.k,cant.a):say(ballText(A(),n),"n"+n));
   const c=S.called.length, p=P[A()];
-  const rel=await Relato.bola(n,c,esc), rec=c>=2&&!(rel&&Math.random()<.65);   // si habla la historia, no hay además comentario suelto
+  const rel=await Relato.bola(n,c,esc), rec=c>=2&&!cantada&&!(rel&&Math.random()<.65);   // si habla la historia, no hay además comentario suelto
   if(mixP()){
     if(!rel) await mixBola(n,c);
     if(rec) await recorteAzar();
@@ -1245,7 +1251,7 @@ if(store.get("liveOn",false)) startLive(true);
 if(location.protocol==="http:") startLocal();
 </script>
 <script>window.PANAS&&PANAS.listo()</script>
-<script src="videos.js?v=20261223k"></script>
+<script src="videos.js?v=20261224c"></script>
 <script src="relato.js?v=20261223a"></script>
 <script>document.getElementById("btnEstilo").textContent="🎨 "+(window.ESTILO==="fiesta"?"Fiesta → Gala":"Gala → Fiesta")</script>
 </body>
