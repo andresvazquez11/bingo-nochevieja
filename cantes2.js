@@ -118,5 +118,6 @@
       k.freno = 5; k.son("olas", .8); await k.anima(800, q => e = q, rebote); const ma = (async () => { while (fl < 2) { await k.anima(1500, q => m = q); await k.anima(1300, q => m = mez(1, .35, q)); } })(); ma.catch(nada); await k.dice(0); await k.anima(1500, q => fl = q || .001); const bx = PX + 470, by = oy(bx); fl = 2; await k.saca(bx, by, bx - 60, 280); k.anima(500, q => m = mez(m, 0, q)).catch(nada); await k.anima(500, q => e = 1 - q);
     },
   });
+  Object.assign(Cantes.h, { actor, losas, vuela, donde });
   Cantes.ids = Object.keys(E);
 })();
