@@ -139,8 +139,10 @@
     }, (i / n) * (ms * 0.55));
   }
 
-  /* ---------- foto-puzzle en su columna: cada bola destapa una pieza; con 12 está entera, se queda 3 bolas más y cambia (6 fotos en 90 bolas) ---------- */
-  const PIEZAS = 12, PNS = !!(window.PANAS && PANAS.on), CICLO = PNS ? 9 : 15, POR = PNS ? 2 : 1;      // Panas: 2 piezas por bola y 10 fotos por partida
+  /* ---------- foto-puzzle en su columna: cada bola destapa una pieza; al completarse, la bola siguiente ya empieza otra ---------- */
+  const PIEZAS = 12, PNS = !!(window.PANAS && PANAS.on), POR = PNS ? 2 : 1, CICLO = PIEZAS / POR, ENT = Math.floor(90 / CICLO), RESTO = 90 - ENT * CICLO, TOTAL = ENT + (RESTO ? 1 : 0);      // Nochevieja: 1 pieza por bola, 8 fotos; Panas: 2 por bola, 15 fotos
+  // A la bola c: qué foto toca (i) y cuántas piezas lleva (k). La última de Nochevieja solo tiene 6 bolas: va a 2 piezas por bola para acabar entera
+  const vaPor = c => { if (!c) return { i: 0, k: 0 }; const i = Math.floor((c - 1) / CICLO), b = (c - 1) % CICLO + 1; return { i, k: Math.min(PIEZAS, i < ENT ? b * POR : Math.ceil(b * PIEZAS / RESTO)) }; };
   let mz = null, lista = [], destapada = false;
   const corta = f => f ? { u: f.u, fx: f.fx, fy: f.fy } : null;
   // orden en que se destapan: al azar pero fijo para cada foto, dejando la cara principal para el final
@@ -182,17 +184,17 @@
     }
     m.pinta = tapas; if (m.iw) tapas();
   }
-  // Partida: lista de fotos ya elegidas; a la bola c le toca la foto ⌊(c-1)/15⌋
+  // Partida: lista de fotos ya elegidas; la que toca en cada bola la dice vaPor
   function marcoNueva(L) { lista = (L || []).map(u => fotos.find(x => x.u === u)).filter(Boolean); destapada = false; }
   function marcoEstado(c) {
     if (!fotos.length) return null;
-    const i = c ? Math.floor((c - 1) / CICLO) : 0; while (lista.length <= i) lista.push(next());
-    return { ...corta(lista[i]), k: c ? Math.min(PIEZAS, ((c - 1) % CICLO + 1) * POR) : 0, num: i + 1, de: 90 / CICLO, todo: destapada };
+    const { i, k } = vaPor(c); while (lista.length <= i) lista.push(next());
+    return { ...corta(lista[i]), k, num: i + 1, de: TOTAL, todo: destapada };
   }
-  function marcoCambia(c) { const i = c ? Math.floor((c - 1) / CICLO) : 0; lista[i] = next(); }
+  function marcoCambia(c) { const { i } = vaPor(c); lista[i] = next(); }
   function marcoDestapa(v) { destapada = v; }
   const marcoLista = () => lista.map(f => f.u);
-  const marcoRecien = c => c > 0 && ((c - 1) % CICLO + 1) * POR === PIEZAS;
+  const marcoRecien = c => c > 0 && vaPor(c).k === PIEZAS;
   // La foto entera a pantalla grande unos segundos (un toque la cierra). Se resuelve al cerrarse.
   let cierraG = null;
   function grande(f, ms) {

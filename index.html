@@ -353,7 +353,7 @@
 <script src="fotos/lista.js"></script>
 <script src="fotos/caras.js"></script>
 <script>window.CARAS_ALL=(window.CARAS||[]).slice(); window.PANAS&&(PANAS.on)&&PANAS.antes();</script>
-<script src="fotos.js?v=20261223e"></script>
+<script src="fotos.js?v=20261228c"></script>
 <script>
 "use strict";
 /* ============ ESTADO ============ */
@@ -1089,7 +1089,7 @@ function photosReady(){ return !!(window.Fotos && Fotos.count()); }
 function fotosInfo(){
   $("fotosInfo").textContent=photosReady()?`${Fotos.count()} fotos cargadas (${Fotos.groups()} distintas; las ráfagas parecidas cuentan como una).`:"Sin fotos cargadas todavía.";
 }
-// Foto-puzzle en su propia columna: cada bola destapa una pieza; cada 15 bolas, foto nueva (fotos.js).
+// Foto-puzzle en su propia columna: cada bola destapa una pieza; al completarse, la bola siguiente ya trae otra foto (fotos.js).
 function marcoOn(){ return photosReady()&&S.fotoOn&&S.fotoPuzzle; }
 function pintaMarco(){
   if(!window.MARCO_OK) return;   // hasta recuperar la lista de fotos guardada (si no, al recargar se elegirían otras)
