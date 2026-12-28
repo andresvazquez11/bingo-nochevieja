@@ -342,12 +342,12 @@
 <script src="memesfx.js?v=20261222d"></script>
 <script src="publi.js?v=20261228b"></script>
 <script src="paseos.js?v=20261224e"></script>
-<script src="cantes.js?v=20261228b"></script>
+<script src="cantes.js?v=20261228d"></script>
 <script src="cantes2.js?v=20261224e"></script>
 <script src="cantes3.js?v=20261228b"></script>
-<script src="cantes4.js?v=20261228b"></script>
-<script src="noche-audios.js?v=20261228b"></script>
-<script src="noche.js?v=20261228b"></script>
+<script src="cantes4.js?v=20261228d"></script>
+<script src="noche-audios.js?v=20261228e"></script>
+<script src="noche.js?v=20261228e"></script>
 <script src="marcador.js?v=20261212a"></script>
 <script src="musica-local.js?v=20261212a"></script>
 <script src="fotos/lista.js"></script>
@@ -571,7 +571,7 @@ async function sacaBola(){
   const ev=RI().foto?planBall():null;
   window.__fxEsc="";
   // Casi todas las bolas las saca y las canta uno de nosotros encima del tablero (cantes.js; Panas: panas.js, Nochevieja: noche.js), en vez de la película
-  const CT=window.PANAS&&PANAS.on?PANAS:window.NOCHE; let cantada=false; if(S.fxOn&&RI().fx===2&&CT&&CT.tocaCante(S.called.length)){ enAnim=true; let r; const canta=()=>CT.cante(n,"",()=>{ enAnim=false; cantada=true; S.called.push(n); segMarca(); },()=>render(true)); try{ r=await canta(); if(!r&&!cantada&&t===turno&&!(window.fxCineLista&&fxCineLista())) r=await canta(); }finally{ enAnim=false; }
+  const CT=window.PANAS&&PANAS.on?PANAS:window.NOCHE; let cantada=false; if(S.fxOn&&RI().fx===2&&CT&&CT.tocaCante(S.called.length)){ enAnim=true; let r; const canta=()=>CT.cante(n,"",()=>{ enAnim=false; cantada=true; S.called.push(n); store.set("called",S.called); segMarca(); },()=>render(true)); try{ r=await canta(); if(!r&&!cantada&&t===turno&&!(window.fxCineLista&&fxCineLista())) r=await canta(); }finally{ enAnim=false; }
     if(t!==turno) return; if(r==="corte"){ busy=false; render(); return; } }   // cortada antes de cantarla: la bola vuelve al bombo
   if(!cantada&&S.fxOn&&RI().fx){ enAnim=true; try{ await fxShow(n,A(),S.fxMs,RI().fx===1?{quick:true}:undefined); }finally{ enAnim=false; } if(t!==turno) return; }
   window.FX_FAV_PROB=0; const esc=window.__fxEsc||"";   // película que ha salido con esta bola
@@ -604,7 +604,7 @@ async function sacaBola(){
   }
   if(S.called.length>=90){ running=false; await Relato.canto("fin"); await sayPool("end"); }
   vozN=0; window.FX_VOZ=false; hablaOff();   // acabó el turno: la cara del que hablaba se quita siempre
-  if(busy&&t===turno&&RI().foto&&marcoOn()&&Fotos.marcoRecien(S.called.length)){ await wait2(500); await Fotos.grande(Fotos.marcoEstado(S.called.length),5000); }   // foto completa: se ve entera unos segundos
+  if(busy&&t===turno&&RI().foto&&marcoOn()&&Fotos.marcoRecien(S.called.length)){ await wait2(acto?0:500); await Fotos.grande(Fotos.marcoEstado(S.called.length),acto?3000:5000); }   // foto completa: se ve entera unos segundos
   if(!acto&&window.Publi&&RI().publi&&busy&&t===turno&&S.called.length<90){ try{ await Publi.tick(S.called.length); if(busy&&t===turno) await Relato.tras(Publi.ultimo()); }catch(e){} }
   let tira=false; if(window.PANAS&&PANAS.on&&RI().foto&&S.fotoOn&&photosReady()&&busy&&t===turno){ try{ tira=await PANAS.tira(S.called.length); }catch(e){} if(t!==turno) return; }
   if(window.PANAS&&PANAS.on&&RI().k&&!tira&&busy&&t===turno&&S.called.length<90&&!(window.Publi&&Publi.ultimo())){ try{ await PANAS.sonido(S.called.length); }catch(e){} if(t!==turno) return; }
@@ -803,7 +803,7 @@ async function startLoop(){
   while(running && tok===loopTok && S.called.length<90){
     await drawNext();
     if(!running||tok!==loopTok) break;
-    await wait(Math.min(S.interval,RI().p||99)*1000);
+    await wait(Math.min(S.interval,RI().p||99,window.NOCHE&&NOCHE.pausa?NOCHE.pausa():99)*1000);
   }
   if(tok===loopTok){ running=false; render(); }
 }
