@@ -11,6 +11,7 @@
   const TAPON = `<path d="M-62 -34H62V34Q0 58 -62 34Z" fill="#23262e" ${tr(8)}/><ellipse cy="-34" rx="62" ry="22" fill="#3c4150" ${tr(8)}/><path d="M-26 -36H26" stroke="#8b93a5" stroke-width="11" stroke-linecap="round"/><circle cx="-20" cy="8" r="7" fill="#fff"/><circle cx="20" cy="8" r="7" fill="#fff"/>`;
   const B91 = t => `<circle r="66" fill="#ffd23f" ${tr(7)}/><circle r="43" fill="#fffdf4" ${tr(4)}/>${txt("91", 0, -7, 40, T)}<circle cx="-15" cy="19" r="5" fill="${T}"/><circle cx="15" cy="19" r="5" fill="${T}"/><path d="M-11 27Q0 38 11 27" fill="none" ${tr(4)}/><ellipse cx="-28" cy="-42" rx="16" ry="8" fill="#fff" opacity=".7" transform="rotate(-32 -28 -42)"/>${t || ""}`;
   const BOMBO = `<path d="M-120 210L-60 20M120 210L60 20M-150 214H150" ${tr(18)}/><g class="ja"><circle r="140" fill="#fff" fill-opacity=".16" ${tr(12)}/>${[0, 30, 60, 90, 120, 150].map(a => `<ellipse rx="${(140 * Math.abs(C(a * PI / 180))).toFixed(0)}" ry="140" fill="none" stroke="#ffd23f" stroke-width="6"/>`).join("")}<path d="M-140 0H140" stroke="#ffd23f" stroke-width="6"/>${COL.map((c, i) => `<circle cx="${(C(i) * 80).toFixed(0)}" cy="${(S(i * 1.4) * 80).toFixed(0)}" r="24" fill="${c}" ${tr(4)}/>`).join("")}</g>`;
+  const MON = `<circle r="36" fill="#ffc21f" ${tr(6)}/><circle r="25" fill="none" stroke="#e09a00" stroke-width="5"/><path d="M0 -13V13" stroke="#e09a00" stroke-width="9" stroke-linecap="round"/><path d="M-21 -20Q-12 -30 0 -31" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`;
   const CHURRO = [["#6b3a12", 19], ["#e09a3a", 11]].map(([c, w]) => `<path d="M-16 28Q-4 6 10 -8A15 15 0 1 0 -12 -6Q0 8 16 28" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`).join("");
   const SOBRE = `<rect x="-140" y="-90" width="280" height="180" rx="12" fill="#ffe9b8" ${tr(9)}/><path d="M-140 -84L0 30L140 -84" fill="none" ${tr(8)}/><circle cy="26" r="34" fill="#d8262f" ${tr(6)}/>${emo("🤫", 0, 28, 44)}`;
   const SARTEN = `<path d="M150 0H330" ${tr(34)}/><path d="M150 0H330" stroke="#9a5b2e" stroke-width="22" stroke-linecap="round"/><path d="M-170 -30H170Q160 70 0 74Q-160 70 -170 -30Z" fill="#39414f" ${tr(10)}/><ellipse cy="-30" rx="170" ry="34" fill="#ffc23d" ${tr(8)}/>`;
@@ -47,7 +48,7 @@
     return m;
   }
 
-  Cantes.h.mesa = mesa;
+  Cantes.h.mesa = mesa; Cantes.h.MON = MON;
   /* ---------- los dibujos: ESC[historia][parte] = [frase 1, frase 2, …] ---------- */
   const b91 = (m, x, y, e = 1.2, t) => m.cosa(B91(t), x, y, e), PON = (m, h2, e = 1, y = 380) => m.cosa(h2, m.X, y, e);
   const gordo = (m, e, y = 380, z = 260) => m.cosa(emo(e, 0, 0, z), m.X, y);
@@ -115,7 +116,7 @@
       c3: [m => { m.piensa("pe", "😇"); m.en("❓", 60); }, m => { m.limpia(); m.en("🎟️", 66); m.letrero("PISTA Nº 2", "#ffe14d", 56); }],
       c4: [m => { m.en("❗", 66); m.golpe(600); }, m => { m.limpia(); nieva(m); }],
       c5: [m => gordo(m, "🤐", 380, 240), m => { const g = gordo(m, "🎙️", 380, 230); g.menea = 8; m.letrero("EN DIRECTO", "#ff6b6b", 50, 180); const a = m.k.t; m.luz(c => { const r = Math.hypot(c.x - m.X, c.y - 380), q = (r - (m.k.t - a) * 700) % 260; return [Math.abs(q) < 70 ? "#ff6b6b" : "#2a1450", .7]; }); }],
-      c6: [m => m.llueve("🪙", 40), m => { const a = m.A.ma; if (a) { m.k.anima(900, p => a.r = -16 * p, sale).catch(nada); } m.en("💓", 60); m.k.son("latido", .6); }],
+      c6: [m => m.llueve(MON, 40), m => { const a = m.A.ma; if (a) { m.k.anima(900, p => a.r = -16 * p, sale).catch(nada); } m.en("💓", 60); m.k.son("latido", .6); }],
       c7: [m => { m.en("👀", 66); m.letrero("ÚLTIMA PISTA", "#ffe14d", 56); }, m => { m.limpia(); m.en("🙏", 64); m.golpe(400); }],
       lin: [m => { m.fila(); m.sob = PON(m, SOBRE, 1.1); }, m => { m.letra(["#####", "#....", "#....", "####.", "#....", "#....", "#####"]); m.k.son("ding", .7); }],
       fin: [m => { m.sob = PON(m, SOBRE, 1.3); m.golpe(800); m.k.son("telon", .4); }, m => { if (m.sob) m.sob.quita(); m.en("❤️", 64); m.letrero("Y EL AÑO QUE VIENE, OTRA VEZ", "#ffe14d", 40); m.k.son("ding", .7); m.confeti(50); }, m => m.ola(300), m => { m.limpia(); m.en("🛍️", 64); }, m => { m.limpia(); m.llueve("🎟️", 40); m.confeti(60); m.k.son("fuegos", .5); }]
