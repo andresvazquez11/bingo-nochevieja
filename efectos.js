@@ -236,6 +236,11 @@ window.Reparto = (function () {
   }
   /* ---- modo cinematográfico (solo el Mac): escena 3D en WebGL con three.js, cargada en segundo plano ---- */
   window.fxCineObj = () => cineI;
+  // ¿Puede salir ya una película? Si no (aún cargando, equipo lento, apagadas), la bola la canta uno de nosotros en vez de salir el bombo antiguo.
+  window.fxCineLista = () => {
+    if (!cineI || cineSlow || window.FX_CINE === false || reduced()) return false; if (cineDescanso > 0) { cineDescanso--; return false; }
+    const e = window.FX_CINE_ESC || "auto"; return cineI.ids.includes(e) ? cineI.listas.has(e) : cineCola().slice(0, 4).some(k => cineI.listas.has(k));
+  };
   window.fxCinePrep = function () {
     if (cineP || cineSlow) return cineP;
     try {

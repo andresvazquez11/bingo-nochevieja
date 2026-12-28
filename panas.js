@@ -128,7 +128,7 @@
 
   /* ---- bolas que saca y canta uno del grupo (cantes.js): más o menos dos de cada tres; no se repite escena hasta que han salido todas ---- */
   let cProx = 1, cUlt = 99, cVoz = ""; const textoN = (q, n) => (raiz.PN.CANTA[q] || "").replace("{w}", words(n)), grabado = (q, t) => audios.has(q + "/" + X.clave(q, t));
-  function tocaCante(c) { if (!on || !raiz.Cantes || !raiz.PN.CANTES || matchMedia("(prefers-reduced-motion: reduce)").matches) return false; if (c < cUlt) cProx = 1 + Math.floor(Math.random() * 2); cUlt = c; if (c < cProx) return false; cProx = c + 1 + (Math.random() < .45 ? 1 : 0); return true; }
+  function tocaCante(c) { if (!on || !raiz.Cantes || !raiz.PN.CANTES || matchMedia("(prefers-reduced-motion: reduce)").matches) return false; if (c < cUlt) cProx = 0; cUlt = c; if (c < cProx && raiz.fxCineLista && raiz.fxCineLista()) return false; cProx = c + 1 + (Math.random() < .45 ? 1 : 0); return true; }
   // empieza() = justo antes de decir el número; llega() = la bola cae en su casilla. Devuelve true, "corte" (la han parado) o false (no se ha podido)
   async function cante(n, id, empieza, llega) {
     if (!on || !raiz.Cantes) return false; const L = (raiz.PN.CANTES || []).filter(x => (!id || x.id === id) && [x.c, ...x.q, ...(x.con || [])].every(q => q === "*" || vOn(q)) && grabado(x.c, textoN(x.c, n))); if (!L.length) return false;

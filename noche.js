@@ -85,30 +85,104 @@
     { id: "n_perchas", p: "tienda", q: ["al"], c: "al", n: "El armario de Ale", t: ["ARMARIO DE ALE", "FALTAN PERCHAS"], fx: ["perchas", "pop"], f: ["al:@real_perchas@No quedaban perchas, por eso no coloqué el resto.|al:Mira, aquí quedaba una.", "al:@real_faltaban@Se me olvidó a ti decirte que faltaban perchas.|al:Mira, aquí quedaba una."] },
     { id: "n_nosabia", p: "cole", q: ["ma", "al", "bt"], con: ["al"], c: "ma", n: "Mariló le pregunta a Ale", fx: ["tiza", "pop"], f: ["ma:A ver, Ale. ¿Qué número es este?|al:@real_nosabia@Mami, es que eso tampoco lo sabía yo."] },
     { id: "n_piscina4", p: "piscina", q: ["al"], c: "al", n: "Ale bucea a por la bola", fx: ["chapuzon", "burbujas", "pop"], f: ["al:A braza se llega igual."] },
+    // Lola, y los audios nuevos de Pepe y Bea (cantes4.js)
+    { id: "e_carne", p: "carne", q: ["pe"], c: "pe", n: "El abuelo Pepe pregunta por la carne", fx: ["freir", "golpe", "pop"], f: ["pe:@real_carne@La carne, ¿cómo se la quieren comer? ¿Quiere que le fría papas?|pe:@real_comeraqui@¿Van a venir a comer aquí o se la van a llevar?"] },
+    { id: "e_llamas", p: "telefonos", q: ["pe", "to"], c: "to", n: "¿Me llamas tú o me llama Tomás?", fx: ["telefono", "pop"], f: ["pe:@real_llamas@Mira, Mari, o me llamas tú o que me llame Tomás. ¿Cuál de los dos viene antes pa llevarse la comida?|to:@real_tresminutos@Amigo, saliendo de la piscina, voy pa allá. Tardo tres minutos."] },
+    { id: "e_escrito", p: "correo", q: ["pe"], c: "pe", n: "Con papas o sin papas, aunque sea escrito", t: ["¿CON PAPAS?", "¿O SIN PAPAS?"], fx: ["papel", "pop"], f: ["pe:@real_losea@Si le echo papas fritas, si se la llevan sin papas, dime lo que sea, aunque sea escrito o lo que sea."] },
+    { id: "e_anguila", p: "anguilas", q: ["pe"], c: "pe", n: "Las papas como una anguila", fx: ["anguila", "golpe", "pop"], f: ["pe:@real_anguila@Pa que las papas te las lleves lo menos tiempo posible hechas. Pa que no te lleguen tampoco como una anguila."] },
+    { id: "e_echa", p: "papas", q: ["pe"], c: "pe", n: "El que venga, que llame", fx: ["freir", "golpe", "pop"], f: ["pe:@real_hechas@El que venga, que me llame y me diga: «Echa las papas»."] },
+    { id: "e_comida", p: "comensales", q: ["pe", "*", "*", "*"], c: "pe", n: "¿Os ha gustado la carne?", fx: ["ding", "pop"], f: ["pe:@real_gustado@¿Os ha gustado la carne esa, el secreto y las papas fritas? ¿Estaban buenas, estaban duras?|pe:@real_faltado@¿Os ha faltado? ¿No os ha faltado?"] },
+    { id: "e_chandal", p: "chandal", q: ["lo"], c: "lo", n: "El chándal «oversize» de Lola", t: ["XXXXL"], fx: ["cremallera", "pop"], f: ["lo:@real_chandal@Mira, el chándal, una tallilla más chica me vendría mejor. Este es demasiado «oversize»."] },
+    { id: "e_compra", p: "compra", q: ["be"], c: "be", n: "¿No lo has pedido «online»?", fx: ["clic", "cobro", "golpe", "pop"], f: ["lo:@real_hayono@Pero vaya, dime si hay o no hay.|be:@real_online@Pero vamos a ver, ¿no lo has pedido «online»? Yo no me entero."] },
+    { id: "e_colores", p: "colores", q: ["ma", "lo"], c: "ma", n: "Mariló, ¿hay en otro color?", fx: ["pintura", "pop"], f: ["lo:@real_otrocolor@Mariló, ¿hay en otro color?|ma:@real_rebajas@Por eso nadie lo coge. Por eso está en rebajas."] },
+    { id: "e_revuelta", p: "revuelta", q: ["lo"], c: "lo", n: "La casa toda revuelta", fx: ["remolino", "golpe", "pop"], f: ["lo:@real_revuelta@Muy bien, hija, que es que hemos puesto la casa toda revuelta buscándola."] },
+    { id: "e_bolso", p: "bolso", q: ["be"], c: "be", n: "Estaba en el bolso de Bea", fx: ["cremallera", "pop"], f: ["be:@real_figuras@Los huevos no, me llevé las figuras, las tengo guardadas.|be:@real_bolso@Tú no te preocupes, siguen estando en mi bolso. Tú por eso no te preocupes, hija."] },
+    { id: "e_burger", p: "hamburguesa", q: ["be", "da"], c: "da", n: "Lo cutre que es preparar una hamburguesa", fx: ["camion", "golpe", "claxon", "pop"], f: ["be:@real_cutre@Nada más llegar, lo primero que me ha dicho es: «Si vieras lo cutre que es preparar una hamburguesa».|da:@real_compromiso@Que es sin compromiso.|be:@real_muchacho@Pero bueno, ya está, ¿qué va a hacer el muchacho?"] },
+    { id: "e_termo", p: "termo", q: ["be"], c: "be", n: "El termo de Bea", fx: ["grifo", "chapuzon", "golpe", "pop"], f: ["be:@real_termo@Yo acabo de terminar, porque ya está el termo allí en mi casa."] },
+    { id: "e_musculo", p: "musculo", q: ["ma"], c: "ma", n: "Mariló busca su músculo", fx: ["soplo", "golpe", "pop"], f: ["ma:@real_imserso@Es como de Imserso, como yo le digo.|ma:@real_musculo@Busca tu músculo, mira el músculo, siéntelo."] },
+    { id: "e_libro", p: "libro", q: ["ma", "al"], c: "al", n: "Ale, leyendo", fx: ["papel", "pop"], f: ["ma:@real_leyendo@Y mi otra criatura leyendo, que no ha leído en su vida y desde que le gusta el anime lee. Esto es maravilloso."] },
+    { id: "e_nave", p: "nave", q: ["to"], c: "to", n: "Tomy te lo suelta en la nave", fx: ["ovni", "zum", "pop"], f: ["to:@real_nave@Te vas tú si quieres para la nave esa y yo te la suelto allí, ¿vale?"] },
+    { id: "e_hora", p: "horas", q: ["ma"], c: "ma", n: "¿A qué hora empieza?", fx: ["tictac", "ding", "pop"], f: ["ma:@real_hora@Empieza a las nueve y media, no sé, lo mismo le dan las diez, lo mismo le dan las once."] },
+    { id: "e_votos", p: "votos", q: ["ma"], c: "ma", n: "Han votado las madres", fx: ["papel", "pop"], f: ["ma:@real_votado@Y han votado las madres: «Pues mi niña sí va», «pues mi niña no va», y ya está. No ha dicho más nada."] },
+    { id: "e_bolanieve", p: "bolanieve", q: ["ma"], c: "ma", n: "Mariló de Borreguiles no sale", fx: ["alud", "pop"], f: ["ma:@real_miedo@Mira que a mí me gusta esquiar, pero me da miedo todo. Me da miedo todo, hasta esquiar.|ma:@real_borreguiles@Yo voy a la nieve, pero yo de Borreguiles no salgo, lo digo."] },
   ];
-  const CANTA = { ma: "¡El {w}!", to: "¡El {w}!", ad: "¡El {w}!", di: "¡El {w}, che!", pe: "¡El {w}!", be: "¡El {w}!", da: "¡El {w}!", ol: "¡El {w}!", bt: "¡El {w}!", bn: "¡El {w}!", al: "¡El {w}!" }, VOCES = Object.keys(CANTA);
+  const CANTA = { ma: "¡El {w}!", to: "¡El {w}!", ad: "¡El {w}!", di: "¡El {w}, che!", pe: "¡El {w}!", be: "¡El {w}!", da: "¡El {w}!", ol: "¡El {w}!", bt: "¡El {w}!", bn: "¡El {w}!", al: "¡El {w}!", lo: "¡El {w}!" }, VOCES = Object.keys(CANTA);
+  /* La obra: la noche va por actos. Cada acto es una historia que se cuenta en bolas seguidas; entre acto y acto sale una película (el entreacto) y es cuando se puede hablar de otras cosas.
+     e: [escena de CANTES, diálogo, cambios]. En el diálogo, «ma#robado» = el audio de verdad audio/ma/real_robado.mp3 (el texto está en CANTES o en TEXTOS); lo demás, como siempre. */
+  const TEXTOS = { "ma#hueco": "Ay, por favor, que he visto un hueco aquí y digo: me han quitado el coche.", "ma#tirolina": "Yo tirolina sentá.", "ma#traumatizada": "Es que estoy aquí traumatizada, vamos.", "ma#diana": "Diana, ¿qué le pasa? Diana, ¿a ti qué te pasa?", "ma#muneca": "Y me la he encontrado jugando a la muñeca.", "ad#modelito": "Modelito muy femenino.", "ad#labores": "Yo pensé que sin teléfono, mínimo quince días. No puede estar incomunicado. ¿Cómo hace sus labores?", "da#nopasa": "Si te puede decir algo, bien, y si no, no pasa nada, ¿entiendes?", "di#apagas": "Y la apagás. Y ahí ya está.", "di#nenito": "El nenito no se aguanta, no se aguanta el chisme.", "be#porella": "Iba a ir a por ella para llevarla a comer. Si no tiene nada de comer, me la llevo.", "be#muymala": "Yo he sido muy mala. ¿Qué le haces? Espérate, ya llamo.", "be#llamar": "Espera, que te voy a llamar." };
+  const OBRA = [
+    { id: "cena", n: "La cena del abuelo Pepe", e: [["e_carne", "pe#carne|pe#comeraqui"], ["e_llamas", "pe#llamas|to#tresminutos"], ["e_escrito", "pe#losea"], ["n_coche", "ol#oli_papas|to#malaga"], ["e_anguila", "pe#anguila"], ["n_papas", "pe#papas|pe#hechas"], ["e_comida", "pe#gustado|bn#mate|pe#faltado"]] },
+    { id: "chandal", n: "El chándal de Lola", e: [["e_chandal", "lo#chandal|ad#modelito"], ["e_compra", "lo#hayono|be#online|be#llamar"], ["e_colores", "lo#otrocolor|ma#rebajas"], ["n_perchas", "al#perchas|al#faltaban"], ["n_chupines", "ad#chupines", { p: "tijeras", fx: ["tijeras", "pop"] }], ["n_amazon", "be#amazon|da#nopasa"]] },
+    { id: "figuras", n: "¿Dónde están las figuras?", e: [["e_revuelta", "lo#revuelta"], ["n_detective", "ad#conocia"], ["n_aspiradora", "al#aspiradora|al#culpa"], ["n_puerta", "al#puertas|ma#tonterias"], ["n_hipotetico", "al#hipotetico|al#previsto"], ["e_bolso", "be#figuras|be#bolso"]] },
+    { id: "burger", n: "Bea, David y la hamburguesa", e: [["e_burger", "be#cutre|da#compromiso|be#muchacho"], ["n_puchero", "be#porella|di#calentoncito|di#apagas"], ["n_foto", "da#foto"], ["e_termo", "be#termo|be#muymala"], ["n_carrera", "da#fotografo|da:¡Paso, paso, que voy lanzado!"], ["n_tapon", "be#tapon|be#dichoso|be:¡Pero si el tapón era esto!"]] },
+    { id: "coche", n: "¿Quién se ha llevado el coche?", e: [["n_parking", "ma#robado|ma#hueco|ma:¡Anda! En mi sitio hay una bola."], ["n_dron", "ad#volando|ad#envivo", { t: [] }], ["n_pelea", "to#movimiento"], ["n_consulta", "ma#aparcado|di#nivelgrave"], ["n_helicoptero", "ad#helicoptero"], ["n_carrera", "to#bulla", { q: ["to"], c: "to" }]] },
+    { id: "gimnasio", n: "Mariló se apunta al gimnasio", e: [["n_bici", "ma#spinning|ma#tenerife"], ["e_musculo", "ma#imserso|ma#musculo"], ["n_estrategia", "ma#atacar|ma#asino"], ["n_hoguera", "ma#arde|ma#traumatizada"], ["n_torre", "ma#diana|di#peor"], ["n_giro", "ma#coleta|ma#noirmas"], ["n_baile", "di#limitaciones|di#vidaunasola"]] },
+    { id: "chisme", n: "¡Último momento: chisme!", e: [["n_noticias", "di#chisme|di#nenito"], ["n_bateria", "to#bateria|ad#telefono|ad#labores"], ["n_caja", "di#pin"], ["n_dron", "ad#viral"], ["n_importante", "to#importante"], ["n_cobro", "di#pagar|di#yaqueestoy"]] },
+    { id: "gala", n: "La actuación", e: [["e_hora", "ma#hora"], ["e_votos", "ma#votado"], ["n_tijeras", "ma#muneca|ma#peluquera"], ["n_eurovision", "ma#eurovision"], ["n_arana", "bt#aranas|bt#halloween"], ["n_cohetes2", "ma#ilusion"]] },
+    { id: "espacio", n: "Un viaje al espacio", e: [["n_planetas", "ma#planetas"], ["e_nave", "to#nave"], ["n_meteoro", "bn#meteoro|bn#muchos"], ["n_corazon2", "ad#acacorazon"], ["n_luces", "bn#luces|bn#arcoiris"], ["n_deberes", "ma#trabajos|ad#chanchullos"]] },
+    { id: "nieve", n: "Aventuras en la nieve", e: [["n_esqui", "ma#pistaroja"], ["n_martillo", "ad#martillo"], ["e_bolanieve", "ma#miedo|ma#borreguiles"], ["n_playa", "ad#vacaciones"], ["n_tirolina", "ma#tirolina|ma#superman"], ["n_baile", "di#eslogan"]] },
+    { id: "cole", n: "La clase de la seño Bea", e: [["n_cole", "be:A ver, clase. ¿Quién sabe qué número es este?|be:¿Nadie? Pues lo digo yo."], ["e_libro", "ma#leyendo"], ["n_carril", "bn#carrera|bn#competir"], ["n_nosabia", "ma:A ver, Ale. ¿Qué número es este?|al#nosabia"], ["n_corazon", "bn#soyben|bn#papas_quiero"], ["n_piscina", "bn#graduado"]] },
+    { id: "cumple", n: "El cumpleaños", e: [["n_tarta2", "ol#felicidades|bt#cumple"], ["n_impresora", "bt#llavero|bt#girl"], ["n_reyes", "ol:¡Caramelos para todos!|ol:¡Y esto para el bingo!"], ["n_gol", "bn#messi"], ["n_piscina2", "bt:¡Caso resuelto! ¡Estaba en el fondo!"]] },
+    { id: "campanadas", n: "Las campanadas", e: [["n_lupa", "ma#quenumero|ma#esenumero|ma#gordo"], ["n_descarga", "pe#peliculas|pe#internet"], ["n_luces2", "ad#navidenas"], ["n_torre2", "ma#mecago"], ["n_champan2", "ma#aleluya"], ["n_uvas", "pe:Las uvas, peladas y de una en una, que nadie se atragante.|pe:¡Anda! Esta no es una uva."], ["n_cohetes", "ad:Tranquilos, que esto está todo calculado.|ad:¡Mirá lo que venía en el último!"]] },
+  ];
   const trozos = s => s.split("|").map(l => { const m = /^(\w\w):(?:@(\w+)@)?(.*)$/.exec(l); return { q: m[1], real: m[2] || "", t: m[3] }; });
   const huella = s => { let a = 0x811c9dc5, b = 0x1b873593; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 16777619); b = Math.imul(b ^ c, 2246822507) ^ (b >>> 13); } return (a >>> 0).toString(36) + (b >>> 0).toString(36); };
   const clave = l => l.real || "nv_" + huella(l.q + "|" + l.t);
   const dialogos = x => [...x.f, ...Object.values(x.num || {})];
-  if (typeof module !== "undefined") { module.exports = { CANTES, CANTA, VOCES, trozos, clave, dialogos }; return; }
+  for (const x of CANTES) for (const s of [...x.f, ...Object.values(x.num || {})]) for (const l of trozos(s)) if (l.real) TEXTOS[l.q + "#" + l.real.slice(5)] = l.t;
+  for (const a of OBRA) a.e = a.e.map(([id, d, o], i) => { const x = CANTES.find(z => z.id === id), f = d.split("|").map(l => { const m = /^(\w\w)#(\w+)$/.exec(l); if (!m) return l; if (!TEXTOS[l]) throw new Error("falta el texto de " + l); return `${m[1]}:@real_${m[2]}@${TEXTOS[l]}`; }).join("|"); return { ...x, ...o, f: [f], num: null, acto: a, i }; });
+  if (typeof module !== "undefined") { module.exports = { CANTES, OBRA, CANTA, VOCES, trozos, clave, dialogos }; return; }
 
   /* ---------- a partir de aquí, solo en el navegador ---------- */
   const hay = new Set(raiz.NOCHE_AUDIOS || []), puede = () => !(raiz.PANAS && PANAS.on) && !!raiz.Cantes && S.acc === "mix" && persModo !== "normal" && !matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let cortes = 0, prox = 0, ult = 99, voz = "";
-  // Casi todas las bolas: una de cada seis o siete, más o menos, sale con el bombo o una película, para variar
-  function toca(c) { if (!puede()) return false; if (c < ult) prox = 0; ult = c; if (c < prox) return false; prox = c + 1 + (c > 2 && Math.random() < .17 ? 1 : 0); return true; }
-  function elenco(Q) { const usa = new Set(Q.filter(q => q !== "*")), R = []; for (let q of Q) { if (q === "*") { q = Reparto.elige(VOCES.filter(z => vOn(z) && !usa.has(z)), z => "cantecara/" + z); if (q) usa.add(q); } const c = q && hablaCara(q); R.push(c ? c.u : ""); } return R; }
-  const vale = (x, n) => [x.c, ...x.q, ...(x.con || [])].every(q => q === "*" || vOn(q)) && hay.has(x.c + "/nv_n" + n);
-  // empieza() = justo antes de decir el número; llega() = la bola cae en su casilla. Devuelve true, "corte" (la han parado) o false (no se ha podido)
-  async function cante(n, id, empieza, llega) {
-    if (!raiz.Cantes || (raiz.PANAS && PANAS.on)) return false; const L = CANTES.filter(x => (!id || x.id === id) && Cantes.E[x.p] && vale(x, n)); if (!L.length) return false;
-    const N = !id && L.filter(z => z.num && z.num[n]), O = L.filter(z => z.c !== voz && z.p !== toca.dib), x = N && N.length ? N[0] : Reparto.elige(O.length ? O : L, z => "cante/" + z.id), f = trozos(x.num && x.num[n] && !(id && Math.random() < .5) ? x.num[n] : Reparto.elige(x.f, z => "cante/" + z)), nc = cortes; voz = x.c; toca.dib = x.p; Reparto.usa(f.map(l => l.q + "/" + clave(l)));
-    const suena = [], son = (k, v) => { if (!S.sfxOn || !(x.fx || []).includes(k)) return; const a = new Audio(`audio/fx/${k}.mp3`); a.volume = v; suena.push(a); a.play().catch(() => { }); }, di = l => say(l.t, clave(l), l.q);
-    let r = false; try { r = await raiz.Cantes.corre(x.p, { n, caras: elenco(x.q), t: x.t, son, llega, dice: i => f[i] ? di(f[i]) : 0, canta: () => { if (empieza) empieza(); return say(CANTA[x.c].replace("{w}", words(n)), "nv_n" + n, x.c); } }); }
-    finally { suena.forEach(a => { let v = a.volume; const q = setInterval(() => { v -= .12; if (v <= 0) { a.pause(); clearInterval(q); } else a.volume = v; }, 40); }); }
+  const ROM = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV"], K = "bingo.obra", lee = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }, pon = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } };
+  let cortes = 0, voz = "", dibujo = "", ultima = "";
+  /* O = por dónde va la obra: L = orden de los actos esta noche, a = acto, i = escena, c = bolas cantadas, e = toca entreacto, x = lo que ya ha salido. Se guarda para seguir igual si se recarga la página. */
+  let O = null; const guarda = () => pon(K, O);
+  function nueva() { const v = lee("bingo.obraVista", {}); O = { L: OBRA.map((a, i) => [a.id, v[a.id] || 0, i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(z => z[0]), a: 0, i: 0, c: 0, e: 0, x: [] }; guarda(); }   // primero, los actos que hace más tiempo que no se ven
+  const acto = () => OBRA.find(a => a.id === O.L[O.a]);
+  const puedeEsta = x => [x.c, ...x.q, trozos(x.f[0])[0].q].every(q => q === "*" || vOn(q)) && (!x.con || x.acto || x.con.every(vOn));
+  const vale = (x, n) => Cantes.E[x.p] && puedeEsta(x) && hay.has(x.c + "/nv_n" + n);
+  // La escena que toca; se saltan las de quien no juega hoy, y los actos que se quedan en menos de tres
+  function toca() { while (O.a < O.L.length) { const a = acto(); if (a && a.e.filter(puedeEsta).length >= 3) for (; O.i < a.e.length; O.i++) if (puedeEsta(a.e[O.i])) return a.e[O.i]; O.a++; O.i = 0; } return null; }
+  function tocaCante(c) { if (!puede()) return false; if (!O) O = lee(K, null); if (!O || !Array.isArray(O.L) || c === 0 || c < O.c - 6) nueva(); O.c = c; const e = O.e || (c % 5 === 4 && !toca()); O.e = 0; guarda(); return !(e && c > 2 && raiz.fxCineLista && raiz.fxCineLista()); }
+  // ¿Estamos en mitad de un acto?
+  const sigue = () => { if (!puede() || !O || O.e) return false; const x = toca(); return !!x && x.i > (x.acto.e.findIndex(puedeEsta)); };
+  let usadosObra = null; const enObra = (q, k) => { if (!puede()) return false; if (!usadosObra) { usadosObra = new Set(); for (const a of OBRA) for (const x of a.e) for (const l of trozos(x.f[0])) if (l.real) usadosObra.add(l.q + "/" + l.real); } return usadosObra.has(q + "/" + k); };
+  function elenco(Q) { const usa = new Set(Q.filter(q => q !== "*")), R = [], V = []; for (let q of Q) { if (q === "*") { q = Reparto.elige(VOCES.filter(z => vOn(z) && !usa.has(z)), z => "cantecara/" + z); if (q) usa.add(q); } const c = q && hablaCara(q); V.push(q); R.push(c ? c.u : ""); } return [R, V]; }
+  const actores = a => { const L = []; for (const x of a.e.filter(puedeEsta)) for (const q of [...x.q, ...trozos(x.f[0]).map(l => l.q)]) if (q !== "*" && vOn(q) && !L.includes(q)) L.push(q); return L.slice(0, 7); };
+  const sonido = (L, suena) => (k, v) => { if (!S.sfxOn || !L.includes(k)) return; const a = new Audio(`audio/fx/${k}.mp3`); a.volume = v; suena.push(a); a.play().catch(() => { }); };
+  const apaga = L => L.forEach(a => { let v = a.volume; const q = setInterval(() => { v -= .12; if (v <= 0) { a.pause(); clearInterval(q); } else a.volume = v; }, 40); });
+  // Telón o saludo final de un acto
+  async function teatro(p, a, t) { const suena = [], nc = cortes; ultima = ""; try { await raiz.Cantes.corre(p, { n: 1, caras: actores(a).map(q => (hablaCara(q) || {}).u || ""), t, son: sonido(["telon", "aplausos"], suena), tope: 9000 }); } finally { apaga(suena); } return cortes === nc; }
+  const conTeatro = () => typeof RI !== "function" || RI().k > 0;
+  // Una escena. rot = [número de acto, título, qué escena es, cuántas hay]
+  async function escena(x, n, empieza, llega, rot) {
+    const nc = cortes, vivos = l => vOn(l.q), T = trozos(x.f.length > 1 ? Reparto.elige(x.f, z => "cante/" + z) : x.f[0]).filter(vivos), dos = /dice\(1\)/.test(raiz.Cantes.E[x.p].toString()) && T.length > 1, partes = dos ? [T.slice(0, -1), T.slice(-1)] : [T, []]; voz = x.c; dibujo = x.p; Reparto.usa(T.map(l => l.q + "/" + clave(l)));
+    const suena = [], [caras, quien] = elenco(x.q), h = raiz.Cantes.h; let k = null; const dichas = new Set();
+    const di = async i => { if (dichas.has(i)) return; dichas.add(i); for (const l of partes[i] || []) { if (cortes !== nc) return; const c = !quien.includes(l.q) && k && (hablaCara(l.q) || { u: "" }), quita = c && h.llama(k, c.u); if (k) h.rotulo(k, NOM_VOZ[l.q] || "", l.t); await say(l.t, clave(l), l.q); if (quita) quita(); if (k) h.rotulo(k); if (cortes === nc) await new Promise(r => setTimeout(r, 130)); } };
+    const sale = ultima; ultima = rot && caras[0] || ""; let r = false;
+    try { r = await raiz.Cantes.corre(x.p, { n, caras, t: x.t, tope: 50000, son: sonido(x.fx || [], suena), llega, antes: q => { k = q; if (rot) h.programa(q, `Acto ${ROM[rot[0]] || rot[0] + 1} · ${rot[1]} · ${rot[2]}/${rot[3]}`); if (rot && sale && sale !== caras[0]) h.releva(q, sale); }, dice: di, canta: async () => { await di(0); await di(1); if (cortes !== nc) return; if (empieza) empieza(); return say(CANTA[x.c].replace("{w}", words(n)), "nv_n" + n, x.c); } }); }
+    finally { apaga(suena); }
     return cortes !== nc ? "corte" : r;
   }
-  const muestra = id => { const x = CANTES.find(z => z.id === id), L = Array.from({ length: 90 }, (_, i) => i + 1).filter(n => !S.called.includes(n) && hay.has(x.c + "/nv_n" + n)); return cante(L.length ? L[Math.floor(Math.random() * L.length)] : 47, id).then(r => r === true); };
-  raiz.NOCHE = { CANTES, tocaCante: toca, cante, muestra, corta: () => { cortes++; if (raiz.Cantes && !(raiz.PANAS && PANAS.on)) raiz.Cantes.corta(); } };
+  // empieza() = justo antes de decir el número; llega() = la bola cae en su casilla. Devuelve true, "corte" (la han parado) o false (no se ha podido)
+  async function cante(n, id, empieza, llega) {
+    if (!raiz.Cantes || (raiz.PANAS && PANAS.on)) return false; if (id) { const x = CANTES.find(z => z.id === id); return x && vale(x, n) ? escena(x, n, empieza, llega) : false; }
+    const N = CANTES.find(z => z.num && z.num[n] && vale(z, n)); if (N) return escena({ ...N, f: [N.num[n]] }, n, empieza, llega);   // el 47 tiene su propia frase: se cuela en mitad del acto
+    if (!O) nueva(); const x = toca();
+    if (x && vale(x, n)) {
+      const E = x.acto.e.filter(puedeEsta), j = E.indexOf(x), na = O.a; if (j === 0 && conTeatro() && !await teatro("telon", x.acto, ["ACTO " + (ROM[na] || na + 1), x.acto.n])) return "corte";
+      const r = await escena(x, n, () => { O.i++; O.x.push(x.id); if (j === E.length - 1) { O.e = 1; const v = lee("bingo.obraVista", {}); v[x.acto.id] = Date.now(); pon("bingo.obraVista", v); } O.c = S.called.length + 1; guarda(); if (empieza) empieza(); }, llega, [na, x.acto.n, j + 1, E.length]);
+      if (r === true && j === E.length - 1 && conTeatro() && S.called.length < 90) await teatro("saludo", x.acto, ["FIN DEL ACTO " + (ROM[na] || na + 1)]); return r;
+    }
+    // Ya han salido todos los actos: escenas sueltas, primero las que no se han visto hoy
+    const V = CANTES.filter(z => vale(z, n)), P = V.filter(z => !O.x.includes(z.id) && z.p !== dibujo), Q = P.filter(z => z.c !== voz), L = Q.length ? Q : P.length ? P : V; if (!L.length) return false; const y = Reparto.elige(L, z => "cante/" + z.id);
+    return escena(y, n, () => { O.x.push(y.id); guarda(); if (empieza) empieza(); }, llega);
+  }
+  const libre = c => { const L = Array.from({ length: 90 }, (_, i) => i + 1).filter(n => !S.called.includes(n) && hay.has(c + "/nv_n" + n)); return L.length ? L[Math.floor(Math.random() * L.length)] : 47; };
+  const muestra = id => cante(libre((CANTES.find(z => z.id === id) || {}).c), id).then(r => r === true);
+  // Un acto entero, para verlo en «Vídeos» (no cuenta para la partida)
+  async function verActo(id) { const a = OBRA.find(z => z.id === id), E = a.e.filter(puedeEsta), i = OBRA.indexOf(a); if (!E.length || !await teatro("telon", a, ["ACTO " + ROM[i], a.n])) return false; for (let j = 0; j < E.length; j++) { if (await escena(E[j], libre(E[j].c), null, null, [i, a.n, j + 1, E.length]) !== true) return false; await new Promise(r => setTimeout(r, 350)); } return teatro("saludo", a, ["FIN DEL ACTO " + ROM[i]]); }
+  raiz.NOCHE = { CANTES, OBRA, tocaCante, cante, muestra, acto: verActo, sigue, enObra, estado: () => O, corta: () => { cortes++; if (raiz.Cantes && !(raiz.PANAS && PANAS.on)) raiz.Cantes.corta(); } };
 })(typeof window !== "undefined" ? window : globalThis);

@@ -281,7 +281,7 @@
     plan = {}; take.forEach((id, i) => { plan[at[i]] = id; const a = ADS.find(z => z.id === id); if (a.pn) PANAS.archivo(a.f).catch(() => { }); });
   }
 
-  // Momentos según cómo va la partida: [clave, a partir de qué bola, condición]. Tienen 6 bolas de margen por si coinciden con un anuncio u otro meme.
+  // Momentos según cómo va la partida: [clave, a partir de qué bola, condición]. Tienen 12 bolas de margen por si coinciden con un anuncio, otro meme o un acto de la obra.
   const CUANDO = () => [...fxEn.map((b, i) => ["fx" + i, b]), ["sinlinea", 30, () => finales === "nervios" && !cantado.linea && !cantado.bingo], ["mitad", 45, () => finales === "porfa"], ["porfa", 59, () => finales === "porfa" && !cantado.bingo], ["nervios", 71, () => finales === "nervios" && !cantado.bingo]];
   let ultimo = null;   // qué ha salido en este turno (lo comenta la historia de la noche)
   async function tick(c) {
@@ -289,10 +289,10 @@
     if (!on || playing) return;
     if (!plan || (c <= 1 && lastC > 1)) nueva();
     lastC = c;
-    const id = plan[c];
-    if (id) { delete plan[c]; await sleep(500); await playAd(ADS.find(a => a.id === id)); return; }
+    const cp = Object.keys(plan).map(Number).filter(b => b <= c && b > c - 12)[0], id = plan[cp];   // en mitad de un acto de la obra no hay anuncios: el que tocaba espera al entreacto
+    if (id) { delete plan[cp]; await sleep(500); await playAd(ADS.find(a => a.id === id)); return; }
     if (!memesOn || c - lastMeme < 2) return;
-    for (const [k, t, si] of CUANDO()) if (!hechos[k] && c >= t && c < t + 6 && (!si || si())) { hechos[k] = 1; await sleep(300); if (await (k.startsWith("fx") ? siguienteFx() : momento(k))) return; }
+    for (const [k, t, si] of CUANDO()) if (!hechos[k] && c >= t && c < t + 12 && (!si || si())) { hechos[k] = 1; await sleep(300); if (await (k.startsWith("fx") ? siguienteFx() : momento(k))) return; }
     if (c >= 4 && sueltos < 2 && c - lastMeme >= 6 && Math.random() < 0.25) { sueltos++; await sleep(300); await suelto(); }
   }
 

@@ -332,21 +332,22 @@
 <script src="datos.js?v=20261222h"></script>
 <script src="relato-guion.js?v=20261223b"></script>
 <script>if(location.protocol==="http:")document.write('<script src="panas-guion.js?v=20261224e"><\/script><script src="panas-fotos.js?t='+Date.now()+'"><\/script><script src="panas-audios.js?t='+Date.now()+'"><\/script>')</script>
-<script src="panas.js?v=20261224e"></script>
+<script src="panas.js?v=20261228a"></script>
 <script src="invitados/lista.js"></script>
-<script src="invitados.js?v=20261224e"></script>
+<script src="invitados.js?v=20261228b"></script>
 <script src="bolillero.js?v=20261222a"></script>
 <script type="importmap">{"imports":{"three":"./lib/three/three.module.js","three/addons/":"./lib/three/addons/"}}</script>
 <script src="bolahistorias.js?v=20261223a"></script>
-<script src="efectos.js?v=20261223e"></script>
+<script src="efectos.js?v=20261228a"></script>
 <script src="memesfx.js?v=20261222d"></script>
-<script src="publi.js?v=20261223k"></script>
+<script src="publi.js?v=20261228b"></script>
 <script src="paseos.js?v=20261224e"></script>
-<script src="cantes.js?v=20261224e"></script>
+<script src="cantes.js?v=20261228b"></script>
 <script src="cantes2.js?v=20261224e"></script>
-<script src="cantes3.js?v=20261224e"></script>
-<script src="noche-audios.js?v=20261224e"></script>
-<script src="noche.js?v=20261224e"></script>
+<script src="cantes3.js?v=20261228b"></script>
+<script src="cantes4.js?v=20261228b"></script>
+<script src="noche-audios.js?v=20261228b"></script>
+<script src="noche.js?v=20261228b"></script>
 <script src="marcador.js?v=20261212a"></script>
 <script src="musica-local.js?v=20261212a"></script>
 <script src="fotos/lista.js"></script>
@@ -481,7 +482,7 @@ function playerNames(){ return S.players.split(",").map(s=>s.trim()).filter(Bool
 
 /* ============ Mezcla de sonido: ganancia por voz, bajadas suaves y música de fondo ============ */
 // Cada voz suena a un nivel distinto (medido en LUFS); se iguala bajando las más fuertes.
-const VOZ_GAIN={ma:.74,to:.74,di:.67,ad:.56,pe:.94,be:.79,da:1,ol:.83,bt:.94,al:.8,bn:1,js:.75,te:.79,es:.83,mr:.78,ro:1,mi:.94,ar:1,an:1,jp:.74};
+const VOZ_GAIN={ma:.74,to:.74,di:.67,ad:.56,pe:.94,be:.79,da:1,ol:.83,bt:.94,al:.8,lo:.85,bn:1,js:.75,te:.79,es:.83,mr:.78,ro:1,mi:.94,ar:1,an:1,jp:.74};
 const volFor=acc=>Math.min(1,S.vol*(VOZ_GAIN[acc]||1));
 let vozN=0;
 function vozIni(acc){ vozN++; window.FX_VOZ=true; hablaOn(acc); }
@@ -501,8 +502,8 @@ setInterval(bedTick,80);
 
 /* ============ Quién habla: carita + micrófono + nombre en una esquina mientras suena su frase ============ */
 const HABLA={ma:{n:"Mariló",k:["marilo","mariloli"]},to:{n:"Tomy",k:["tomy","tommy"]},di:{n:"Diana",k:["diana"]},ad:{n:"Andrés",k:["andres"]},
-  pe:{n:"Abuelo Pepe",k:["abuelopepe","pepe"]},be:{n:"Bea",k:["bea"]},da:{n:"David",k:["david"]},ol:{n:"Oli",k:["oli"]},bt:{n:"Berta",k:["berta"]},al:{n:"Ale",k:["ale"]},bn:{n:"Benicio",k:["benicio","beni"]}};
-const HABLA_CANON={ma:"marilo",to:"tomy",di:"diana",ad:"andres",pe:"abuelopepe",be:"bea",da:"david",ol:"oli",bt:"berta",al:"ale",bn:"beni"};
+  pe:{n:"Abuelo Pepe",k:["abuelopepe","pepe"]},be:{n:"Bea",k:["bea"]},da:{n:"David",k:["david"]},ol:{n:"Oli",k:["oli"]},bt:{n:"Berta",k:["berta"]},al:{n:"Ale",k:["ale"]},lo:{n:"Lola",k:["lola"]},bn:{n:"Benicio",k:["benicio","beni"]}};
+const HABLA_CANON={ma:"marilo",to:"tomy",di:"diana",ad:"andres",pe:"abuelopepe",be:"bea",da:"david",ol:"oli",bt:"berta",al:"ale",lo:"lola",bn:"beni"};
 let hablaBox=null, hablaTm=null;
 function hablaCara(acc){   // una cara con el nombre que le pusiste (si no hay, solo el micrófono)
   const h=HABLA[acc]; if(!h||!h.k) return null; if(h.cara) return {u:h.cara,n:h.n}; const nom=store.get("carasNom",{});
@@ -570,7 +571,7 @@ async function sacaBola(){
   const ev=RI().foto?planBall():null;
   window.__fxEsc="";
   // Casi todas las bolas las saca y las canta uno de nosotros encima del tablero (cantes.js; Panas: panas.js, Nochevieja: noche.js), en vez de la película
-  const CT=window.PANAS&&PANAS.on?PANAS:window.NOCHE; let cantada=false; if(S.fxOn&&RI().fx===2&&CT&&CT.tocaCante(S.called.length)){ enAnim=true; let r; try{ r=await CT.cante(n,"",()=>{ enAnim=false; cantada=true; S.called.push(n); segMarca(); },()=>render(true)); }finally{ enAnim=false; }
+  const CT=window.PANAS&&PANAS.on?PANAS:window.NOCHE; let cantada=false; if(S.fxOn&&RI().fx===2&&CT&&CT.tocaCante(S.called.length)){ enAnim=true; let r; const canta=()=>CT.cante(n,"",()=>{ enAnim=false; cantada=true; S.called.push(n); segMarca(); },()=>render(true)); try{ r=await canta(); if(!r&&!cantada&&t===turno&&!(window.fxCineLista&&fxCineLista())) r=await canta(); }finally{ enAnim=false; }
     if(t!==turno) return; if(r==="corte"){ busy=false; render(); return; } }   // cortada antes de cantarla: la bola vuelve al bombo
   if(!cantada&&S.fxOn&&RI().fx){ enAnim=true; try{ await fxShow(n,A(),S.fxMs,RI().fx===1?{quick:true}:undefined); }finally{ enAnim=false; } if(t!==turno) return; }
   window.FX_FAV_PROB=0; const esc=window.__fxEsc||"";   // película que ha salido con esta bola
@@ -579,7 +580,8 @@ async function sacaBola(){
   const cant=cantorElige(n);
   if(!cantada) await (cant?say(cant.t,cant.k,cant.a):say(ballText(A(),n),"n"+n));
   const c=S.called.length, p=P[A()];
-  const rel=await Relato.bola(n,c,esc), rec=c>=2&&!cantada&&!(rel&&Math.random()<.65);   // si habla la historia, no hay además comentario suelto
+  const acto=!!(cantada&&CT&&CT.sigue&&CT.sigue());   // en mitad de un acto de la obra: ni comentarios ni anuncios hasta el entreacto
+  const rel=acto||await Relato.bola(n,c,esc), rec=c>=2&&!cantada&&!(rel&&Math.random()<.65);   // si habla la historia, no hay además comentario suelto
   if(mixP()){
     if(!rel) await mixBola(n,c);
     if(rec) await recorteAzar();
@@ -603,14 +605,14 @@ async function sacaBola(){
   if(S.called.length>=90){ running=false; await Relato.canto("fin"); await sayPool("end"); }
   vozN=0; window.FX_VOZ=false; hablaOff();   // acabó el turno: la cara del que hablaba se quita siempre
   if(busy&&t===turno&&RI().foto&&marcoOn()&&Fotos.marcoRecien(S.called.length)){ await wait2(500); await Fotos.grande(Fotos.marcoEstado(S.called.length),5000); }   // foto completa: se ve entera unos segundos
-  if(window.Publi&&RI().publi&&busy&&t===turno&&S.called.length<90){ try{ await Publi.tick(S.called.length); if(busy&&t===turno) await Relato.tras(Publi.ultimo()); }catch(e){} }
+  if(!acto&&window.Publi&&RI().publi&&busy&&t===turno&&S.called.length<90){ try{ await Publi.tick(S.called.length); if(busy&&t===turno) await Relato.tras(Publi.ultimo()); }catch(e){} }
   let tira=false; if(window.PANAS&&PANAS.on&&RI().foto&&S.fotoOn&&photosReady()&&busy&&t===turno){ try{ tira=await PANAS.tira(S.called.length); }catch(e){} if(t!==turno) return; }
   if(window.PANAS&&PANAS.on&&RI().k&&!tira&&busy&&t===turno&&S.called.length<90&&!(window.Publi&&Publi.ultimo())){ try{ await PANAS.sonido(S.called.length); }catch(e){} if(t!==turno) return; }
   if(t!==turno) return;
   busy=false; render();
 }
 /* ============ Panel para probar los audios de nosotros ============ */
-const NOM_VOZ={ma:"Mariló",to:"Tomy",di:"Diana",ad:"Andrés",ar:"Tomás",pe:"Abuelo Pepe",be:"Bea",da:"David",ol:"Oli",bt:"Berta",al:"Ale",bn:"Benicio"};
+const NOM_VOZ={ma:"Mariló",to:"Tomy",di:"Diana",ad:"Andrés",ar:"Tomás",pe:"Abuelo Pepe",be:"Bea",da:"David",ol:"Oli",bt:"Berta",al:"Ale",lo:"Lola",bn:"Benicio"};
 let audPrueba=null;
 function playClip(acc,key){ return new Promise(res=>{ const a=new Audio(`audio/${acc}/${key}.mp3`); a.volume=volFor(acc); audPrueba=a; let on=false; a.onplaying=()=>{ if(!on){on=true;vozIni(acc)} }; const fin=()=>{ if(on){on=false;vozFin()} res(); }; a.onended=a.onerror=fin; a.play().catch(fin); }); }
 async function playSeq(items){ stopVoice(); if(audPrueba){audPrueba.pause();audPrueba=null} const tok=++playSeq.t; for(const [acc,key] of items){ if(tok!==playSeq.t) return; await playClip(acc,key); await wait2(350); } }
@@ -689,7 +691,7 @@ function buildAudTest(){
 /* ============ MARILO: intervenciones de comedia ============ */
 // Todo lo que se dice pasa por Reparto (efectos.js): una sola memoria para todos los grupos, porque muchos comparten los mismos audios.
 const eligeFrase=L=>Reparto.elige(L,x=>x.ks||x.q+"/"+x.k,x=>x.p||1);
-const realesDe=(q,L)=>L.map(r=>({q,k:r.k,t:r.t,p:rPeso(q,r.k)})).filter(x=>x.p);
+const realesDe=(q,L)=>L.filter(r=>!(window.NOCHE&&NOCHE.enObra&&NOCHE.enObra(q,r.k))).map(r=>({q,k:r.k,t:r.t,p:rPeso(q,r.k)})).filter(x=>x.p);
 const sueltas=ma=>RL_SUELTAS.map((s,i)=>rlDial(s,"su"+i)[0]).filter(x=>(x.q==="ma")===ma&&vOn(x.q));
 const marFrases=()=>[...sueltas(true),...MARILO.gen.map((t,i)=>({q:"ma",k:"mgen"+i,t})),...realesDe("ma",MARILO.reales)];   // comentarios sueltos + recortes reales
 const marSaca=()=>eligeFrase(marFrases());
@@ -1254,7 +1256,7 @@ if(store.get("liveOn",false)) startLive(true);
 if(location.protocol==="http:") startLocal();
 </script>
 <script>window.PANAS&&PANAS.listo()</script>
-<script src="videos.js?v=20261224e"></script>
+<script src="videos.js?v=20261228b"></script>
 <script src="relato.js?v=20261223a"></script>
 <script>document.getElementById("btnEstilo").textContent="🎨 "+(window.ESTILO==="fiesta"?"Fiesta → Gala":"Gala → Fiesta")</script>
 </body>

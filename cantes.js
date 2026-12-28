@@ -213,7 +213,7 @@
     },
   };
 
-  async function corre(id, o) { if (!E[id] || !document.querySelector("#board .cell")) return false; if (vivo) vivo.acaba(); const k = vivo = monta(o); let ok = false; const tope = setTimeout(() => k.acaba(), id === "descapotable" ? 48000 : 32000);
+  async function corre(id, o) { if (!E[id] || !document.querySelector("#board .cell")) return false; if (vivo) vivo.acaba(); const k = vivo = monta(o); let ok = false; const tope = setTimeout(() => k.acaba(), o.tope || (id === "descapotable" ? 48000 : 32000)); if (o.antes) o.antes(k);
     try { await E[id](k); ok = true; } catch (e) { if (e !== CORTE) console.warn("[cante]", id, e); } clearTimeout(tope); k.acaba(); if (vivo === k) vivo = null; return ok; }
   window.Cantes = { corre, corta: () => { if (vivo) vivo.acaba(); }, ids: Object.keys(E), E, h: { persona, cara, emo, cartel, anda, coche, mira, sobre, pinta, caen, li, mez, az, sale, rebote, T, PIEL, SOMBRERO: U.SOMBRERO } };
 })();

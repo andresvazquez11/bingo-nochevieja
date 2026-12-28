@@ -183,4 +183,5 @@
     },
   });
   Cantes.ids = Object.keys(E);
+  Object.assign(Cantes.h, { onda, lanza, noche, chispas, izq, uno, tr, COCINA });
 })();
