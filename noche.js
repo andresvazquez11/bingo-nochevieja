@@ -157,6 +157,12 @@
     corazon: { ini: "ma:Os voy a contar cómo Benicio construyó un corazón. De verdad.", g: ["", "to:Una noche, el corazón se actualizó solo.", "bt:Empezó a cambiar de color, y ya no paraba.", "di:Andrés tocó un botón, sin leer las instrucciones.", "be:Y lo llevaron al cole, para enseñarlo en clase.", "da:En diez minutos, ya lo sabía toda la familia."], fin: "ma:Y desde entonces, esta casa late con luces." },
     guiso: { ini: "pe:Hoy no cocino yo, que cocina Diana. Vamos a ver.", g: ["", "ma:Ella dijo que faltaba poco. Eso dicen todos.", "to:Y la cosa se empezó a poner seria. Y espesa.", "ma:El abuelo ya tenía sus papas listas, y llamó para que fueran a recogerlas.", "da:Uno pidió un menú especial, y hubo que fabricarlo.", "be:Al terminar, alguien tenía que limpiar.", "ol:Y después de comer, siesta."], fin: "pe:Estaba bueno. Pero lo mío, mejor." },
   };
+  // El mismo dibujo no sale en dos historias: aquí, qué dibujo propio (cantes6.js) lleva cada escena que antes lo compartía. {acto: {nº de escena: dibujo}}
+  const OTRO = { chandal: { 5: "piezas" }, espacio: { 3: "carga", 5: "pilalibros" }, burger: { 1: "microondas" }, coche: { 5: "atasco" }, chisme: { 3: "viral", 4: "postit" }, gala: { 2: "secador", 3: "marcador12", 5: "arcoiris" }, nieve: { 5: "pancarta" }, cole: { 3: "examen", 4: "crayon" }, cumple: { 4: "buzo" },
+    campanadas: { 0: "tragaperras", 2: "arbolnav", 3: "volcan" }, barco: { 1: "rodaje", 2: "persiana", 3: "ovillo", 4: "actualiza", 5: "cofre", 6: "hamaca" }, casa: { 2: "mapa", 3: "llave", 4: "mudanza", 5: "rebajas" }, policia: { 1: "walkie", 2: "bolsillos", 3: "engranajes", 4: "factura", 5: "sello", 6: "grua", 7: "visto" },
+    tele: { 1: "foco", 2: "prismaticos", 3: "cuento", 4: "detector", 5: "estatica" }, fuerte: { 0: "salida", 1: "comba", 2: "endereza", 3: "vendas", 4: "halteras" }, festival: { 0: "buzon", 1: "calendario", 2: "margarita", 3: "ajedrez", 4: "suplica", 5: "desfile" },
+    corazon: { 1: "navidena", 2: "caleido", 3: "botonera", 4: "proyector", 5: "movilgrande" }, guiso: { 1: "esponja", 2: "remueve", 3: "moneda", 4: "plano", 5: "robot", 6: "siesta" } };
+  const FX6 = "tapon papel golpe teclas remolino sueno sirena pulso apagon telefono impresora aparca clic aplausos pop soplo hierve ding claxon dron tiza burbujas camion cobro puerta trompeta campana luces camara tictac aspiradora carrera mando cremallera fuego latido olas grifo".split(" ");
   const FX = { barco: ["olas", "bocina", "golpe"], patrulla: ["sirena", "frenazo"], casas: ["puerta", "pop"], tele: ["clic", "pop"], cabina: ["telefono", "cobro"] };   // sonidos de los dibujos que solo salen en la obra
   const trozos = s => s.split("|").map(l => { const m = /^(\w\w):(?:@(\w+)@)?(.*)$/.exec(l); return { q: m[1], real: m[2] || "", t: m[3] }; });
   const huella = s => { let a = 0x811c9dc5, b = 0x1b873593; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 16777619); b = Math.imul(b ^ c, 2246822507) ^ (b >>> 13); } return (a >>> 0).toString(36) + (b >>> 0).toString(36); };
@@ -166,6 +172,7 @@
   for (const a of OBRA) { const N = NARRA[a.id] || { g: [] }; a.ini = N.ini; a.fin = N.fin; a.e = a.e.map(([id, d, o], i) => { let x = CANTES.find(z => z.id === id);
     // "@dibujo" = una escena con ese dibujo y las voces del propio diálogo, sin tener que darla de alta en CANTES
     if (id[0] === "@") { const p = id.slice(1), b = CANTES.find(z => z.p === p) || {}, Q = [...new Set(d.split("|").map(l => l.slice(0, 2)))]; while (Q.length < (b.q || []).length) Q.push("*"); x = { id: a.id + "_" + p, p, c: Q[0], q: Q, fx: b.fx || FX[p] || [], t: b.t }; }
+    const otro = (OTRO[a.id] || {})[i]; if (otro) x = { ...x, p: otro, fx: FX6, q: id[0] === "@" ? [...new Set(d.split("|").map(l => l.slice(0, 2)))] : x.q };
     const f = d.split("|").map(l => { const m = /^(\w\w)#(\w+)$/.exec(l); if (!m) return l; if (!TEXTOS[l]) throw new Error("falta el texto de " + l); return `${m[1]}:@real_${m[2]}@${TEXTOS[l]}`; }).join("|"); return { ...x, ...o, f: [f], num: null, acto: a, i, g: N.g[i] || "", nar: [N.g[i], i ? "" : N.ini, i ? "" : N.fin].filter(Boolean) }; }); }
   if (typeof module !== "undefined") { module.exports = { CANTES, OBRA, CANTA, VOCES, trozos, clave, dialogos }; return; }
 
@@ -230,7 +237,18 @@
   const muestra = id => cante(libre((CANTES.find(z => z.id === id) || {}).c), id).then(r => r === true);
   // Un acto entero, para verlo en «Vídeos» (no cuenta para la partida)
   async function verActo(id) { const a = OBRA.find(z => z.id === id), E = a.e.filter(puedeEsta), i = OBRA.indexOf(a); if (!E.length || !await teatro("telon", a, ["ACTO " + ROM[i], a.n])) return false; for (let j = 0; j < E.length; j++) { if (await escena(E[j], libre(E[j].c), null, null, [i, a.n, j + 1, E.length]) !== true) return false; await new Promise(r => setTimeout(r, 60)); } return teatro("saludo", a, ["FIN DEL ACTO " + ROM[i]]); }
+  // Un trozo de la historia de la noche (relato.js) dibujado sobre el tablero (cantes5.js). L = [{q, t, k}]. Devuelve true si lo ha contado, y false si no se puede dibujar
+  const FXM = "papel sueno pop lupa freir frenazo telefono tictac aplausos ding fuegos tapon corcho impresora clic chut remolino alud grifo golpe latido telon".split(" ");
+  const misterioOk = id => !!(raiz.Cantes && Cantes.misterios && Cantes.misterios[id]) && !(raiz.PANAS && PANAS.on) && (typeof RI !== "function" || RI().fx === 2);
+  async function misterio(id, seg, L, sub, titulo) {
+    if (!misterioOk(id) || !L.length) return false; const nc = cortes, suena = [], quien = L.map(l => l.q), caras = [...new Set(quien)].map(q => (hablaCara(q) || {}).u || ""), h = raiz.Cantes.h, dichas = new Set(); let k = null;
+    for (const l of L) { const a = new Audio(); a.preload = "auto"; a.src = `audio/${l.q}/${l.k}.mp3`; }
+    const di = async i => { const l = L[i]; if (!l || dichas.has(i) || cortes !== nc) return; dichas.add(i); if (k) h.rotulo(k, NOM_VOZ[l.q] || "", l.t); await say(l.t, l.k, l.q); if (k) h.rotulo(k); if (cortes === nc) await new Promise(r => setTimeout(r, 120)); };
+    try { await raiz.Cantes.corre("misterio", { n: 1, id, seg, quien, caras, t: [sub, titulo], tope: 60000, son: sonido(FXM, suena), antes: q => k = q, dice: di }); } finally { apaga(suena); }
+    k = null; for (let i = 0; i < L.length && cortes === nc; i++) await di(i);   // si el dibujo falla a medias, la historia se cuenta igual
+    ultima = ""; return cortes === nc || "cortado";
+  }
   // Segundos entre bola y bola: con la obra en marcha, casi nada (el tiempo de Ajustes, 12 s, se queda en medio segundo; si lo suben, sube en proporción)
   const pausa = () => puede() && typeof RI === "function" && RI().fx === 2 ? S.interval / 24 : 99;
-  raiz.NOCHE = { pausa, CANTES, OBRA, tocaCante, cante, muestra, acto: verActo, sigue, enObra, estado: () => O, corta: () => { cortes++; if (raiz.Cantes && !(raiz.PANAS && PANAS.on)) raiz.Cantes.corta(); } };
+  raiz.NOCHE = { pausa, misterio, CANTES, OBRA, tocaCante, cante, muestra, acto: verActo, sigue, enObra, estado: () => O, corta: () => { cortes++; if (raiz.Cantes && !(raiz.PANAS && PANAS.on)) raiz.Cantes.corta(); } };
 })(typeof window !== "undefined" ? window : globalThis);

@@ -24,13 +24,28 @@ const Relato = (() => {
     requestAnimationFrame(() => d.style.transform = "translate(-50%,0)"); clearTimeout(cartel.t); cartel.t = setTimeout(() => d.style.transform = "translate(-50%,-160%)", 6500);
   }
 
+  // Cuenta un trozo: dibujado sobre el tablero si se puede y, si no, con el cartel de arriba y las voces
+  const VENTANA = ".mc-ov,.mc-win,.mc-pod,.mc-cam,#cantoOv", tapado = () => !!document.querySelector(VENTANA);
+  async function cuenta(seg, L, sub) {
+    const t = T(), premio = seg === "lin" || seg === "fin";
+    for (let i = 0; premio && fuera && tapado() && i < 160; i++) await wait2(250);   // que no tape la ventana de los premios
+    if (premio && !fuera) return true;                                               // ya siguen jugando
+    if (window.NOCHE && NOCHE.misterio && !(premio && tapado()) && await NOCHE.misterio(st.id, seg, L, sub, t.n)) return true;
+    if (sub) cartel(t.n, sub); return dice(L);
+  }
+  // Para «Vídeos»: una historia entera, sin tocar la de la partida
+  async function muestra(id) {
+    const t = RL_TRAMAS[id], P = [[t.inicio, "ini", "LA HISTORIA DE HOY"], ...t.caps.map((c, i) => [c, "c" + i, "CAPÍTULO " + (i + 1)]), [t.linea, "lin", "¡LÍNEA!"], [t.final, "fin", "DESENLACE"]];
+    for (const [s, k, sub] of P) { const L = dial(s, id + "_" + k); if (L && await NOCHE.misterio(id, k, L, sub, t.n) !== true) return false; } return true;
+  }
+
   function nueva() {
     const L = Object.keys(RL_TRAMAS).filter(id => { const t = RL_TRAMAS[id]; return dial(t.inicio, "x") && dial(t.final, "x") && t.caps.filter(c => dial(c, "x")).length >= 5; });
     st = { id: activo() ? Reparto.elige(L, k => "trama/" + k) : null, cap: 0, num: 0, pel: [], h: {}, ult: 0, bingo: false, fin: false }; guarda();
   }
   async function inicio() {
     nueva(); const t = T(); if (!t) return false;
-    cartel(t.n, "LA HISTORIA DE HOY"); await dice(dial(t.inicio, st.id + "_ini")); return true;
+    await cuenta("ini", dial(t.inicio, st.id + "_ini"), "LA HISTORIA DE HOY"); return true;
   }
   function marca(k, c) { st.h[k] = 1; st.ult = c; guarda(); }
 
@@ -42,11 +57,11 @@ const Relato = (() => {
     if (t && !st.bingo) {
       while (st.cap < t.caps.length && !dial(t.caps[st.cap], "x")) st.cap++;
       if (st.cap < t.caps.length && c >= CAPS[st.cap] && c - st.ult >= 2) {
-        const i = st.cap++; st.num++; marca("c" + i, c); cartel(t.n, "CAPÍTULO " + st.num); return dice(dial(t.caps[i], st.id + "_c" + i));
+        const i = st.cap++; st.num++; marca("c" + i, c); return cuenta("c" + i, dial(t.caps[i], st.id + "_c" + i), "CAPÍTULO " + st.num);
       }
       if (c >= RESUMEN && !st.h.res && st.pel.length > 6 && c - st.ult >= 2) {      // resumen: la trama y dos de las películas que han salido
         const r = dial(t.resumen, st.id + "_res"), vistas = st.pel.filter(p => c - p[1] > 3).map(p => recuerdo(p[0])).filter(Boolean);
-        marca("res", c); if (r) { const a = vistas.length ? elige(vistas) : [], b = vistas.filter(v => v !== a && (!a[0] || v[0].q !== a[0].q)); cartel(t.n, "RESUMEN DE LO QUE VA DE NOCHE"); return dice([...r, ...a, ...(b.length ? elige(b) : [])]); }
+        marca("res", c); if (r) { const a = vistas.length ? elige(vistas) : [], b = vistas.filter(v => v !== a && (!a[0] || v[0].q !== a[0].q)); return cuenta("res", [...r, ...a, ...(b.length ? elige(b) : [])], "RESUMEN DE LO QUE VA DE NOCHE"); }
       }
       const cat = catDe(esc), p = cat && !st.h["p" + cat] && dial(t.pasa[cat], st.id + "_p_" + cat);
       if (p && c - st.ult >= 2 && Math.random() < 0.6 * Math.min(1, k + .2)) { marca("p" + cat, c); return dice(p); }   // la historia pasa por esa película
@@ -76,11 +91,11 @@ const Relato = (() => {
   // Tras cantar línea o bingo (o al acabarse las bolas)
   async function canto(k) {
     const t = activo() && T(); if (!t || st.fin) return false; fuera = true;
-    if (k === "linea") { if (st.h.linea || st.bingo) { fuera = false; return false; } st.h.linea = 1; guarda(); const L = dial(t.linea, st.id + "_lin"); if (L) await dice(L); }
-    else { st.bingo = true; guarda(); await wait2(500); cartel(t.n, "DESENLACE"); await dice(dial(t.final, st.id + "_fin")); st.fin = true; guarda(); }
+    if (k === "linea") { if (st.h.linea || st.bingo) { fuera = false; return false; } st.h.linea = 1; guarda(); const L = dial(t.linea, st.id + "_lin"); if (L) await cuenta("lin", L, "¡LÍNEA!"); }
+    else { st.bingo = true; guarda(); await wait2(500); await cuenta("fin", dial(t.final, st.id + "_fin"), "DESENLACE"); st.fin = true; guarda(); }
     fuera = false; return true;
   }
   // Se sigue jugando mientras aún se contaba algo de la línea o el bingo: se corta
   function calla() { if (fuera) { fuera = false; stopVoice(); } }
-  return { inicio, bola, tras, canto, calla, activo, nueva, titulo: () => (T() || {}).n || "", estado: () => st };
+  return { inicio, bola, tras, canto, calla, activo, nueva, muestra, titulo: () => (T() || {}).n || "", estado: () => st };
 })();
