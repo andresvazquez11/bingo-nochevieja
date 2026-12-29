@@ -104,11 +104,12 @@ table.mc-card{border-collapse:collapse;margin:10px auto}
 `; document.head.appendChild(st);
 
   /* ---------- ¿Quién ganó? ---------- */
-  let abierto=null;
-  function cerrar(){ if(abierto){ abierto.remove(); abierto=null; } }
+  let abierto=null, veredicto=null;
+  function cerrar(){ if(abierto){ abierto.remove(); abierto=null; } const f=veredicto; veredicto=null; if(f) f(true); }
+  // Se resuelve al cerrar la ventana: false = «Nadie / no cuenta» (el canto no valía), true = lo demás
   function premiar(kind,nombreDado){
     const etiqueta=kind==="bingo"?"BINGO":"LÍNEA", pts=kind==="bingo"?D.pb:D.pl;
-    if(nombreDado){ const k=norm(String(nombreDado).replace(/\(.*$/,"")); const hit=jugadores().find(n=>norm(n)===k); return otorgar(kind,hit||String(nombreDado).replace(/\s*\(cartón.*$/,"").trim()); }
+    if(nombreDado){ const k=norm(String(nombreDado).replace(/\(.*$/,"")); const hit=jugadores().find(n=>norm(n)===k); otorgar(kind,hit||String(nombreDado).replace(/\s*\(cartón.*$/,"").trim()); return Promise.resolve(true); }
     cerrar();
     const ov=document.createElement("div"); ov.className="mc-ov"; abierto=ov;
     const picks=jugadores().map(n=>`<button class="mc-pick" data-n="${esc(n)}">${avatar(n)}<span>${esc(n)}</span></button>`).join("");
@@ -118,9 +119,10 @@ table.mc-card{border-collapse:collapse;margin:10px auto}
     document.body.appendChild(ov);
     ov.onclick=e=>{ const b=e.target.closest("button"); if(!b) { if(e.target===ov) cerrar(); return; }
       if(b.dataset.n){ cerrar(); otorgar(kind,b.dataset.n); }
-      else if(b.dataset.a==="nadie") cerrar();
+      else if(b.dataset.a==="nadie"){ const f=veredicto; veredicto=null; cerrar(); if(f) f(false); }
       else if(b.dataset.a==="otro"){ const v=$("mcOtro").value.trim(); if(v){ cerrar(); otorgar(kind,v); } } };
     ov.querySelector("#mcOtro").onkeydown=e=>{ if(e.key==="Enter"){ const v=e.target.value.trim(); if(v){ cerrar(); otorgar(kind,v); } } };
+    return new Promise(r=>veredicto=r);
   }
   function otorgar(kind,nombre){
     const antes=puesto(nombre), cuentaYa=enCurso();

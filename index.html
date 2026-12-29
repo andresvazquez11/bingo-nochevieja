@@ -87,6 +87,7 @@
 @keyframes bnIn{from{transform:translateX(-50%) scale(.3);opacity:0}}
 </style>
 <link rel="stylesheet" href="gala.css?v=20261210h">
+<script src="pausa.js?v=20261229k"></script>
 <script>(function(){var q=(location.search.match(/[?&]estilo=(gala|fiesta)/)||[])[1],e;try{if(q)localStorage.setItem("estilo",q);e=localStorage.getItem("estilo")}catch(x){}e=q||e||"fiesta";window.ESTILO=e;document.documentElement.setAttribute("data-estilo",e);if(e==="fiesta")document.write('<link rel="stylesheet" href="fiesta.css?v=2">');document.write('<link rel="stylesheet" href="noche.css?v=3">');window.cambiarEstilo=function(){try{localStorage.setItem("estilo",e==="fiesta"?"gala":"fiesta")}catch(x){}var u=location.pathname+location.search.replace(/[?&]estilo=[a-z]*/,"");location.href=u}})()</script>
 <link rel="preload" href="fonts/Cinzel.woff2" as="font" type="font/woff2" crossorigin>
 </head>
@@ -116,7 +117,7 @@
       <div class="say" id="say"></div>
       <canvas id="hist" class="hist"></canvas>
       <div class="btns">
-        <button class="big" id="btnStart">▶ Empezar</button>
+        <div class="tres"><button class="sec mini" id="btnAtras" title="Ver otra vez lo último que ha salido (flecha izquierda); si se pulsa más, va más atrás" disabled>⏪<small>Atrás</small></button><button class="big" id="btnStart">▶ Empezar</button><button class="sec mini" id="btnVuelve" title="Volver a la partida donde estaba (flecha derecha)" disabled>⏩<small>Volver</small></button></div>
         <div class="par"><button class="sec big" id="btnNext" title="Siguiente bola">Siguiente</button>
         <button class="sec big" id="btnGrano" title="Corta lo que esté sonando, canta el número y sigue (tecla S)" disabled>⏭ Al grano</button></div>
       </div>
@@ -275,6 +276,7 @@
         <input type="range" id="fxMs" min="5500" max="14000" step="500" value="7000">
         <button class="sec" id="btnFx">🎆 Probar animación</button>
         <div class="row">📺 Publicidad y memes: <select id="publiSel"></select> <button class="sec" id="btnPubliTest">▶ Probar</button> <label><input type="checkbox" id="memesOn" checked> 😂 Memes durante la partida</label> <span class="note">La casilla quita solo los memes; el botón «📺 Publi» de arriba quita los memes y los anuncios.</span></div>
+        <label><input type="checkbox" id="introOn" checked> 🎬 Presentación al empezar la primera partida de la noche</label>
         <label><input type="checkbox" id="histOn" checked> 🎬 La bola grande cuenta una historia distinta cada vez</label>
         <button class="sec" id="btnHist">🎬 Ver la siguiente historia</button> <span class="note" id="histNom"></span>
       </div>
@@ -331,10 +333,10 @@
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="qrcode.js"></script>
-<script src="datos.js?v=20261222h"></script>
+<script src="datos.js?v=20261229g"></script>
 <script src="relato-guion.js?v=20261223b"></script>
 <script>if(location.protocol==="http:")document.write('<script src="panas-guion.js?v=20261224e"><\/script><script src="panas-fotos.js?t='+Date.now()+'"><\/script><script src="panas-audios.js?t='+Date.now()+'"><\/script>')</script>
-<script src="panas.js?v=20261228a"></script>
+<script src="panas.js?v=20261229g"></script>
 <script src="invitados/lista.js"></script>
 <script src="invitados.js?v=20261228b"></script>
 <script src="bolillero.js?v=20261222a"></script>
@@ -342,22 +344,23 @@
 <script src="bolahistorias.js?v=20261223a"></script>
 <script src="efectos.js?v=20261228a"></script>
 <script src="memesfx.js?v=20261222d"></script>
-<script src="publi.js?v=20261229a"></script>
+<script src="publi.js?v=20261229j"></script>
 <script src="paseos.js?v=20261224e"></script>
 <script src="cantes.js?v=20261228d"></script>
-<script src="cantes2.js?v=20261224e"></script>
+<script src="cantes2.js?v=20261229g"></script>
 <script src="cantes3.js?v=20261228b"></script>
-<script src="cantes4.js?v=20261228d"></script>
+<script src="cantes4.js?v=20261229g"></script>
 <script src="cantes5.js?v=20261228k"></script>
 <script src="cantes6.js?v=20261228l"></script>
-<script src="noche-audios.js?v=20261228k"></script>
-<script src="noche.js?v=20261229c"></script>
-<script src="marcador.js?v=20261212a"></script>
+<script src="noche-audios.js?v=20261229j"></script>
+<script src="noche.js?v=20261229k"></script>
+<script src="intro.js?v=20261229k"></script>
+<script src="marcador.js?v=20261229j"></script>
 <script src="musica-local.js?v=20261212a"></script>
 <script src="fotos/lista.js"></script>
 <script src="fotos/caras.js"></script>
 <script>window.CARAS_ALL=(window.CARAS||[]).slice(); window.PANAS&&(PANAS.on)&&PANAS.antes();</script>
-<script src="fotos.js?v=20261228c"></script>
+<script src="fotos.js?v=20261229g"></script>
 <script>
 "use strict";
 /* ============ ESTADO ============ */
@@ -370,7 +373,7 @@ let S={
   bromasOn:store.get("bromasOn",true), chistesOn:store.get("chistesOn",false), relOn:store.get("relOn",true), fotoBud:store.get("fotoBud",8), caraPct:store.get("caraPct",25), tema:store.get("tema","auto"), fotoOn:store.get("fotoOn",true), fotoPuzzle:store.get("fotoPuzzle",true),
   fxOn:store.get("fxOn",true), cineOn:store.get("cineOn",true), cineEsc:store.get("cineEsc","auto"), cineMus:store.get("cineMus",true), fxMs:store.get("fxMs2",7000),
   useAudio:store.get("useAudio",true), players:store.get("players",""),
-  voiceAr:store.get("voiceAr",""), voiceAn:store.get("voiceAn",""), marilo:store.get("marilo",true), marP:store.get("marP",22), invOn:store.get("invOn",true), bedOn:store.get("bedOn",true), sfxOn:store.get("sfxOn",true), bedVol:store.get("bedVol",40), cantaInv:store.get("cantaInv",true), cantP:store.get("cantP",40), invP:store.get("invP",25), histOn:store.get("histOn",true), recOn:store.get("recOn",true), recP:store.get("recP",15), peques:store.get("peques",false)
+  voiceAr:store.get("voiceAr",""), voiceAn:store.get("voiceAn",""), marilo:store.get("marilo",true), marP:store.get("marP",22), invOn:store.get("invOn",true), bedOn:store.get("bedOn",true), introOn:store.get("introOn",true), sfxOn:store.get("sfxOn",true), bedVol:store.get("bedVol",40), cantaInv:store.get("cantaInv",true), cantP:store.get("cantP",40), invP:store.get("invP",25), histOn:store.get("histOn",true), recOn:store.get("recOn",true), recP:store.get("recP",15), peques:store.get("peques",false)
 };
 /* Ritmo de la partida: la barra de la pantalla principal. No cambia ningún ajuste guardado: solo quita cosas mientras está subida y, al bajarla, vuelve todo.
    p = pausa máxima entre bolas (s) · k = cuánto se habla de más (1 = lo configurado) · publi/foto = si salen · fx = 2 entera, 1 corta, 0 sin animación */
@@ -457,6 +460,8 @@ function diceAudio(acc,text,key,res,ya){
     } else { vozIni(acc); tts(text,acc).then(()=>{vozFin();res()}); }
 }
 function avisoVoz(k,t){ try{ const d=document.createElement("div"); d.style.cssText="position:fixed;left:10px;bottom:10px;z-index:99999;background:#7a1020;color:#fff;border:2px solid #ffb3b3;border-radius:10px;padding:8px 12px;font:600 14px system-ui;max-width:60vw;box-shadow:0 4px 18px #000a"; d.textContent="⚠️ Voz del sistema ("+k+"): "+String(t).slice(0,90); document.body.appendChild(d); setTimeout(()=>d.remove(),9000); }catch(e){} }
+// Corta solo lo que se ve y se oye, sin parar la bola que está en marcha (saltar la presentación o el fin de fiesta)
+function cortaSuave(){ if(sayPend){ sayPend.cut=true; sayPend=null; } stopVoice(); }
 function stopVoice(){ mudo=false; try{speechSynthesis.cancel()}catch(e){} if(curAudio){ const c=curAudio; c._x=1; vRel(c); curAudio=null; } vozN=0; window.FX_VOZ=false; hablaOff(); if(window.Publi) Publi.corta(); if(window.Fotos) Fotos.grandeCierra(); if(window.PANAS) PANAS.corta(); if(window.NOCHE) NOCHE.corta(); cortaVoz(); }
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 // Acento efectivo: en modo «Mezcla» cada bola (y su charla) sale con uno de los dos, variando sin repetir más de 2 seguidas.
@@ -494,7 +499,7 @@ function vozIni(acc){ vozN++; window.FX_VOZ=true; hablaOn(acc); }
 function vozFin(){ vozN=Math.max(0,vozN-1); if(!vozN){ window.FX_VOZ=false; hablaOff(); } }
 const Bed={els:null,i:0,vol:0};
 function bedTick(){
-  const want=S.bedOn&&(running||busy)&&!document.hidden&&S.bedVol>0;
+  const want=S.bedOn&&(running||busy||window.DESCANSO)&&!document.hidden&&S.bedVol>0;
   const tgt=want&&!window.PUBLI_ON&&!window.PASEO_MUS?S.bedVol/100*(vozN>0?0.4:(window.FX_MUSON?0.25:1)):0;
   Bed.vol+=(tgt-Bed.vol)*0.12;
   if(Bed.vol>0.004){
@@ -572,7 +577,7 @@ let EN=null, granoP=null, granoOn=false;   // EN = la bola en marcha
 function cantaSolo(n){ const c=cantorElige(n); return c?say(c.t,c.k,c.a):say(ballText(A(),n),"n"+n); }
 function alGrano(){
   if(granoOn||document.querySelector("#cantoOv,.mc-ov,.mc-win,.mc-pod,.mc-cam,#pnSel")) return;   // con la línea, el bingo o los premios en pantalla no hace nada
-  if(!busy||!EN){ if(sayPend||(window.Publi&&Publi.activo())) stopVoice(); cancelWait(); return; }
+  if(!busy||!EN){ if(sayPend||Relato.contando()||(window.Publi&&Publi.activo())) stopVoice(); cancelWait(); return; }
   const e=EN, n=e.n, hecha=S.called.includes(n), aMedias=hecha&&!!sayPend&&lastSay.toLowerCase().includes(words(n).toLowerCase());   // se estaba diciendo el número: se repite entero
   if(!hecha&&!e.ini&&enAnim&&window.NOCHE) NOCHE.salta();
   const t=++turno; let fin; granoOn=true; granoP=new Promise(r=>fin=r);
@@ -583,16 +588,19 @@ function alGrano(){
     const di=!hecha||aMedias?cantaSolo(n):null; mudo=true;
     await Promise.race([Promise.all([di,wait2(800)]),cp.then(()=>0)]);
     const mio=()=>t===turno&&cp===corteP; granoOn=false; if(mio()) mudo=false;
-    if(mio()&&S.called.length>=90&&!e.fin){ e.fin=true; running=false; await Promise.race([Relato.canto("fin").then(()=>sayPool("end")),cp]); }
+    if(mio()&&S.called.length>=90&&!e.fin){ e.fin=true; running=false; await Promise.race([Relato.canto("fin").then(()=>finFiesta(true)).then(()=>sayPool("end")),cp]); }
     if(t===turno){ vozN=0; window.FX_VOZ=false; hablaOff(); busy=false; render(); }
   })().catch(x=>{ console.warn("al grano",x); granoOn=mudo=false; if(t===turno) busy=false; }).finally(()=>{ granoP=null; fin(); });
 }
+const nomPeli=id=>{ const o=[...$("cineEsc").options].find(x=>x.value===id); return o?o.textContent:"Película"; };
+// Repite una película entera con su número (rever.js)
+async function reverPeli(n,id){ const e=window.FX_CINE_ESC, cp=corteP; window.FX_CINE_ESC=id; let p; try{ p=fxShow(n,A(),S.fxMs); }finally{ window.FX_CINE_ESC=e; } await Promise.race([p,cp]); if(cp!==corteP) return true; await cantaSolo(n); while(cp===corteP&&window.fxVisible&&(fxVisible()&&$("fx").classList.contains("vis"))) await wait2(150); return true; }
 async function sacaBola(){
   const t=++turno; busy=true; pickAcc(); render();
   const rest=[]; for(let n=1;n<=90;n++) if(!S.called.includes(n)) rest.push(n);
   const n=pick(rest);
   const first=S.called.length===0, yo=EN={n,ini:first,fin:false};
-  if(first){ if(window.Publi){ Publi.nueva(); await Publi.momento("inicio"); if(!busy||t!==turno) return; } if(!await Relato.inicio()) await sayPool("start"); if(!busy||t!==turno) return; yo.ini=false; }
+  if(first){ if(window.INTRO){ await INTRO.auto(); if(!busy||t!==turno) return; } if(window.Publi){ Publi.nueva(); await Publi.momento("inicio"); if(!busy||t!==turno) return; } if(!await Relato.inicio()) await sayPool("start"); if(!busy||t!==turno) return; yo.ini=false; }
   // Con animación: gira el bombo y la bola aparece; el número se anota y se canta justo en ese momento.
   const ev=RI().foto?planBall():null;
   window.__fxEsc="";
@@ -602,7 +610,8 @@ async function sacaBola(){
   if(!cantada&&S.fxOn&&RI().fx){ enAnim=true; try{ await fxShow(n,A(),S.fxMs,RI().fx===1?{quick:true}:undefined); }finally{ enAnim=false; } if(t!==turno) return; }
   window.FX_FAV_PROB=0; const esc=window.__fxEsc||"";   // película que ha salido con esta bola
   if(cantada) render(); else { S.called.push(n); render(true); segMarca(); }
-  if(ev==="pol") popPhoto();
+  if(esc&&!cantada&&window.REVER) REVER.apunta(nomPeli(esc),()=>reverPeli(n,esc));
+  if(ev==="pol"||(ev==="fav"&&cantada)) popPhoto(cantada);   // si a la foto favorita le toca una bola cantada, sale como polaroid (antes se perdía)
   const cant=cantorElige(n);
   if(!cantada) await (cant?say(cant.t,cant.k,cant.a):say(ballText(A(),n),"n"+n));
   const c=S.called.length, p=P[A()];
@@ -629,7 +638,7 @@ async function sacaBola(){
     else await sayPool("chat");
   }
   }
-  if(S.called.length>=90){ running=false; yo.fin=true; await Relato.canto("fin"); await sayPool("end"); }
+  if(S.called.length>=90){ running=false; yo.fin=true; await Relato.canto("fin"); await finFiesta(true); await sayPool("end"); }
   vozN=0; window.FX_VOZ=false; hablaOff();   // acabó el turno: la cara del que hablaba se quita siempre
   if(busy&&t===turno&&RI().foto&&marcoOn()&&Fotos.marcoRecien(S.called.length)){ await wait2(acto?0:500); await Fotos.grande(Fotos.marcoEstado(S.called.length),acto?3000:5000); }   // foto completa: se ve entera unos segundos
   if(!acto&&window.Publi&&RI().publi&&busy&&t===turno&&S.called.length<90){ try{ await Publi.tick(S.called.length,ent); if(busy&&t===turno) await Relato.tras(Publi.ultimo()); }catch(e){} }
@@ -826,7 +835,7 @@ function wait(ms){ return new Promise(r=>{ waitResolve=r; waitTimer=setTimeout((
 function cancelWait(){ if(waitTimer){clearTimeout(waitTimer);waitTimer=null} if(waitResolve){waitResolve();waitResolve=null} }
 
 async function startLoop(){
-  if(running) return; Relato.calla();
+  if(running) return; if(window.REVER) REVER.fuera(false); Relato.calla();
   if(window.Publi&&Publi.activo()) stopVoice();
   const larga=window.Publi&&Publi.sigue();
   running=true; const tok=++loopTok; render();
@@ -840,6 +849,7 @@ async function startLoop(){
   if(tok===loopTok){ running=false; render(); }
 }
 async function pauseLoop(){
+  if(window.REVER) REVER.fuera(false);
   running=false; loopTok++; segT=0; cancelWait(); render();
   try{wake?.release()}catch(e){}
 }
@@ -860,10 +870,16 @@ $("btnGrano").onclick=()=>{ $("btnGrano").blur(); alGrano(); };
 document.addEventListener("keydown",e=>{ if((e.key==="s"||e.key==="S")&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)&&!document.body.classList.contains("aj")) alGrano(); });
 $("btnUndo").onclick=()=>{ if(!S.called.length||enAnim)return; if(!confirm("¿Anular la última bola ("+S.called[S.called.length-1]+")?"))return; const r=running; if(r) pauseLoop(); stopVoice(); const fuera=S.called.pop(); busy=false; render(); if(window.Publi) Publi.momento("anular",false,fuera).then(()=>{ if(r&&!running&&!busy) startLoop(); }); else if(r) startLoop(); };
 // Tras cantar línea o bingo: la felicitación, Mariló y el meme del brindis (o, si ya salió en esta partida, un recorte)
-function trasCanto(k,espera){ const t0=Date.now(); if(window.Publi) Publi.marca(k);
-  sayPool(k).then(()=>mariloLB(k)).then(()=>Relato.canto(k)).then(async()=>{ while(Date.now()-t0<(espera||0)) await wait2(300); if(running||busy||sayPend) return; if(!(window.Publi&&await Publi.momento(k))) await recorteLB(); }); }
-$("btnLinea").onclick=async()=>{ await pauseLoop(); stopVoice(); pickAcc(); trasCanto("linea"); confetti(80); broadcastEvent("linea"); const a=rainTake(false); if(a) Fotos.rain(a,5500); if(window.Marcador) setTimeout(()=>Marcador.premiar("linea"),900); };
-$("btnBingo").onclick=async()=>{ await pauseLoop(); stopVoice(); pickAcc(); trasCanto("bingo",photosReady()&&S.fotoOn?10800:0); confetti(300); broadcastEvent("bingo"); if(photosReady()&&S.fotoOn){ const a=rainTake(true); if(a) Fotos.rain(a,8500); Fotos.marcoDestapa(true); pintaMarco(); broadcast(); } if(window.Marcador) setTimeout(()=>Marcador.premiar("bingo"),900); };
+// Espera a que se diga quién ha ganado: si es «Nadie / no cuenta», ni se resuelve la historia ni hay fin de fiesta, y se sigue jugando
+function trasCanto(k,espera,nombre){ const t0=Date.now(), vale=new Promise(r=>setTimeout(()=>r(window.Marcador?Marcador.premiar(k,nombre):true),900));
+  sayPool(k).then(()=>mariloLB(k)).then(()=>vale).then(async si=>{
+    if(!si){ if(k==="bingo"&&window.Fotos){ Fotos.marcoDestapa(false); pintaMarco(); broadcast(); } if(!running&&!busy&&window.Publi) await Publi.momento("noes"); return; }
+    if(window.Publi) Publi.marca(k); if(running||busy) return; await Relato.canto(k); if(k==="bingo"){ await finFiesta(); if(document.getElementById("otraOv")) return; }
+    while(Date.now()-t0<(espera||0)) await wait2(300); if(running||busy||sayPend) return; if(!(window.Publi&&await Publi.momento(k))) await recorteLB(); }); }
+// Remate corto (noche.js) y los dos botones, «¡Echamos otro!» y «Descansamos un rato» (intro.js): tras el bingo y la solución del misterio, o al acabarse las bolas
+async function finFiesta(ya){ if(!window.NOCHE||!NOCHE.fiesta||(window.PANAS&&PANAS.on)||!S.called.length||(!ya&&(running||busy))||(window.REVER&&REVER.viendo())) return; await Relato.tras2(async()=>{ await (window.INTRO?INTRO.conSalto(()=>NOCHE.remate()):NOCHE.remate()); if(Relato.contando()&&window.INTRO) INTRO.otra(nuevaPartida); }); }
+$("btnLinea").onclick=async()=>{ await pauseLoop(); stopVoice(); pickAcc(); trasCanto("linea"); confetti(80); broadcastEvent("linea"); const a=rainTake(false); if(a) Fotos.rain(a,5500); };
+$("btnBingo").onclick=async()=>{ await pauseLoop(); stopVoice(); pickAcc(); trasCanto("bingo",photosReady()&&S.fotoOn?10800:0); confetti(300); broadcastEvent("bingo"); if(photosReady()&&S.fotoOn){ const a=rainTake(true); if(a) Fotos.rain(a,8500); Fotos.marcoDestapa(true); pintaMarco(); broadcast(); } };
 // panel de ajustes: se abre a la derecha; Esc o tocar fuera lo cierra
 function abreAjustes(si,k){ document.body.classList.toggle("aj",si); $("btnAjustes").setAttribute("aria-expanded",si); if(si){ $("ajustes").focus({preventScroll:true}); if(k){ const d=document.querySelector(`#ajustes details[data-k="${k}"]`); for(let p=d;p;p=p.parentElement&&p.parentElement.closest("details")) p.open=true; setTimeout(()=>d.scrollIntoView({block:"start",behavior:"smooth"}),60); } } else $("btnAjustes").focus({preventScroll:true}); }
 $("btnAjustes").onclick=()=>abreAjustes(!document.body.classList.contains("aj")); $("ajX").onclick=$("ajVelo").onclick=()=>abreAjustes(false); $("btnMoviles").onclick=()=>abreAjustes(true,"vivo");
@@ -879,7 +895,8 @@ $("btnTele").onclick=()=>{ if(TELE){ abreAjustes(false); TELE.abreAjuste(); retu
   if(!(de.requestFullscreen||de.webkitRequestFullscreen)) b.style.display="none";
   addEventListener("keydown",e=>{ if((e.key==="f"||e.key==="F")&&!/INPUT|TEXTAREA|SELECT/.test((e.target.tagName||""))&&!e.metaKey&&!e.ctrlKey) b.click(); });
 })();
-$("btnReset").onclick=async()=>{ if(!confirm("¿Empezar una partida nueva? Se borran las bolas.")) return; await pauseLoop(); stopVoice(); turno++; busy=false; S.called=[]; $("say").textContent=""; render(); newPuzzle(); planPartida(); };
+async function nuevaPartida(){ await pauseLoop(); stopVoice(); turno++; busy=false; S.called=[]; $("say").textContent=""; render(); newPuzzle(); planPartida(); }
+$("btnReset").onclick=()=>{ if(confirm("¿Empezar una partida nueva? Se borran las bolas.")) nuevaPartida(); };
 $("btnTest").onclick=()=>{ stopVoice(); say(ballText(A(),22),"n22"); };
 document.querySelectorAll("#accSel button").forEach(b=>b.onclick=()=>{ S.acc=b.dataset.acc; store.set("acc",S.acc); render(); });
 $("btnCheck").onclick=()=>{
@@ -903,6 +920,7 @@ $("cineOn").checked=S.cineOn; window.FX_CINE=S.cineOn; if(S.cineOn&&window.fxCin
 $("fxOn").checked=S.fxOn; $("fxOn").onchange=e=>{S.fxOn=e.target.checked;store.set("fxOn",S.fxOn)};
 $("fxMs").value=S.fxMs; $("fxVal").textContent=(S.fxMs/1000).toFixed(1);
 $("fxMs").oninput=e=>{S.fxMs=+e.target.value;store.set("fxMs2",S.fxMs);$("fxVal").textContent=(S.fxMs/1000).toFixed(1)};
+$("introOn").checked=S.introOn; $("introOn").onchange=e=>{S.introOn=e.target.checked;store.set("introOn",S.introOn)};
 $("histOn").checked=S.histOn; $("histOn").onchange=e=>{S.histOn=e.target.checked;store.set("histOn",S.histOn)};
 { let hi=0; $("btnHist").onclick=()=>{ const id=BolaHistorias.ids[hi%BolaHistorias.ids.length]; hi++; const b=$("ball"); b.textContent=1+Math.floor(Math.random()*90); setBC(b,+b.textContent); const nom=BolaHistorias.play(b,+b.textContent,id); $("histNom").textContent=`${hi}/${BolaHistorias.ids.length}: ${nom}`; }; }
 $("btnFx").onclick=()=>{ const specials=[13,22,31,90,11,7,20,69]; const n=Math.random()<0.5?pick(specials):1+Math.floor(Math.random()*90); fxShow(n,A(),S.fxMs); };
@@ -957,6 +975,7 @@ let cantoAbierto=null;
 function mostrarCanto(d){
   if(!d||(d.kind!=="linea"&&d.kind!=="bingo")) return;
   if(cantoAbierto) cantoAbierto.remove();
+  if(window.PAUSA) PAUSA.sigue();
   const nombre=String(d.name||"Alguien").slice(0,30)+(d.card>0?` (cartón ${d.card})`:""), esBingo=d.kind==="bingo", etiqueta=esBingo?"BINGO":"LÍNEA";
   const mine=[...new Set((d.mine||[]).map(Number).filter(n=>n>=1&&n<=90))], hit=mine.filter(n=>S.called.includes(n));
   const wasRunning=running; if(running) pauseLoop();
@@ -973,10 +992,9 @@ function mostrarCanto(d){
     ov.remove(); cantoAbierto=null;
     if(a==="ok"){
       stopVoice(); pickAcc();
-      if(esBingo){ trasCanto("bingo",photosReady()&&S.fotoOn?10800:0); confetti(300); if(photosReady()&&S.fotoOn){ const n=rainTake(true); if(n) Fotos.rain(n,8500); Fotos.marcoDestapa(true); pintaMarco(); broadcast(); } }
-      else { trasCanto("linea"); confetti(80); const n=rainTake(false); if(n) Fotos.rain(n,5500); }
+      if(esBingo){ trasCanto("bingo",photosReady()&&S.fotoOn?10800:0,d.name); confetti(300); if(photosReady()&&S.fotoOn){ const n=rainTake(true); if(n) Fotos.rain(n,8500); Fotos.marcoDestapa(true); pintaMarco(); broadcast(); } }
+      else { trasCanto("linea",0,d.name); confetti(80); const n=rainTake(false); if(n) Fotos.rain(n,5500); }
       broadcastEvent(d.kind,nombre);
-      if(window.Marcador) setTimeout(()=>Marcador.premiar(d.kind,d.name),900);
       bannerLocal(`${esBingo?"🎉 ¡BINGO de ":"👏 ¡LÍNEA de "}${nombre}!${esBingo?" 🎉":" 👏"}`);
     } else { stopVoice(); if(window.Publi) await Publi.momento("noes",false,nombre); if(wasRunning&&!running&&!cantoAbierto) startLoop(); }
   };
@@ -1156,9 +1174,9 @@ function mostrarPlan(){
   if(!plan) return; window.FX_MIX={cara:plan.cara*(S.caraPct/50)};
   const e=$("temaInfo"); if(e) e.textContent=`🎬 Tema de esta partida: ${TEMAS[plan.tema]} · fotos que aún pueden salir: ${plan.rest+plan.rain} (polaroids y favoritas en bolas concretas: ${(plan.sched||[]).length} pendientes)`;
 }
-// Reparte las fotos de la partida en bolas concretas, repartidas por igual (así las polaroids salen de verdad y no depende del azar)
+// Reparte las fotos de la partida en bolas concretas (hasta la 72: casi siempre hay bingo entre la 65 y la 80), repartidas por igual (así las polaroids salen de verdad y no depende del azar)
 function makeSched(n,from){
-  const a=Math.max(from+1,2), b=88, out=[]; if(n<=0||a>b) return out;
+  const a=Math.max(from+1,2), b=from>60?88:72, out=[]; if(n<=0||a>b) return out;
   const L=(b-a+1)/n;
   for(let i=0;i<n;i++) out.push(Math.min(b,Math.floor(a+i*L+Math.random()*L)));
   return [...new Set(out)];
@@ -1182,9 +1200,9 @@ function rainTake(bingo){
   const a=bingo?plan.rain:Math.max(1,Math.round(plan.rain/3));
   plan.rain-=a; store.set("plan",plan); mostrarPlan(); return a;
 }
-function popPhoto(){
+function popPhoto(obra){   // con la obra en marcha, abajo a la izquierda: ahí no tapa ni el tablero ni la escena siguiente
   const delay=S.fxOn?800:0, dur=S.fxOn?Math.max(3500,S.fxMs-1500-delay-300):5500;
-  setTimeout(()=>Fotos.pop({ms:dur,acc:A()}),delay);
+  setTimeout(()=>Fotos.pop({ms:dur,acc:A(),corner:obra?"bl":undefined}),delay);
 }
 $("fotoOn").checked=S.fotoOn; $("fotoPuzzle").checked=S.fotoPuzzle; $("fotoBud").value=S.fotoBud; $("fotoBudVal").textContent=S.fotoBud; $("tema").value=S.tema;
 $("fotoOn").onchange=e=>{S.fotoOn=e.target.checked;syncCaras();store.set("fotoOn",S.fotoOn);pintaMarco();broadcast()};
@@ -1290,8 +1308,9 @@ if(store.get("liveOn",false)) startLive(true);
 if(location.protocol==="http:") startLocal();
 </script>
 <script>window.PANAS&&PANAS.listo()</script>
-<script src="videos.js?v=20261228f"></script>
-<script src="relato.js?v=20261228f"></script>
+<script src="videos.js?v=20261229j"></script>
+<script src="rever.js?v=20261229g"></script>
+<script src="relato.js?v=20261229j"></script>
 <script>document.getElementById("btnEstilo").textContent="🎨 "+(window.ESTILO==="fiesta"?"Fiesta → Gala":"Gala → Fiesta")</script>
 </body>
 </html>

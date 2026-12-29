@@ -8,7 +8,7 @@
   const KEY = "bingo.publiOn";
   const ADS = [   // m = marca: nunca salen dos de la misma en una partida
     { id: "rueda", m: "r", f: "publi/anuncio_rueda.mp4?v=2", t: "Rueda: el coche chino" },
-    { id: "pull", m: "p", f: "publi/anuncio_pull.mp4?v=2", t: "Pull&Bear: rebajas" },
+    { id: "pull", m: "p", f: "publi/anuncio_pull.mp4?v=3", t: "Pull&Bear: rebajas" },
     { id: "avomix", m: "a", f: "publi/anuncio_avomix.mp4?v=2", t: "Avomix: duro como una piedra" },
     { id: "cna", m: "c", f: "publi/anuncio_cna.mp4?v=2", t: "Club Natación: cuatro mil malabares" },
     // 22-dic: mezclados con anuncios famosos
@@ -96,7 +96,7 @@
 
   let adCierra = null;   // quita el anuncio que se está viendo (solo lo usa «Nuestros vídeos»)
   function playAd(ad) {
-    ultimo = ad.id;
+    ultimo = ad.id; if (window.REVER) REVER.apunta(ad.t || "Un anuncio", () => playAd(ad));
     return new Promise(async res => {
       playing = true; duck(true); sinCara();
       const o = document.createElement("div"); o.id = "publiAd";
@@ -172,7 +172,9 @@
     return Promise.race([p, f(a).catch(e => { console.warn("meme", e); return false; })]).then(r => { if (act === a) act = null; return r; });
   }
   // frase: la dice alguien que esté jugando; va alternando entre las que hay (se recuerda de una partida a otra)
-  function eligeFrase(c, x) {
+  let cual = null;   // el meme en marcha: { n: qué vídeo, f: qué frase }; al repetirlo (rever.js) sale igual
+  function eligeFrase(c, x) { if (cual && cual.f) return cual.f; const f = otraFrase(c, x); if (cual) cual.f = f; return f; }
+  function otraFrase(c, x) {
     const L = x.f.map(([q, t], i) => ({ q, t, i })).filter(f => typeof vOn === "function" && vOn(f.q)); if (!L.length) return null;
     let G = {}; try { G = JSON.parse(localStorage.getItem("bingo.mmFrase") || "{}"); } catch (e) { }
     const f = L.find(f => f.i > (G[c] === undefined ? -1 : G[c])) || L[0]; G[c] = f.i; try { localStorage.setItem("bingo.mmFrase", JSON.stringify(G)); } catch (e) { }
@@ -191,10 +193,11 @@
     if (c === "noes" && !prueba && !hechos.peli && on && memesOn && !playing) { hechos.peli = 1; usados.delete(12); if (await momento("peli", false, nombre)) return true; }
     if (!prueba && (!on || !memesOn)) return false;
     const x = MEMEX[c]; if (!x || playing) return false;
-    const L = x.m.filter(n => prueba || !usados.has(n)).map(n => [n, memeN(n)]).filter(z => z[1]);
+    const L = x.m.filter(n => prueba && prueba.n !== undefined ? prueba.n === n : prueba || !usados.has(n)).map(n => [n, memeN(n)]).filter(z => z[1]);
     if (!x.m.length) { if (!window.MemesFX || (usados.has(c) && !prueba)) return false; L.push([c, null]); }   // efectos sin vídeo
     if (!L.length) return false;
     const [n, m] = x.s ? L[0] : L[rnd(0, L.length - 1)]; if (!prueba) { ultimo = c; usados.add(n); lastMeme = lastC; }
+    const este = cual = prueba && prueba.n !== undefined ? prueba : { n }; if (!prueba && window.REVER) REVER.apunta(x.t || (m && m.n) || "Un meme", () => momento(c, este, nombre));
     const fx = FX[c]; if (fx && window.MemesFX && (!m || !matchMedia("(prefers-reduced-motion: reduce)").matches)) return rutina(a => efecto(a, c, fx, m, nombre));
     if (c === "apagon") return rutina(a => apagon(a, m));
     return rutina(async a => {
@@ -236,6 +239,7 @@
   function suelto() {
     const k = Reparto.elige([...Object.keys(MEMEX).filter(k => MEMEX[k].s), ...FOTOS].filter(k => !usados.has(k)), k => "meme/" + (typeof k === "string" ? k : k.i));
     if (!k) return Promise.resolve(false); usados.add(k); ultimo = "foto"; lastMeme = lastC;
+    if (typeof k !== "string" && window.REVER) REVER.apunta("Foto con locución", () => rutina(() => playMeme(k)));
     return typeof k === "string" ? momento(k) : rutina(() => playMeme(k));
   }
 
@@ -277,12 +281,12 @@
       if (take.length < 3) order = order.concat(shuffle(ADS.map(a => a.id).filter(i => !order.includes(i) && !take.includes(i))).sort((a, b) => propio(b) - propio(a)));   // primero, los hechos para este grupo
     }
     try { localStorage.setItem("bingo.publiOrden", JSON.stringify(order)); } catch (e) { }
-    const at = [rnd(8, 22), rnd(34, 50), rnd(60, 80)];
+    const at = [rnd(8, 22), rnd(32, 46), rnd(54, 66)];
     plan = {}; take.forEach((id, i) => { plan[at[i]] = id; const a = ADS.find(z => z.id === id); if (a.pn) PANAS.archivo(a.f).catch(() => { }); });
   }
 
   // Momentos según cómo va la partida: [clave, a partir de qué bola, condición]. Tienen 12 bolas de margen por si coinciden con un anuncio, otro meme o un acto de la obra.
-  const CUANDO = () => [...fxEn.map((b, i) => ["fx" + i, b]), ["sinlinea", 30, () => finales === "nervios" && !cantado.linea && !cantado.bingo], ["mitad", 45, () => finales === "porfa"], ["porfa", 59, () => finales === "porfa" && !cantado.bingo], ["nervios", 71, () => finales === "nervios" && !cantado.bingo]];
+  const CUANDO = () => [...fxEn.map((b, i) => ["fx" + i, b]), ["sinlinea", 30, () => finales === "nervios" && !cantado.linea && !cantado.bingo], ["mitad", 45, () => finales === "porfa"], ["porfa", 59, () => finales === "porfa" && !cantado.bingo], ["nervios", 62, () => finales === "nervios" && !cantado.bingo]];
   let ultimo = null;   // qué ha salido en este turno (lo comenta la historia de la noche)
   // Entreactos de Nochevieja: un anuncio en la primera bola y un meme en la segunda. Ninguno se repite en la partida.
   let vistosAd = new Set(), marcaAd = "";

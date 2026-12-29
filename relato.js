@@ -96,6 +96,8 @@ const Relato = (() => {
     fuera = false; return true;
   }
   // Se sigue jugando mientras aún se contaba algo de la línea o el bingo: se corta
+  // Algo que se cuenta después del final (el fin de fiesta): espera a que se cierren los premios y se corta igual que la historia si se sigue jugando
+  async function tras2(f) { fuera = true; try { for (let i = 0; fuera && tapado() && i < 160; i++) await wait2(250); if (fuera) await f(); } finally { fuera = false; } }
   function calla() { if (fuera) { fuera = false; stopVoice(); } }
-  return { inicio, bola, tras, canto, calla, activo, nueva, muestra, titulo: () => (T() || {}).n || "", estado: () => st };
+  return { inicio, bola, tras, tras2, contando: () => fuera, canto, calla, activo, nueva, muestra, titulo: () => (T() || {}).n || "", estado: () => st };
 })();

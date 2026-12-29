@@ -19,6 +19,7 @@
     if (!P && window.NOCHE && window.Cantes) L.push({ t: "🎱 Cantan la bola", v: NOCHE.CANTES.map(x => ({ t: x.n, f: () => NOCHE.muestra(x.id) })) });
     if (!P && window.NOCHE && window.Cantes) L.unshift({ t: "🎭 La obra, acto por acto", v: NOCHE.OBRA.map(a => ({ t: a.n, f: () => NOCHE.acto(a.id) })) });
     if (!P && window.NOCHE && window.Cantes && Cantes.misterios && typeof Relato !== "undefined") L.splice(1, 0, { t: "🕵️ Los misterios de la noche, enteros", v: Object.keys(RL_TRAMAS).map(k => ({ t: RL_TRAMAS[k].n, f: () => Relato.muestra(k) })) });
+    if (!P && window.INTRO) L.unshift({ t: "🎬 Presentación", v: [{ t: "La presentación del bingo", f: () => INTRO.ver() }] });
     if (P) L.push({ t: "🎭 Escenas", v: [...(PN.PASEOS || []), ...(PN.SONIDOS || [])].map(x => ({ t: x.n, f: () => PANAS.sonido(99, x.id) })) });
     if (window.Publi) { L.push({ t: "📺 Anuncios", v: Publi.ADS.map(a => ({ t: a.t, f: () => Publi.playAd(a) })) }); L.push({ t: "😂 Memes", v: Publi.momentos().map(m => ({ t: m.t, f: () => Publi.momento(m.k, true) })).concat(Publi.MEMES.filter(m => m.i).map((m, i) => ({ t: "Foto con locución " + (i + 1), f: () => Publi.ver(m) }))) });   /* como en la partida: frase de uno de nosotros y efecto sobre el tablero */ }
     return L.filter(s => s.v.length);

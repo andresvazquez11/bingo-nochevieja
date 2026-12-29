@@ -372,7 +372,7 @@ Object.assign(INVITADOS,{
                      {k:"real_marito",t:"¡Marito!"},
                      {k:"real_luces",t:"Y ahora tiene un montón de luces."},
                      {k:"real_soyben",t:"Hola, soy Benicio."},
-                     {k:"real_graduado",t:"Soy graduado del CNA."},
+                     {k:"real_graduado",t:"Soy un nadador del CNA."},
                      {k:"real_morado",t:"Me gusta el colorcito moradito."},
                      {k:"real_papas_quiero",t:"Me gusta hablar con mis papás, que los quiero mucho."},
                      {k:"real_mate",t:"Me encanta el mate, el mate."},
@@ -424,7 +424,7 @@ const CANTORES_TXT={
 const CANTORES_NINOS={ ol:w=>`¡El ${w}!`, bt:w=>`¡${w[0].toUpperCase()+w.slice(1)}! ¡A tachar!`, bn:w=>`Dale, el ${w}.` };
 function cantoresDe(n){   // 2 adultos + Mariló (audio n<N> de siempre) + 1 niño (reparto n%3)
   const L=Object.keys(CANTORES_TXT), a=(n*5+Math.floor(n/6))%6, b=(a+1+(n*7)%5)%6, kq=["ol","bt","bn"][n%3];
-  return [...[L[a],L[b]].map(q=>({a:q,k:"c"+n,t:CANTORES_TXT[q](words(n))})), {a:"ma",k:"n"+n,t:ballText("ma",n)}, {a:kq,k:"c"+n,t:CANTORES_NINOS[kq](words(n))}];
+  return [...[L[a],L[b]].map(q=>q==="di"&&typeof window!=="undefined"&&window.NOCHE&&NOCHE.cantaT?{a:q,k:NOCHE.cantaK(q,n),t:NOCHE.cantaT(q,n).replace("{w}",words(n))}:{a:q,k:"c"+n,t:CANTORES_TXT[q](words(n))}), {a:"ma",k:"n"+n,t:ballText("ma",n)}, {a:kq,k:"c"+n,t:CANTORES_NINOS[kq](words(n))}];
 }
 function catalogoCantores(){ const out=[]; for(let n=1;n<=90;n++) for(const c of cantoresDe(n)) if(c.a!=="ma") out.push({acc:c.a,key:c.k,text:c.t}); return out; }
 

@@ -77,7 +77,7 @@
     { id: "n_corazon", p: "corazon", q: ["bn"], c: "bn", n: "El corazón de Benicio", fx: ["latido", "golpe", "pop"], f: ["bn:@real_papas_quiero@Me gusta hablar con mis papás, que los quiero mucho."] },
     { id: "n_luces", p: "luces", q: ["bn"], c: "bn", n: "Benicio y sus luces", fx: ["luces", "pop"], f: ["bn:@real_luces@Y ahora tiene un montón de luces.", "bn:@real_arcoiris@Este es de arcoíris, este es el de fuego.", "bn:@real_morado@Me gusta el colorcito moradito."] },
     { id: "n_gol", p: "gol", q: ["bn", "*"], c: "bn", n: "Golazo de Benicio", t: ["¡GOOOL!"], fx: ["grada", "chut", "pop"], f: ["bn:@real_messi@Aguante Messi, aguante Messi.", "bn:@real_mate@Me encanta el mate, el mate."] },
-    { id: "n_piscina", p: "piscina", q: ["bn"], c: "bn", n: "Benicio, graduado del CNA", fx: ["chapuzon", "burbujas", "pop"], f: ["bn:@real_graduado@Soy graduado del CNA.", "bn:@real_soyben@Hola, soy Benicio."] },
+    { id: "n_piscina", p: "piscina", q: ["bn"], c: "bn", n: "Benicio, nadador del CNA", fx: ["chapuzon", "burbujas", "pop"], f: ["bn:@real_graduado@Soy un nadador del CNA.", "bn:@real_soyben@Hola, soy Benicio."] },
     // Ale
     { id: "n_aspiradora", p: "aspiradora", q: ["al"], c: "al", n: "Ale y la aspiradora", fx: ["golpe", "aspiradora", "tapon", "pop"], f: ["al:@real_aspiradora@He visto la aspiradora en la puerta y no la he tocado. Eso es que la habréis colocado mal y se ha caído.|al:@real_culpa@Así que a mí no me echen la culpa."] },
     { id: "n_puerta", p: "puerta", q: ["al"], c: "al", n: "Ale no ha roto la puerta", fx: ["puerta", "golpe", "pop"], f: ["al:@real_puertas@Y las puertas, a ver, no la he roto yo, y he salido por la puerta.|al:@real_culpa@Así que a mí no me echen la culpa."] },
@@ -107,6 +107,10 @@
     { id: "e_bolanieve", p: "bolanieve", q: ["ma"], c: "ma", n: "Mariló de Borreguiles no sale", fx: ["alud", "pop"], f: ["ma:@real_miedo@Mira que a mí me gusta esquiar, pero me da miedo todo. Me da miedo todo, hasta esquiar.|ma:@real_borreguiles@Yo voy a la nieve, pero yo de Borreguiles no salgo, lo digo."] },
   ];
   const CANTA = { ma: "¡El {w}!", to: "¡El {w}!", ad: "¡El {w}!", di: "¡El {w}, che!", pe: "¡El {w}!", be: "¡El {w}!", da: "¡El {w}!", ol: "¡El {w}!", bt: "¡El {w}!", bn: "¡El {w}!", al: "¡El {w}!", lo: "¡El {w}!" }, VOCES = Object.keys(CANTA);
+  // Diana no dice siempre «che»: a cada número le toca una expresión (la primera ya estaba grabada como nv_nN; las demás, nv_dN)
+  const DIANA = [CANTA.di, "¡Dale, dale! ¡El {w}!", "¡Vamos, carajo! ¡El {w}!", "¡Mirá vos, el {w}!", "¡El {w}, bárbaro!", "¡Uh, loco, el {w}!", "¡Tomá mate, el {w}!", "¡Qué golazo, el {w}!", "¡El {w}, de una!", "¡Pará, pará! ¡El {w}!"];
+  const vaDiana = n => (n * 7 + Math.floor(n / 10)) % DIANA.length;
+  const cantaT = (q, n) => q === "di" ? DIANA[vaDiana(n)] : CANTA[q], cantaK = (q, n) => (q === "di" && vaDiana(n) ? "nv_d" : "nv_n") + n;
   /* La obra: la noche va por actos. Cada acto es una historia que se cuenta en bolas seguidas; entre acto y acto sale una película (el entreacto) y es cuando se puede hablar de otras cosas.
      e: [escena de CANTES, diálogo, cambios]. En el diálogo, «ma#robado» = el audio de verdad audio/ma/real_robado.mp3 (el texto está en CANTES o en TEXTOS); lo demás, como siempre. */
   const TEXTOS = { "ad#altovideo": "Alto video podríamos hacer acá, ¿eh?", "be#loqueveas": "Ya lo que tú veas.", "pe#porellas": "A ver si vas a venir tú por ellas, o va a venir Tomás.", "to#facturado": "Si no está facturado, no.", "to#yavere": "O ya veremos.", "to#comentar": "¿Qué te iba a comentar?", "to#recogerlo": "Y cuando ya él me diga, pues que venga a recogerlo.", "to#perfecto": "Perfecto, tío.", "to#yaestaria": "Ya estaría.", "to#superimportante": "Eso es superimportante.", "to#policia": "Voy por lo de la policía, ¿vale?", "to#llave": "Ahora me llego yo a soltar la llave.", "to#siporlo": "Si por lo que sea…", "di#barco": "Ahora voy a ver dónde me queda el barco…", "di#lio": "Y es todo un lío.", "di#dos": "Yo quería entrar antes de las dos, pero no sé si voy a poder.", "di#vertodo": "Y ya tenés y podés ver todo.", "di#actualizado": "No estaba actualizado tampoco.", "di#minutitos": "Unos tres minutitos, para que absorba el agua.", "di#caliente": "Está caliente porque la terminé hace un rato.", "di#espesa": "Para que se ponga más espesa.", "di#asivoy": "Así voy.", "ad#reconoci": "Yo tampoco reconocí a la casa.", "ad#publico": "Cuando vi el teléfono público ahí en la escalera…", "ad#especial": "Che, ¿qué le pidieron? ¿Que le haga un modelo especial?", "ad#cansado": "Se ve que cansado de trabajar tanto, ¿no?", "ad#papi": "Si papi no se durmiera tanto, le tendría que mandar un mensaje.", "ad#funciones": "Y a ver qué más funciones tiene.", "ad#tiene": "Y ahí tiene más efectos.", "ad#efectos": "Tiene diferentes efectos para mostrarle a los chicos.", "ma#largo": "Es largo, vamos, porque tienen que pasar todos los grupos.", "ma#informacion": "No tengo más información del evento, porque la profe tampoco ha mandado nada.", "ma#diraalgo": "Supongo que hoy o mañana dirá algo.", "ma#cuca": "La chiquitilla me ha pillado, porque es muy cuca.", "ma#youtube": "Le estaba regañando de que dejara de ver YouTube, que se pusiera una serie.", "ma#netflix": "Que vea algo en Netflix, una historia, algo.", "ma#hombremira": "Digo: «Hombre, mira».", "ma#juntan": "¿Se juntan pa qué? ¿Pa decir la estrategia que van a tener cada uno o qué?", "ma#tecrees": "¿Tú te crees?", "ma#corrige": "Que el tío te corrige mogollón.", "ma#fatal": "Estoy fatal.", "ma#loca": "No ponerme como una loca.", "ma#fortalecerme": "Y voy a empezar a fortalecerme desde dentro y tranquilamente.", "ma#destrozado": "Me he destrozado, me he destrozado, ya te digo.", "ma#otrogim": "Me voy a ir a otro gimnasio.", "ma#enserio": "¿En serio?", "ma#puesnada": "Pues nada.", "ma#acabodever": "Acabo de ver por el Instagram el proyecto de Benicio.", "ma#cerca": "Por si acaso encontráis una cerca.", "ma#barato": "Normal que el Superman sea más barato. Eso tiene que ser horroroso.", "ma#casachula": "Pues justo había visto yo una casa muy chula.", "ma#masbonita": "Más bonita que la tuya. Te la voy a mandar.", "ma#pesas": "Tanto pesas, cuerdas, historias.", "da#fecha": "Y me has dicho la fecha y me ha extrañado.", "da#favor": "Por hacerle el favor.", "pe#porque": "A ver por qué va.", "be#notengo": "Ah, pues yo no tengo nada.", "bn#historia": "Bueno, hoy voy a contar una historia, no sé por qué se me ocurrió de la cabeza.", "bn#corazonnav": "El corazón como que se actualizó y se puso navideño.", "bn#estetiene": "Ahí tiene este, tiene este.", "bn#tengocorazon": "Tengo un corazón.", "al#porfahipo": "Hipotéticamente, porfa. Porfa, hipotéticamente.", "al#exacto": "Exacto, y con padres.", "al#hipoteticamente": "Hipotéticamente.", "al#colocando": "El finde anterior la estuve colocando, ¿vale?", "al#esanoche": "Ya esta noche lo coloco, vamos.", "al#venaspi": "De hecho, he visto la aspiradora cuando he salido.", "al#enplan": "En plan, a mí me habían dicho que sí.", "ma#hueco": "Ay, por favor, que he visto un hueco aquí y digo: me han quitado el coche.", "ma#tirolina": "Yo tirolina sentá.", "ma#traumatizada": "Es que estoy aquí traumatizada, vamos.", "ma#diana": "Diana, ¿qué le pasa? Diana, ¿a ti qué te pasa?", "ma#muneca": "Y me la he encontrado jugando a la muñeca.", "ad#modelito": "Modelito muy femenino.", "ad#labores": "Yo pensé que sin teléfono, mínimo quince días. No puede estar incomunicado. ¿Cómo hace sus labores?", "da#nopasa": "Si te puede decir algo, bien, y si no, no pasa nada, ¿entiendes?", "di#apagas": "Y la apagás. Y ahí ya está.", "di#nenito": "El nenito no se aguanta, no se aguanta el chisme.", "be#porella": "Iba a ir a por ella para llevarla a comer. Si no tiene nada de comer, me la llevo.", "be#muymala": "Yo he sido muy mala. ¿Qué le haces? Espérate, ya llamo.", "be#llamar": "Espera, que te voy a llamar." };
@@ -134,6 +138,31 @@
     { id: "guiso", n: "La olla de Diana", e: [["@puchero", "di#caliente"], ["@horas", "di#minutitos"], ["@papas", "di#espesa"], ["@telefonos", "pe#porellas|to#yavere"], ["@impresora", "ad#especial", { t: ["ESPECIAL"] }], ["@aspiradora", "al#venaspi"], ["@hipotesis", "ad#papi", { t: ["ZZZ… ZZZ…"] }]] },
     { id: "maquina", n: "La máquina recreativa", e: [["@recreativa", "ol:¡Una moneda más, que esta me la paso!|bt:Dale al botón rojo. ¡Ese no, Oli! ¡El otro!"], ["@marcianos", "ol:¡Que bajan, que bajan! ¡Dispara, Benicio!|bn#muchos"], ["@gorila", "bt:¡Socorro, Tomy! ¡Que este gorila no me deja jugar!|to#bulla"], ["@plataformas", "ol:¡Salta a los bloques, David, que dan monedas!|da:Yo salto. Sin compromiso."], ["@piezas8", "di:Che, están cayendo piezas de colores del techo.|ad:Tranquilos. Lo apago, lo enciendo y listo. Creo."], ["@invasion", "ma:¿Quién ha metido marcianos en mi bingo?|al:A mí no me mires, mamá, que yo solo he echado una moneda."], ["@disfraz", "bn:¡Un momento! ¡Estos marcianos llevan chanclas!|to:Vale, nos habéis pillado. Es que no nos dejabais jugar.", { q: ["bn", "to", "da"] }], ["@finjuego", "da:¿Echamos otra?|ol:¡No! ¡Ahora nos toca a nosotros!", { t: ["OLI|999.990", "BERTA|875.200", "BENICIO|860.150", "TOMY|000.047", "DAVID|000.003"] }]] }
   ];
+  /* Lola llama por videollamada una vez en cada acto: dice su frase y canta ella esa bola. [en qué escena, frase]. Si Lola no juega, la escena sale como siempre. */
+  const LOLA = {
+    cena: [5, "Pepe, hijo, deja ya las papas, que se te enfría el bingo."],
+    chandal: [5, "¿Otro paquete? Como no sea mi talla, lo devuelvo."],
+    figuras: [5, "¡La casa entera patas arriba, y estaban en el bolso!"],
+    burger: [3, "Esto, con una tortilla de papas, no pasa."],
+    coche: [3, "Mariló, hija, ¿tú has mirado en la otra calle?"],
+    gimnasio: [3, "Eso se te quita a ti con un buen puchero."],
+    chisme: [3, "A mí me lo han contado dos veces, y yo no he dicho nada."],
+    gala: [3, "¡Esa es mi niña! ¡Doce puntos!"],
+    espacio: [2, "¡Cuidado con las cabezas, que esto que cae es una bola!"],
+    nieve: [2, "¡Abrígate, Mariló, que luego vienen los catarros!"],
+    cole: [3, "¡Yo sí me lo sé, seño! ¡Yo, yo!"],
+    cumple: [3, "¡En el salón no, que me rompéis la lámpara!"],
+    campanadas: [3, "Que nadie se mueva, que eso lo recojo yo."],
+    barco: [3, "Tantos papeles, tantos papeles. A mí el único que me vale es mi cartón."],
+    casa: [2, "Cerca, hija, cerca. Que si no, ¿quién te lleva los táperes?"],
+    policia: [3, "Pepe, ¿otra vez con el coche? Anda, deja eso y apunta."],
+    tele: [1, "Esa ha salido a su abuela."],
+    fuerte: [3, "Te lo dije. Con un paseíto por la playa, no se rompe una nada."],
+    festival: [1, "Paciencia, hija. Yo llevo toda la noche esperando mi número."],
+    corazon: [2, "¡Ay, qué bonito te ha quedado, Benicio! Te has ganado un bizcocho."],
+    guiso: [2, "A eso le falta fuego, Diana. Te lo digo yo, que llevo muchas ollas."],
+    maquina: [5, "¡En mi cocina no entra ningún marciano! ¡Fuera, o saco la zapatilla!"],
+  };
   /* Quién cuenta la historia: uno de nosotros en cada trozo. ini = al subir el telón, g = antes de cada escena (en orden, "" = nada), fin = en el saludo. Si esa persona no juega, su frase no sale. */
   const NARRA = {
     cena: { ini: "to:Esta es la historia de una cena. Cocina el abuelo Pepe, así que agarraos.", g: ["", "be:Pepe llamó a Tomás, para que viniera con hambre.", "di:Y por si no le había quedado claro, se lo puso por escrito.", "ma:Mientras tanto, Tomás venía de camino. Más o menos.", "to:En la cocina, las papas empezaron a moverse solas.", "ol:¡Al ataque! ¡Que se escapan las papas!", "al:Y por fin, todos a la mesa. Silencio, que el abuelo pregunta."], fin: "to:Y colorín, colorado, no quedó ni una papa." },
@@ -169,14 +198,32 @@
   const trozos = s => s.split("|").map(l => { const m = /^(\w\w):(?:@(\w+)@)?(.*)$/.exec(l); return { q: m[1], real: m[2] || "", t: m[3] }; });
   const huella = s => { let a = 0x811c9dc5, b = 0x1b873593; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 16777619); b = Math.imul(b ^ c, 2246822507) ^ (b >>> 13); } return (a >>> 0).toString(36) + (b >>> 0).toString(36); };
   const clave = l => l.real || "nv_" + huella(l.q + "|" + l.t);
-  const dialogos = x => [...x.f, ...Object.values(x.num || {}), ...(x.nar || [])];
+  const dialogos = x => [...x.f, ...Object.values(x.num || {}), ...(x.nar || []), ...(x.lola ? [x.lola] : [])];
   for (const x of CANTES) for (const s of [...x.f, ...Object.values(x.num || {})]) for (const l of trozos(s)) if (l.real) TEXTOS[l.q + "#" + l.real.slice(5)] = l.t;
   for (const a of OBRA) { const N = NARRA[a.id] || { g: [] }; a.ini = N.ini; a.fin = N.fin; a.e = a.e.map(([id, d, o], i) => { let x = CANTES.find(z => z.id === id);
     // "@dibujo" = una escena con ese dibujo y las voces del propio diálogo, sin tener que darla de alta en CANTES
     if (id[0] === "@") { const p = id.slice(1), b = CANTES.find(z => z.p === p) || {}, Q = [...new Set(d.split("|").map(l => l.slice(0, 2)))]; while (Q.length < (b.q || []).length) Q.push("*"); x = { id: a.id + "_" + p, p, c: Q[0], q: Q, fx: b.fx || FX[p] || (a.id === "maquina" ? FX6 : []), t: b.t }; }
     const otro = (OTRO[a.id] || {})[i]; if (otro) x = { ...x, p: otro, fx: FX6, q: id[0] === "@" ? [...new Set(d.split("|").map(l => l.slice(0, 2)))] : x.q };
     const f = d.split("|").map(l => { const m = /^(\w\w)#(\w+)$/.exec(l); if (!m) return l; if (!TEXTOS[l]) throw new Error("falta el texto de " + l); return `${m[1]}:@real_${m[2]}@${TEXTOS[l]}`; }).join("|"); return { ...x, ...o, f: [f], num: null, acto: a, i, g: N.g[i] || "", nar: [N.g[i], i ? "" : N.ini, i ? "" : N.fin].filter(Boolean) }; }); }
-  if (typeof module !== "undefined") { module.exports = { CANTES, OBRA, CANTA, VOCES, trozos, clave, dialogos }; return; }
+  for (const id in LOLA) OBRA.find(a => a.id === id).e[LOLA[id][0]].lola = "lo:" + LOLA[id][1];
+  /* Presentación del bingo (intro.js): [dibujo, "quién:frase|…"]. Si falta alguien de una línea, esa línea no sale. */
+  const INTRO = [
+    ["hola", "pe:Buenas noches, familia. Sentaos bien, que esto no es un bingo normal."],
+    ["bombo", "to:Aquí los números no los canta una máquina. Los cantamos nosotros."],
+    ["teles", "di:Y entre bola y bola hay historias, películas y hasta anuncios. ¡Una locura, mirá!"],
+    ["foto", "al:Con cada número se destapa un trozo de foto. A ver quién la adivina antes."],
+    ["libro", "be:Y hay una historia que no se termina hasta que alguien cante bingo."],
+    ["carton", "ma:Si tenéis línea, gritadla fuerte. ¡Y si es bingo, que se entere el vecino!"],
+    ["papas", "ol:¿Y si no me toca nada?|pe:Pues te comes mis papas, hija."],
+    ["ojos", "bt:¡Prohibido copiar el cartón del de al lado!|da:Que se ve todo, ¿eh?"],
+    ["listos", "lo:¡Hala, cada uno con su cartón!"],
+    ["cuenta", "bn:¡Tres, dos, uno!|ad:¡Que ruede el bolillero!"],
+  ];
+  // Fin de fiesta: «Las campanadas» salen al cantar bingo, en cuenta atrás (nv_cN = «¡Siete!», «¡Seis!»…)
+  const FIESTA = { fin: "be:¡Y hasta aquí la obra de esta noche! ¡Feliz año a todos!", cantan: ["ma", "pe", "ad", "lo"], n: 8,
+    // Remate corto tras cada bingo: una escena (rotan), sin bola, y el saludo; quien habla pregunta si se sigue
+    corto: ["n_cohetes", "n_champan2", "n_uvas"], otra: ["be:¡Enhorabuena! ¿Echamos otro, o descansamos un rato?", "to:¡Vaya bingo! ¿Otra partida, o paramos a picar algo?", "pe:¡Muy bien, muy bien! ¿Echamos otro, o queréis descansar?"] };
+  if (typeof module !== "undefined") { module.exports = { INTRO, FIESTA, CANTES, OBRA, CANTA, cantaT, cantaK, VOCES, trozos, clave, dialogos }; return; }
 
   /* ---------- a partir de aquí, solo en el navegador ---------- */
   const hay = new Set(raiz.NOCHE_AUDIOS || []), puede = () => !(raiz.PANAS && PANAS.on) && !!raiz.Cantes && S.acc === "mix" && persModo !== "normal" && !matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -184,47 +231,53 @@
   let cortes = 0, voz = "", dibujo = "", ultima = "";
   /* O = por dónde va la obra: L = orden de los actos esta noche, a = acto, i = escena, c = bolas cantadas, e = toca entreacto, x = lo que ya ha salido. Se guarda para seguir igual si se recarga la página. */
   let O = null; const guarda = () => pon(K, O);
-  // «Las campanadas» se guarda para el final (la adelanta toca() cuando quedan pocas bolas), y el segundo gimnasio, después del primero
-  function ordena(L) { L = L.filter(x => x !== "campanadas"); const g = L.indexOf("gimnasio"), f = L.indexOf("fuerte"); if (f >= 0 && f < g) { L[f] = "gimnasio"; L[g] = "fuerte"; } return [...L, "campanadas"]; }
+  // «Las campanadas» no van en la obra: son el fin de fiesta, tras el bingo (fiesta()). El segundo gimnasio, después del primero
+  function ordena(L) { L = L.filter(x => x !== "campanadas"); const g = L.indexOf("gimnasio"), f = L.indexOf("fuerte"); if (f >= 0 && f < g) { L[f] = "gimnasio"; L[g] = "fuerte"; } return L; }
   function nueva() { const v = lee("bingo.obraVista", {}); O = { L: ordena(OBRA.map(a => [a.id, v[a.id] || 0, Math.random()]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(z => z[0])), a: 0, i: 0, c: 0, e: 0, x: [] }; guarda(); }   // primero, los actos que hace más tiempo que no se ven; entre los que nunca han salido, al azar
   const acto = () => OBRA.find(a => a.id === O.L[O.a]);
   const puedeEsta = x => [x.c, ...x.q, trozos(x.f[0])[0].q].every(q => q === "*" || vOn(q)) && (!x.con || x.acto || x.con.every(vOn));
-  const vale = (x, n) => Cantes.E[x.p] && puedeEsta(x) && hay.has(x.c + "/nv_n" + n);
+  const vale = (x, n) => Cantes.E[x.p] && puedeEsta(x) && hay.has(x.c + "/" + cantaK(x.c, n));
   // La escena que toca; se saltan las de quien no juega hoy, y los actos que se quedan en menos de tres
-  // Al empezar un acto se mira si cabe en las bolas que quedan: si después ya no cabrían «Las campanadas», salen ellas; y si no cabe ninguno, escenas sueltas hasta la última bola
+  // Al empezar un acto se mira si cabe en las bolas que quedan; si no cabe ninguno, escenas sueltas hasta la última bola
   const largo = id => { const a = OBRA.find(z => z.id === id), n = a ? a.e.filter(puedeEsta).length : 0; return n >= 3 ? n : 0; };
-  const FIN_OBRA = "campanadas", ENTRE = () => typeof RI !== "function" || RI().publi ? 2 : 1;   // bolas sin acto entre un acto y otro: ahí van andaluces, argentinos, anuncios y memes
+  const FIN_OBRA = "campanadas"; const ENTRE = () => typeof RI !== "function" || RI().publi ? 2 : 1;   // bolas sin acto entre un acto y otro: ahí van andaluces, argentinos, anuncios y memes
   function toca() { while (O.a < O.L.length) {
-    if (O.i === 0 && O.L[O.a] !== FIN_OBRA) { const q = 90 - S.called.length, f = O.L.indexOf(FIN_OBRA), lf = f > O.a ? largo(FIN_OBRA) : 0, cabe = id => largo(id) + (lf ? 1 + lf : 0) <= q;
-      if (!cabe(O.L[O.a])) { const j = O.L.findIndex((id, k) => k > O.a && id !== FIN_OBRA && largo(id) && cabe(id)); if (j > 0) O.L.splice(O.a, 0, O.L.splice(j, 1)[0]); else if (lf) { O.L.splice(f, 1); O.L.splice(O.a, 0, FIN_OBRA); } else return null; } }
+    if (O.i === 0) { const q = 90 - S.called.length, cabe = id => largo(id) <= q; if (!cabe(O.L[O.a])) { const j = O.L.findIndex((id, k) => k > O.a && largo(id) && cabe(id)); if (j > 0) O.L.splice(O.a, 0, O.L.splice(j, 1)[0]); else return null; } }
     const a = acto(); if (a && a.e.filter(puedeEsta).length >= 3) for (; O.i < a.e.length; O.i++) if (puedeEsta(a.e[O.i])) return a.e[O.i]; O.a++; O.i = 0; } return null; }
-  function tocaCante(c) { if (!puede()) return false; if (!O) O = lee(K, null); if (!O || !Array.isArray(O.L) || c === 0 || c < O.c - 6) nueva(); O.c = c; const x = toca(), fin = x && O.i === 0 && O.L[O.a] === FIN_OBRA, antes = fin && 90 - c > largo(FIN_OBRA), e = fin ? antes : O.e || (c % 5 === 4 && !x); O.e = Math.max(0, (O.e || 0) - 1);   // antes = se hace tiempo para que «Las campanadas» acaben con la última bola
+  function tocaCante(c) { if (!puede()) return false; if (!O) O = lee(K, null); if (!O || !Array.isArray(O.L) || O.L.includes(FIN_OBRA) || c === 0 || c < O.c - 6) nueva(); O.c = c; const x = toca(), e = O.e || (c % 5 === 4 && !x); O.e = Math.max(0, (O.e || 0) - 1);
     const libre = !!(e && c > 2 && raiz.fxCineLista && raiz.fxCineLista()); O.j = libre ? (O.j || 0) + 1 : 0; guarda(); return !libre; }
   const entre = () => puede() && O ? O.j || 0 : 0;   // qué bola del entreacto es (1, 2…); 0 = no estamos en un entreacto
   // ¿Estamos en mitad de un acto?
   const sigue = () => { if (!puede() || !O || O.e) return false; const x = toca(); return !!x && x.i > (x.acto.e.findIndex(puedeEsta)); };
   let usadosObra = null; const enObra = (q, k) => { if (!puede()) return false; if (!usadosObra) { usadosObra = new Set(); for (const a of OBRA) for (const x of a.e) for (const l of trozos(x.f[0])) if (l.real) usadosObra.add(l.q + "/" + l.real); } return usadosObra.has(q + "/" + k); };
+  const conLola = (x, n) => !!x.lola && vOn("lo") && hay.has("lo/" + clave(trozos(x.lola)[0])) && hay.has("lo/nv_n" + n);
   function elenco(Q) { const usa = new Set(Q.filter(q => q !== "*")), R = [], V = []; for (let q of Q) { if (q === "*") { q = Reparto.elige(VOCES.filter(z => vOn(z) && !usa.has(z)), z => "cantecara/" + z); if (q) usa.add(q); } const c = q && hablaCara(q); V.push(q); R.push(c ? c.u : ""); } return [R, V]; }
   const actores = a => { const L = []; for (const x of a.e.filter(puedeEsta)) for (const q of [...x.q, ...trozos(x.f[0]).map(l => l.q)]) if (q !== "*" && vOn(q) && !L.includes(q)) L.push(q); return L.slice(0, 7); };
   const sonido = (L, suena) => (k, v) => { if (!S.sfxOn || !L.includes(k)) return; const a = new Audio(`audio/fx/${k}.mp3`); a.volume = v; suena.push(a); a.play().catch(() => { }); };
   const apaga = L => L.forEach(a => { let v = a.volume; const q = setInterval(() => { v -= .12; if (v <= 0) { a.pause(); clearInterval(q); } else a.volume = v; }, 40); });
   // Telón o saludo final de un acto
-  async function teatro(p, a, t) { const suena = [], nc = cortes; let k = null; ultima = ""; const frase = p === "telon" ? a.ini : a.fin; prepara([frase]); try { await raiz.Cantes.corre(p, { n: 1, caras: actores(a).map(q => (hablaCara(q) || {}).u || ""), t, son: sonido(["telon", "aplausos"], suena), antes: q => k = q, dice: () => cuenta(k, frase, nc), tope: 20000 }); } finally { apaga(suena); } return cortes === nc; }
+  async function teatro(p, a, t, otra) { const suena = [], nc = cortes; let k = null; ultima = ""; const frase = otra || (p === "telon" ? a.ini : a.fin); prepara([frase]); try { await raiz.Cantes.corre(p, { n: 1, caras: actores(a).map(q => (hablaCara(q) || {}).u || ""), t, son: sonido(["telon", "aplausos"], suena), antes: q => k = q, dice: () => cuenta(k, frase, nc), tope: 20000 }); } finally { apaga(suena); } return cortes === nc; }
   const conTeatro = () => typeof RI !== "function" || RI().k > 0;
   // Pide ya los audios que vienen, para que en la web no haya hueco mientras se descargan
   const prepara = L => { for (const s of L) if (s) for (const l of trozos(s)) if (vOn(l.q)) { const a = new Audio(); a.preload = "auto"; a.src = `audio/${l.q}/${clave(l)}.mp3`; } };
   // El narrador: uno de nosotros, con su cara y su micrófono arriba, cuenta por dónde va la historia
   async function cuenta(k, s, nc) { if (!s) return; const l = trozos(s)[0]; if (!vOn(l.q) || !hay.has(l.q + "/" + clave(l)) || cortes !== nc) return; const h = raiz.Cantes.h, quita = k && h.palco(k, (hablaCara(l.q) || { u: "" }).u); if (k) h.rotulo(k, NOM_VOZ[l.q] || "", l.t); await say(l.t, clave(l), l.q); if (quita) quita(); if (k) h.rotulo(k); }
   // Una escena. rot = [número de acto, título, qué escena es, cuántas hay]
+  // En el remate no sale ninguna bola (la ganadora ya se ha visto): en su sitio, un cartel de ¡BINGO! que se queda un momento
+  const cartelBingo = k => async (x, y, X = x, Y = Math.max(250, y - 300)) => { const h = raiz.Cantes.h, z = 150, W = k.W * .65, g = k.z(`<text font-size="${z}" font-weight="900" text-anchor="middle" dominant-baseline="central" fill="#ffe14d" stroke="#1a1030" stroke-width="30" paint-order="stroke" stroke-linejoin="round" font-family="var(--f-display,system-ui)">¡BINGO!</text>`); k.son("pop", .8); k.son("fuegos", .5);
+    await k.anima(520, q => k.pon(g, h.mez(x, W, q), h.mez(y, Y + 60, q), 0, .2 + 1.2 * q), h.rebote); for (let i = 0; i < 3; i++) h.chispas(k, W + (i - 1) * 380, Y + 60, ["#ff3f8e", "#3fd0ff", "#7dff6b"][i], 20, 260);
+    const t0 = k.t, q0 = k.cada(() => k.pon(g, W, Y + 60, Math.sin((k.t - t0) * 6) * 4, 1.4 + Math.sin((k.t - t0) * 9) * .08)); await k.si(k.o.canta()); await k.esp(1300); q0(); if (k.vuela) k.vuela(); await k.anima(260, q => k.pon(g, W, Y + 60, 0, 1.4 * (1 - q) || .001)); g.remove(); };
   async function escena(x, n, empieza, llega, rot) {
-    const nc = cortes, vivos = l => vOn(l.q), T = trozos(x.f.length > 1 ? Reparto.elige(x.f, z => "cante/" + z) : x.f[0]).filter(vivos), dos = /dice\(1\)/.test(raiz.Cantes.E[x.p].toString()) && T.length > 1, partes = dos ? [T.slice(0, -1), T.slice(-1)] : [T, []]; voz = x.c; dibujo = x.p; Reparto.usa(T.map(l => l.q + "/" + clave(l)));
-    const suena = [], [caras, quien] = elenco(x.q), h = raiz.Cantes.h; let k = null, narra = null; const dichas = new Set(); prepara([x.f[0]]);
+    const nc = cortes, vivos = l => vOn(l.q), frase = x.f.length > 1 ? Reparto.elige(x.f, z => "cante/" + z) : x.f[0], T = trozos(frase).filter(vivos), dos = /dice\(1\)/.test(raiz.Cantes.E[x.p].toString()) && T.length > 1, partes = dos ? [T.slice(0, -1), T.slice(-1)] : [T, []]; const lola = conLola(x, n) ? trozos(x.lola)[0] : null, canta = lola ? "lo" : x.c; voz = canta; dibujo = x.p; Reparto.usa(T.map(l => l.q + "/" + clave(l)));
+    const suena = [], [caras, quien] = elenco(x.q), h = raiz.Cantes.h; let k = null, narra = null; const dichas = new Set(); prepara([x.f[0], lola && x.lola]);
     const di = async i => { if (dichas.has(i)) return; dichas.add(i); await narra; for (const l of partes[i] || []) { if (cortes !== nc) return; const c = !quien.includes(l.q) && k && (hablaCara(l.q) || { u: "" }), quita = c && h.llama(k, c.u); if (k) h.rotulo(k, NOM_VOZ[l.q] || "", l.t); await say(l.t, clave(l), l.q); if (quita) quita(); if (k) h.rotulo(k); if (cortes === nc) await new Promise(r => setTimeout(r, 60)); } };
     const sale = ultima; ultima = rot && caras[0] || ""; let r = false;
-    try { r = await raiz.Cantes.corre(x.p, { n, caras, t: x.t, tope: 50000, son: sonido(x.fx || [], suena), llega, antes: q => { k = q; if (rot) h.programa(q, `Acto ${ROM[rot[0]] || rot[0] + 1} · ${rot[1]} · ${rot[2]}/${rot[3]}`); if (rot && sale && sale !== caras[0]) h.releva(q, sale); if (rot) { narra = cuenta(q, x.g, nc); narra.catch(() => { }); } }, dice: di, canta: async () => { await di(0); await di(1); if (cortes !== nc) return; if (empieza) empieza(); return say(CANTA[x.c].replace("{w}", words(n)), "nv_n" + n, x.c); } }); }
+    try { r = await raiz.Cantes.corre(x.p, { n, caras, t: x.t, tope: 50000, son: sonido(x.fx || [], suena), llega, antes: q => { k = q; if (rot && rot.num) q.saca = cartelBingo(q); if (rot) h.programa(q, rot.num ? "¡BINGO!" : rot.fin ? `Fin de fiesta · ${rot[1]} · ${rot[2]}/${rot[3]}` : `Acto ${ROM[rot[0]] || rot[0] + 1} · ${rot[1]} · ${rot[2]}/${rot[3]}`); if (rot && sale && sale !== caras[0]) h.releva(q, sale); if (rot) { narra = cuenta(q, x.g, nc); narra.catch(() => { }); } }, dice: di, canta: async () => { await di(0); await di(1); if (cortes !== nc) return; let cuelga = null; if (lola && k) { cuelga = h.llama(k, (hablaCara("lo") || { u: "" }).u); h.rotulo(k, NOM_VOZ.lo, lola.t); await say(lola.t, clave(lola), "lo"); h.rotulo(k); if (cortes !== nc) return; } if (empieza) { empieza(); if (raiz.REVER) REVER.apunta(rot ? `${rot[1]} (${rot[2]}/${rot[3]})` : x.n || "Una escena", () => otraVez({ ...x, f: [frase], q: quien }, n, rot)); } if (rot && rot.num) return; if (!rot || !rot.fin) await say(cantaT(canta, n).replace("{w}", words(n)), cantaK(canta, n), canta); else { const w = words(n); if (hay.has(canta + "/nv_c" + n)) await say(`¡${w[0].toUpperCase() + w.slice(1)}!`, "nv_c" + n, canta); } if (cuelga) cuelga(); } }); }
     finally { apaga(suena); }
     return cortes !== nc ? "corte" : r;
   }
+  // La misma escena otra vez (rever.js), sin que cuente para el reparto de la obra
+  async function otraVez(x, n, rot) { const g = [voz, dibujo, ultima]; ultima = ""; try { return await escena(x, n, null, null, rot); } finally { [voz, dibujo, ultima] = g; } }
   // empieza() = justo antes de decir el número; llega() = la bola cae en su casilla. Devuelve true, "corte" (la han parado) o false (no se ha podido)
   let pend = null; const salta = () => { if (pend) pend(); };   // «Al grano»: la escena que se ha cortado cuenta como vista
   async function cante(n, id, empieza, llega) { pend = null;
@@ -243,15 +296,25 @@
     const suelta = pend = () => { if (pend !== suelta) return; pend = null; O.x.push(y.id); guarda(); };
     return escena(y, n, () => { suelta(); if (empieza) empieza(); }, llega);
   }
-  const libre = c => { const L = Array.from({ length: 90 }, (_, i) => i + 1).filter(n => !S.called.includes(n) && hay.has(c + "/nv_n" + n)); return L.length ? L[Math.floor(Math.random() * L.length)] : 47; };
+  const libre = c => { const L = Array.from({ length: 90 }, (_, i) => i + 1).filter(n => !S.called.includes(n) && hay.has(c + "/" + cantaK(c, n))); return L.length ? L[Math.floor(Math.random() * L.length)] : 47; };
   const muestra = id => cante(libre((CANTES.find(z => z.id === id) || {}).c), id).then(r => r === true);
   // Un acto entero, para verlo en «Vídeos» (no cuenta para la partida)
-  async function verActo(id) { const a = OBRA.find(z => z.id === id), E = a.e.filter(puedeEsta), i = OBRA.indexOf(a); if (!E.length || !await teatro("telon", a, ["ACTO " + ROM[i], a.n])) return false; for (let j = 0; j < E.length; j++) { if (await escena(E[j], libre(E[j].c), null, null, [i, a.n, j + 1, E.length]) !== true) return false; await new Promise(r => setTimeout(r, 60)); } return teatro("saludo", a, ["FIN DEL ACTO " + ROM[i]]); }
+  async function verActo(id) { if (id === FIN_OBRA) return fiesta(true); const a = OBRA.find(z => z.id === id), E = a.e.filter(puedeEsta), i = OBRA.indexOf(a); if (!E.length || !await teatro("telon", a, ["ACTO " + ROM[i], a.n])) return false; for (let j = 0; j < E.length; j++) { if (await escena(E[j], libre(E[j].c), null, null, [i, a.n, j + 1, E.length]) !== true) return false; await new Promise(r => setTimeout(r, 60)); } return teatro("saludo", a, ["FIN DEL ACTO " + ROM[i]]); }
+  // Remate corto (unos 20 s) tras el bingo, una vez por partida: una celebración sin bola y se pregunta si se echa otra. i = cuál, para verlo otra vez
+  async function remate(i, n) { const ver = i !== undefined; if (!puede() && !ver) return false;
+    if (!ver) { if (typeof RI === "function" && RI().fx !== 2) return false; if (!O) O = lee(K, null) || (nueva(), O); if (O.fin) return false; O.fin = 1; guarda(); i = lee("bingo.remate", 0); pon("bingo.remate", i + 1); n = S.called[S.called.length - 1]; const j = i; if (raiz.REVER) REVER.apunta("El bingo, celebrado", () => remate(j, n)); }
+    const a = OBRA.find(z => z.id === FIN_OBRA), E = FIESTA.corto.map(p => a.e.find(x => x.id === p)).filter(x => x && puedeEsta(x)), F = FIESTA.otra.filter(s => vOn(s.slice(0, 2))); if (!E.length) return false; const rot = [0, a.n, 1, 1], f = F[i % F.length] || " "; rot.fin = 1; rot.num = n; prepara([f.trim()]);
+    if (await escena({ ...E[i % E.length], f: E[i % E.length].f.map(s => s.replace(/\|pe:¡Anda!.*$/, "")), g: "" }, n, null, null, rot) !== true) return false; if (typeof confetti === "function") confetti(250); return teatro("saludo", a, ["¡ENHORABUENA!"], f); }
+  // «Las campanadas» enteras: solo en «Vídeos». Las bolas son una cuenta atrás, no números del bingo
+  async function fiesta(ver) { if (!puede() && !ver) return false; if (!ver) { if (typeof RI === "function" && RI().fx !== 2) return false; if (!O) O = lee(K, null) || (nueva(), O); if (O.fin) return false; O.fin = 1; guarda(); if (raiz.REVER) REVER.apunta("Las campanadas", () => fiesta(true)); }
+    const a = OBRA.find(z => z.id === FIN_OBRA), E = a.e.filter(puedeEsta), N = E.length; if (N < 3 || !await teatro("telon", a, ["FIN DE FIESTA", a.n])) return false;
+    for (let j = 0; j < N; j++) { if (E[j + 1]) prepara([E[j + 1].g, E[j + 1].f[0]]); const rot = [0, a.n, j + 1, N]; rot.fin = 1; if (await escena(j === N - 1 ? { ...E[j], g: "" } : E[j], N - j, null, null, rot) !== true) return false; }
+    if (S.sfxOn) { const t = new Audio("audio/fx/todos_anio.mp3"); setTimeout(() => { t.volume = .9; t.play().catch(() => { }); }, 4200); } if (typeof confetti === "function") confetti(250); return teatro("saludo", a, ["¡FELIZ AÑO!"], FIESTA.fin); }
   // Un trozo de la historia de la noche (relato.js) dibujado sobre el tablero (cantes5.js). L = [{q, t, k}]. Devuelve true si lo ha contado, y false si no se puede dibujar
   const FXM = "papel sueno pop lupa freir frenazo telefono tictac aplausos ding fuegos tapon corcho impresora clic chut remolino alud grifo golpe latido telon".split(" ");
   const misterioOk = id => !!(raiz.Cantes && Cantes.misterios && Cantes.misterios[id]) && !(raiz.PANAS && PANAS.on) && (typeof RI !== "function" || RI().fx === 2);
   async function misterio(id, seg, L, sub, titulo) {
-    if (!misterioOk(id) || !L.length) return false; const nc = cortes, suena = [], quien = L.map(l => l.q), caras = [...new Set(quien)].map(q => (hablaCara(q) || {}).u || ""), h = raiz.Cantes.h, dichas = new Set(); let k = null;
+    if (!misterioOk(id) || !L.length) return false; if (raiz.REVER) REVER.apunta(titulo || "La historia", () => misterio(id, seg, L, sub, titulo)); const nc = cortes, suena = [], quien = L.map(l => l.q), caras = [...new Set(quien)].map(q => (hablaCara(q) || {}).u || ""), h = raiz.Cantes.h, dichas = new Set(); let k = null;
     for (const l of L) { const a = new Audio(); a.preload = "auto"; a.src = `audio/${l.q}/${l.k}.mp3`; }
     const di = async i => { const l = L[i]; if (!l || dichas.has(i) || cortes !== nc) return; dichas.add(i); if (k) h.rotulo(k, NOM_VOZ[l.q] || "", l.t); await say(l.t, l.k, l.q); if (k) h.rotulo(k); if (cortes === nc) await new Promise(r => setTimeout(r, 120)); };
     try { await raiz.Cantes.corre("misterio", { n: 1, id, seg, quien, caras, t: [sub, titulo], tope: 60000, son: sonido(FXM, suena), antes: q => k = q, dice: di }); } finally { apaga(suena); }
@@ -260,5 +323,5 @@
   }
   // Segundos entre bola y bola: con la obra en marcha, casi nada (el tiempo de Ajustes, 12 s, se queda en medio segundo; si lo suben, sube en proporción)
   const pausa = () => puede() && typeof RI === "function" && RI().fx === 2 ? S.interval / 24 : 99;
-  raiz.NOCHE = { salta, entre, pausa, misterio, CANTES, OBRA, tocaCante, cante, muestra, acto: verActo, sigue, enObra, estado: () => O, corta: () => { cortes++; if (raiz.Cantes && !(raiz.PANAS && PANAS.on)) raiz.Cantes.corta(); } };
+  raiz.NOCHE = { INTRO, trozos, clave, hay, puede, fiesta, remate, cantaT, cantaK, salta, entre, pausa, misterio, CANTES, OBRA, tocaCante, cante, muestra, acto: verActo, sigue, enObra, estado: () => O, corta: () => { cortes++; if (raiz.Cantes && !(raiz.PANAS && PANAS.on)) raiz.Cantes.corta(); } };
 })(typeof window !== "undefined" ? window : globalThis);

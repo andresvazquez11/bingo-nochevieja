@@ -110,11 +110,11 @@
   async function tira(c) { if (!on || !TIRAS.includes(c) || !raiz.Fotos || !Fotos.tira) return false; await Promise.race([Fotos.tira(8, 11000), corteP]); Fotos.tiraCierra(); return true; }
   let cortes = 0; const corta = () => { cortes++; if (raiz.Paseos) raiz.Paseos.corta(); if (raiz.Cantes) raiz.Cantes.corta(); };      // pausa, línea o bingo: se quita lo que esté cruzando
   let sHechos = new Set(), sEn = null, sUlt = 99;
-  async function sonido(c, prueba) {
+  async function sonido(c, prueba, fija) {
     const L = [...(raiz.PN.SONIDOS || []), ...(raiz.PN.PASEOS || [])]; if (!on || !L.length) return false;
     if (!prueba) { if (!sEn || c < sUlt) { sHechos = new Set(); sEn = L.map(x => x.b[0] + Math.floor(Math.random() * (x.b[1] - x.b[0] + 1))); } sUlt = c; }
     const i = prueba ? L.findIndex(x => x.id === prueba) : L.findIndex((x, i) => !sHechos.has(i) && c >= sEn[i] && c < sEn[i] + 9); if (i < 0) return false; if (!prueba) sHechos.add(i);
-    const x = L[i], F = x.f.filter(f => trozos(f).every(l => vOn(l.q))); if (!F.length) return false; const f = trozos(Reparto.elige(F, z => "sonido/" + z));
+    const x = L[i], F = x.f.filter(f => trozos(f).every(l => vOn(l.q))); if (!F.length) return false; const fr = fija || Reparto.elige(F, z => "sonido/" + z), f = trozos(fr); if (!prueba && raiz.REVER) REVER.apunta(x.n, () => sonido(99, x.id, fr));
     const nc = cortes; if (x.p && raiz.Paseos) { const C = (x.con || []).every(q => vOn(q)) && await elenco(x.q); if (!C) return false; let I = [], M = null, nl = -1, ya = false; const FX = {}; try { I = await Promise.all((x.img || []).map(archivo)); M = x.mus ? await archivo(x.mus) : null; for (const k in x.fx || {}) FX[k] = await archivo(x.fx[k]); } catch (e) { return false; }               // cruza la pantalla mientras hablan
       await Promise.race([Promise.all([raiz.Paseos.corre(x.p, C, { img: I, son: S.sfxOn, t: x.t, h: x.h, mus: M, pos: x.pos, au: x.au, linea: () => nl, fin: () => ya, fx: FX }), (async () => { await new Promise(r => setTimeout(r, x.d || 900)); for (const l of f) { if (cortes !== nc) return; nl++; if (nl === 1 && x.pa) await new Promise(r => setTimeout(r, x.pa)); if (cortes !== nc) return; await Promise.race([say(l.t, null, l.q), corteP]); } ya = true; })()]), corteP]); if (cortes === nc) raiz.Paseos.corta(); return true; }
     const d = document.createElement("div"); d.className = "pnSon"; d.setAttribute("aria-hidden", "true"); const car = hablaCara("te");
@@ -130,12 +130,12 @@
   let cProx = 1, cUlt = 99, cVoz = ""; const textoN = (q, n) => (raiz.PN.CANTA[q] || "").replace("{w}", words(n)), grabado = (q, t) => audios.has(q + "/" + X.clave(q, t));
   function tocaCante(c) { if (!on || !raiz.Cantes || !raiz.PN.CANTES || matchMedia("(prefers-reduced-motion: reduce)").matches) return false; if (c < cUlt) cProx = 0; cUlt = c; if (c < cProx && raiz.fxCineLista && raiz.fxCineLista()) return false; cProx = c + 1 + (Math.random() < .45 ? 1 : 0); return true; }
   // empieza() = justo antes de decir el número; llega() = la bola cae en su casilla. Devuelve true, "corte" (la han parado) o false (no se ha podido)
-  async function cante(n, id, empieza, llega) {
+  async function cante(n, id, empieza, llega, fija) {
     if (!on || !raiz.Cantes) return false; const L = (raiz.PN.CANTES || []).filter(x => (!id || x.id === id) && [x.c, ...x.q, ...(x.con || [])].every(q => q === "*" || vOn(q)) && grabado(x.c, textoN(x.c, n))); if (!L.length) return false;
-    const O = L.filter(z => z.c !== cVoz), x = Reparto.elige(O.length ? O : L, z => "cante/" + z.id), f = trozos(Reparto.elige(x.f, z => "cante/" + z)), nc = cortes; cVoz = x.c; Reparto.usa(f.map(t => { const m = /^@(\w+)@/.exec(t.t); return t.q + "/" + (m ? m[1] : X.clave(t.q, t.t)); })); const FX = {}, suena = []; let caras, vid;
+    const O = L.filter(z => z.c !== cVoz), x = Reparto.elige(O.length ? O : L, z => "cante/" + z.id), fr = fija || Reparto.elige(x.f, z => "cante/" + z), f = trozos(fr), nc = cortes; cVoz = x.c; Reparto.usa(f.map(t => { const m = /^@(\w+)@/.exec(t.t); return t.q + "/" + (m ? m[1] : X.clave(t.q, t.t)); })); const FX = {}, suena = []; let caras, vid;
     try { caras = await elenco(x.q); if (!caras) return false; await Promise.all((x.fx || []).map(async k => FX[k] = await archivo(`fotos/panas/fx_${k}.mp3`))); if (x.vid) vid = await archivo(x.vid); } catch (e) { return false; } if (cortes !== nc) return "corte";
     const son = (k, v) => { if (!S.sfxOn || !FX[k]) return; const a = new Audio(FX[k]); a.volume = v; suena.push(a); a.play().catch(() => { }); };
-    let r = false; try { r = await raiz.Cantes.corre(x.p, { n, caras, t: x.t, vid, ritmo: x.ritmo, son, llega, dice: i => { if (!f[i]) return 0; const m = /^@(\w+)@(.*)$/.exec(f[i].t); return m ? say(m[2], m[1], f[i].q) : say(f[i].t, null, f[i].q); }, canta: () => { if (empieza) empieza(); return say(textoN(x.c, n), null, x.c); } }); }
+    let r = false; try { r = await raiz.Cantes.corre(x.p, { n, caras, t: x.t, vid, ritmo: x.ritmo, son, llega, dice: i => { if (!f[i]) return 0; const m = /^@(\w+)@(.*)$/.exec(f[i].t); return m ? say(m[2], m[1], f[i].q) : say(f[i].t, null, f[i].q); }, canta: () => { if (empieza) { empieza(); if (raiz.REVER) REVER.apunta(x.n, () => cante(n, x.id, null, null, fr)); } return say(textoN(x.c, n), null, x.c); } }); }
     finally { suena.forEach(a => { let v = a.volume; const q = setInterval(() => { v -= .12; if (v <= 0) { a.pause(); clearInterval(q); } else a.volume = v; }, 40); }); }
     return cortes !== nc ? "corte" : r;
   }

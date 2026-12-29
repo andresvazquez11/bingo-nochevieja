@@ -66,6 +66,9 @@
 .pol.in{animation:polIn .8s cubic-bezier(.2,1.35,.4,1) both} .pol.out{animation:polOut .55s ease-in forwards}
 @keyframes polIn{from{transform:translate(var(--tx),var(--ty)) rotate(calc(var(--r)*5)) scale(.5);opacity:0}to{transform:translate(0,0) rotate(var(--r)) scale(1);opacity:1}}
 @keyframes polOut{to{transform:translate(var(--tx),var(--ty)) rotate(calc(var(--r)*4)) scale(.6);opacity:0}}
+body:has(>.cante,>.paseo)>.pol:not(.rain){z-index:9250}   /* con una animación en marcha, la foto va por delante de ella */
+body:has(>.cante,>.paseo)>.pol.c-bl{bottom:11vmin;max-width:36vmin}   /* y por encima de los subtítulos */
+body:has(>.cante.banda)>.pol.c-bl{bottom:25vh}
 .pol.rain{z-index:900;top:-50vmin;padding:.8vmin .8vmin 3vmin;animation:rainFall var(--d) cubic-bezier(.3,.1,.6,1) forwards}
 .pol.rain .cap,.pol.rain .tape{display:none}
 @keyframes rainFall{from{transform:translateY(0) rotate(var(--r0))}to{transform:translateY(calc(100vh + 100vmin)) rotate(var(--r1))}}
@@ -108,10 +111,11 @@
   const lados = { l: 0, r: 0 };
   function ocupa(s, d) { lados[s] = Math.max(0, lados[s] + d); if (window.fxRoom) window.fxRoom(lados); }
   window.fxLados = lados;
+  // Abajo a la derecha sale la cara de quien habla (#hablaBox) y arriba a la izquierda la de quien narra: ahí no se ponen.
   // Una polaroid que entra volando desde una esquina, se queda `ms` y se va.
   function pop(o) {
     o = o || {}; const f = o.foto || next(); if (!f) return null; estilos();
-    const corner = o.corner || pick(["bl", "br", "tl", "tr"]);
+    const corner = o.corner || pick(["bl", "tr"]);
     const d = mkPol(f, o.caption !== undefined ? o.caption : pick(CAP[o.acc] || CAP.ar), "c-" + corner + " in");
     const ms = o.ms || 5000, side = corner[1];                 // l | r: lado de la pantalla que ocupa
     if (window.fotosHook) window.fotosHook({ k: "pop", u: f.u, fx: f.fx, fy: f.fy, corner, ms, cap: d.querySelector(".cap").textContent });
@@ -121,8 +125,8 @@
   }
   // Varias polaroids a la vez (hitos de la partida).
   function collage(n, ms, acc) {
-    const cs = ["bl", "br", "tl", "tr"].sort(() => Math.random() - 0.5);
-    for (let i = 0; i < Math.min(n || 3, 4); i++) setTimeout(() => pop({ corner: cs[i], ms: (ms || 5000) - i * 250, acc }), i * 280);
+    const cs = ["bl", "tr", "tl"];
+    for (let i = 0; i < Math.min(n || 3, 3); i++) setTimeout(() => pop({ corner: cs[i], ms: (ms || 5000) - i * 250, acc }), i * 280);
   }
   // Lluvia de fotos por toda la pantalla (línea / bingo).
   function rain(n, ms, list) {
