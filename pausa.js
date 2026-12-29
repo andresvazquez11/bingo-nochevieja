@@ -1,4 +1,4 @@
-/* Pausa «de película»: la barra espaciadora (o el botón Pausa) congela el bingo en el instante en que se pulsa, esté donde esté: escenas, anuncios, memes, películas, voces y música.
+/* Pausa «de película»: la barra espaciadora congela el bingo en el instante en que se pulsa, esté donde esté: escenas, anuncios, memes, películas, voces y música.
    Va el primero de todos los scripts: pone un reloj propio debajo de setTimeout, setInterval, requestAnimationFrame y performance.now, que se para y sigue donde estaba. */
 (function () {
   "use strict";
@@ -50,7 +50,7 @@
     barra = document.createElement("div"); barra.className = "pz-bar"; barra.setAttribute("role", "status"); barra.innerHTML = '<span>⏸ En pausa</span><button class="sec" data-a>⏪ Atrás</button><button data-c>▶ Seguir</button>'; const at = $("btnAtras"); barra.querySelector("[data-a]").disabled = !at || at.disabled || !!document.querySelector(".vd-ov"); document.body.appendChild(barra);
   }
   // ¿Hay algo en marcha que se pueda parar?
-  const VIVO = "#publiAd,#publiMeme,.cante,.paseo,.pnSon,.mc-win,.it-salta,#fgran,#ftira,#fx.vis", algo = () => { try { return running || busy || !!sayPend || Relato.contando() || !!document.querySelector(VIVO); } catch (e) { return !!document.querySelector(VIVO); } };
+  const VIVO = "#publiAd,#publiMeme,.cante,.paseo,.pnSon,.mc-win,.it-salta,#fgran,#ftira,#fx.vis", algo = () => { try { if (Publi.esperando() && !running && !busy && !Relato.contando() && !REVER.viendo() && !document.querySelector(".cante,.vd-ov,#publiAd")) return false; return running || busy || !!sayPend || Relato.contando() || !!document.querySelector(VIVO); } catch (e) { return !!document.querySelector(VIVO); } };
   const NADA = "#otraOv,.ot-des,.mc-ov,.mc-cam,.mc-pod,#cantoOv,#pnSel,#carasOv,#invOv";   // ventanas que esperan una respuesta: ahí el espacio no pausa
   // Con el bingo en pausa, esto se puede tocar sin que siga
   const SIGUE_QUIETO = "#ajustes,#ajVelo,#cardTab,#btnAjustes,#btnMarcador,#btnFS,.mc-ov,.mc-pod,.mc-cam,input,select,textarea,summary,label";
@@ -64,7 +64,7 @@
   W.addEventListener("keyup", e => { if (e.code === "Space" && document.activeElement && document.activeElement.tagName === "BUTTON" && !document.querySelector(NADA)) e.preventDefault(); }, true);
   W.addEventListener("click", e => {
     const q = s => e.target.closest && e.target.closest(s);
-    if (!quieto) { if (e.isTrusted && q("#btnStart") && algo() && running) { e.preventDefault(); e.stopImmediatePropagation(); q("#btnStart").blur(); congela(); } return; }
+    if (!quieto) return;   // el botón Pausa es la pausa de siempre: acaba lo que esté saliendo y, a los pocos segundos, puede salir el meme de la espera
     if (q(".pz-bar")) { e.stopImmediatePropagation(); const b = q("button"); if (!b || b.disabled) return; const at = "a" in b.dataset; sigue(); if (at && W.REVER) REVER.atras(); return; }
     if (q("#btnStart")) { e.preventDefault(); e.stopImmediatePropagation(); q("#btnStart").blur(); sigue(); return; }
     if (q(SIGUE_QUIETO)) { libre = true; return; } if (q("button,a,.it-salta,#publiAd,#publiMeme,#fgran,#ftira,.mc-win")) sigue();

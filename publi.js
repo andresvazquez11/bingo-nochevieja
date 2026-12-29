@@ -265,6 +265,7 @@
 
   // Pausa: si sigue en pausa unos segundos (y no hay nada abierto encima), sale el de la espera; al volver tras más de un minuto, Travolta
   const ocupado = () => (typeof busy !== "undefined" && busy) || (typeof running !== "undefined" && running) || document.querySelector("#cantoOv,.mc-ov,#invOv,#carasOv") || document.body.classList.contains("aj");
+  const esperando = () => !!tPausa;   // en pausa con el botón: ahí el espacio reanuda la partida aunque esté saliendo el meme de la espera
   function pausa() {
     tPausa = Date.now(); clearTimeout(tmPausa); let n = 0;
     const mira = () => { if (!tPausa || running) return; if (!ocupado()) momento("pausa"); else if (++n < 12) tmPausa = setTimeout(mira, 1500); };
@@ -341,5 +342,5 @@
     };
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initUI); else initUI();
-  window.Publi = { ultimo: () => ultimo, momento, corta, marca, nueva, pausa, sigue, activo: () => !!act, tick, setOn, isOn: () => on, playAd, playMeme, ADS, MEMES, cierra: () => { if (adCierra) adCierra(); }, momentos: () => Object.entries(MEMEX).map(([k, x]) => ({ k, t: x.t || memeN(x.m[0]).n })), ver: m => rutina(() => playMeme(m, { gr: 1, lb: m.n })) };
+  window.Publi = { esperando, ultimo: () => ultimo, momento, corta, marca, nueva, pausa, sigue, activo: () => !!act, tick, setOn, isOn: () => on, playAd, playMeme, ADS, MEMES, cierra: () => { if (adCierra) adCierra(); }, momentos: () => Object.entries(MEMEX).map(([k, x]) => ({ k, t: x.t || memeN(x.m[0]).n })), ver: m => rutina(() => playMeme(m, { gr: 1, lb: m.n })) };
 })();
