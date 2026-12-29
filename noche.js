@@ -226,18 +226,22 @@
     return cortes !== nc ? "corte" : r;
   }
   // empieza() = justo antes de decir el número; llega() = la bola cae en su casilla. Devuelve true, "corte" (la han parado) o false (no se ha podido)
-  async function cante(n, id, empieza, llega) {
+  let pend = null; const salta = () => { if (pend) pend(); };   // «Al grano»: la escena que se ha cortado cuenta como vista
+  async function cante(n, id, empieza, llega) { pend = null;
     if (!raiz.Cantes || (raiz.PANAS && PANAS.on)) return false; if (id) { const x = CANTES.find(z => z.id === id); return x && vale(x, n) ? escena(x, n, empieza, llega) : false; }
     const N = CANTES.find(z => z.num && z.num[n] && vale(z, n)); if (N) return escena({ ...N, f: [N.num[n]] }, n, empieza, llega);   // el 47 tiene su propia frase: se cuela en mitad del acto
     if (!O) nueva(); const x = toca();
     if (x && vale(x, n)) {
-      const E = x.acto.e.filter(puedeEsta), j = E.indexOf(x), na = O.a; if (j === 0 && conTeatro() && !await teatro("telon", x.acto, ["ACTO " + (ROM[na] || na + 1), x.acto.n])) return "corte";
-      const r = await escena(x, n, () => { O.i++; O.x.push(x.id); if (j === E.length - 1) { O.e = ENTRE(); const v = lee("bingo.obraVista", {}); v[x.acto.id] = Date.now(); pon("bingo.obraVista", v); } O.c = S.called.length + 1; guarda(); if (E[j + 1]) prepara([E[j + 1].g, E[j + 1].f[0]]); if (empieza) empieza(); }, llega, [na, x.acto.n, j + 1, E.length]);
+      const E = x.acto.e.filter(puedeEsta), j = E.indexOf(x), na = O.a;
+      const avanza = () => { if (pend !== avanza) return; pend = null; O.i++; O.x.push(x.id); if (j === E.length - 1) { O.e = ENTRE(); const v = lee("bingo.obraVista", {}); v[x.acto.id] = Date.now(); pon("bingo.obraVista", v); } O.c = S.called.length + 1; guarda(); if (E[j + 1]) prepara([E[j + 1].g, E[j + 1].f[0]]); };
+      pend = avanza; if (j === 0 && conTeatro() && !await teatro("telon", x.acto, ["ACTO " + (ROM[na] || na + 1), x.acto.n])) return "corte";
+      const r = await escena(x, n, () => { avanza(); if (empieza) empieza(); }, llega, [na, x.acto.n, j + 1, E.length]);
       if (r === true && j === E.length - 1 && conTeatro() && S.called.length < 90) await teatro("saludo", x.acto, ["FIN DEL ACTO " + (ROM[na] || na + 1)]); return r;
     }
     // Ya han salido todos los actos: escenas sueltas, primero las que no se han visto hoy
     const V = CANTES.filter(z => vale(z, n)), P = V.filter(z => !O.x.includes(z.id) && z.p !== dibujo), Q = P.filter(z => z.c !== voz), L = Q.length ? Q : P.length ? P : V; if (!L.length) return false; const y = Reparto.elige(L, z => "cante/" + z.id);
-    return escena(y, n, () => { O.x.push(y.id); guarda(); if (empieza) empieza(); }, llega);
+    const suelta = pend = () => { if (pend !== suelta) return; pend = null; O.x.push(y.id); guarda(); };
+    return escena(y, n, () => { suelta(); if (empieza) empieza(); }, llega);
   }
   const libre = c => { const L = Array.from({ length: 90 }, (_, i) => i + 1).filter(n => !S.called.includes(n) && hay.has(c + "/nv_n" + n)); return L.length ? L[Math.floor(Math.random() * L.length)] : 47; };
   const muestra = id => cante(libre((CANTES.find(z => z.id === id) || {}).c), id).then(r => r === true);
@@ -256,5 +260,5 @@
   }
   // Segundos entre bola y bola: con la obra en marcha, casi nada (el tiempo de Ajustes, 12 s, se queda en medio segundo; si lo suben, sube en proporción)
   const pausa = () => puede() && typeof RI === "function" && RI().fx === 2 ? S.interval / 24 : 99;
-  raiz.NOCHE = { entre, pausa, misterio, CANTES, OBRA, tocaCante, cante, muestra, acto: verActo, sigue, enObra, estado: () => O, corta: () => { cortes++; if (raiz.Cantes && !(raiz.PANAS && PANAS.on)) raiz.Cantes.corta(); } };
+  raiz.NOCHE = { salta, entre, pausa, misterio, CANTES, OBRA, tocaCante, cante, muestra, acto: verActo, sigue, enObra, estado: () => O, corta: () => { cortes++; if (raiz.Cantes && !(raiz.PANAS && PANAS.on)) raiz.Cantes.corta(); } };
 })(typeof window !== "undefined" ? window : globalThis);

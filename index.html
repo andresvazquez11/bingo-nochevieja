@@ -39,6 +39,7 @@
     background:linear-gradient(180deg,var(--gold),var(--gold2))}
   button.sec{background:var(--panel2);color:var(--text);border:1px solid #ffffff22}
   button.big{font-size:20px;padding:14px 26px}
+  .btns .par{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%} .btns .par button{width:100%;min-width:0;padding:12px 4px;font-size:17px;white-space:nowrap}
   button.bingo{background:linear-gradient(180deg,#ff5c7a,#c2185b);color:#fff}
   button.linea{background:linear-gradient(180deg,#3ddc97,#1b9e6a);color:#04210f}
   button:disabled{opacity:.4;cursor:not-allowed}
@@ -116,7 +117,8 @@
       <canvas id="hist" class="hist"></canvas>
       <div class="btns">
         <button class="big" id="btnStart">▶ Empezar</button>
-        <button class="sec big" id="btnNext">Siguiente bola</button>
+        <div class="par"><button class="sec big" id="btnNext" title="Siguiente bola">Siguiente</button>
+        <button class="sec big" id="btnGrano" title="Corta lo que esté sonando, canta el número y sigue (tecla S)" disabled>⏭ Al grano</button></div>
       </div>
       <div class="ritmo" id="ritmoBox">
         <div class="rt-t"><span>⏩ Ritmo: <b id="ritmoNom">Completo</b></span><span class="rt-s" id="ritmoSeg"></span></div>
@@ -349,7 +351,7 @@
 <script src="cantes5.js?v=20261228k"></script>
 <script src="cantes6.js?v=20261228l"></script>
 <script src="noche-audios.js?v=20261228k"></script>
-<script src="noche.js?v=20261229b"></script>
+<script src="noche.js?v=20261229c"></script>
 <script src="marcador.js?v=20261212a"></script>
 <script src="musica-local.js?v=20261212a"></script>
 <script src="fotos/lista.js"></script>
@@ -424,10 +426,11 @@ function pedirToque(retry){   // el navegador bloqueó el sonido: se pide un toq
   tocaOv.onclick=()=>{ vDesbloquear(); const L=tocaPend.splice(0); tocaOv.remove(); tocaOv=null; L.forEach(f=>{ try{f()}catch(x){} }); }; }
 // key: nombre del audio pregenerado (audio/<acento>/<key>.mp3). Si no existe, se usa la voz del sistema.
 // Corte de voz: stopVoice deja sin efecto la frase en curso y lo que venía detrás, y libera el turno (antes el bingo se quedaba bloqueado si se pulsaba LÍNEA mientras alguien hablaba).
-let sayPend=null, enAnim=false, turno=0, corteFn=null, corteP=new Promise(r=>corteFn=r);
+let mudo=false, sayPend=null, enAnim=false, turno=0, corteFn=null, corteP=new Promise(r=>corteFn=r);
 function hablaP(f){ return new Promise(res=>{ const p={cut:false}; sayPend=p; f(v=>{ if(p.cut) return; if(sayPend===p) sayPend=null; res(v); }); }); }
 function cortaVoz(){ if(!sayPend) return; sayPend.cut=true; sayPend=null; if(busy&&!enAnim) busy=false; const f=corteFn; corteP=new Promise(r=>corteFn=r); f(); render(); }
 function say(text,key,accOv){
+  if(mudo) return new Promise(()=>{});   // resto de lo que se cortó con «Al grano»: ya no habla
   const acc=accOv||A(); let pn=null; if(window.PANAS&&PANAS.on){ PANAS.menciona(text); key=PANAS.clave(acc,text,key); pn=PANAS.audio(acc,key); }
   $("say").textContent=text; lastSay=text; broadcast();
   const lee=(res,yo)=>{ vozIni(acc); setTimeout(()=>{ if(sayPend===yo) vozFin(); res(); },PANAS.lectura(text)); };
@@ -454,7 +457,7 @@ function diceAudio(acc,text,key,res,ya){
     } else { vozIni(acc); tts(text,acc).then(()=>{vozFin();res()}); }
 }
 function avisoVoz(k,t){ try{ const d=document.createElement("div"); d.style.cssText="position:fixed;left:10px;bottom:10px;z-index:99999;background:#7a1020;color:#fff;border:2px solid #ffb3b3;border-radius:10px;padding:8px 12px;font:600 14px system-ui;max-width:60vw;box-shadow:0 4px 18px #000a"; d.textContent="⚠️ Voz del sistema ("+k+"): "+String(t).slice(0,90); document.body.appendChild(d); setTimeout(()=>d.remove(),9000); }catch(e){} }
-function stopVoice(){ try{speechSynthesis.cancel()}catch(e){} if(curAudio){ const c=curAudio; c._x=1; vRel(c); curAudio=null; } vozN=0; window.FX_VOZ=false; hablaOff(); if(window.Publi) Publi.corta(); if(window.Fotos) Fotos.grandeCierra(); if(window.PANAS) PANAS.corta(); if(window.NOCHE) NOCHE.corta(); cortaVoz(); }
+function stopVoice(){ mudo=false; try{speechSynthesis.cancel()}catch(e){} if(curAudio){ const c=curAudio; c._x=1; vRel(c); curAudio=null; } vozN=0; window.FX_VOZ=false; hablaOff(); if(window.Publi) Publi.corta(); if(window.Fotos) Fotos.grandeCierra(); if(window.PANAS) PANAS.corta(); if(window.NOCHE) NOCHE.corta(); cortaVoz(); }
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 // Acento efectivo: en modo «Mezcla» cada bola (y su charla) sale con uno de los dos, variando sin repetir más de 2 seguidas.
 let curAcc="ar", streak=0;
@@ -554,21 +557,42 @@ function render(highlight){
   HIST.set(S.called,highlight);
   $("count").textContent=`${S.called.length} / 90 bolas`; $("count").style.setProperty("--av",S.called.length/90);
   $("btnStart").textContent=running?"⏸ Pausa":"▶ "+(S.called.length?"Seguir":"Empezar");
-  $("btnNext").disabled=busy||S.called.length>=90;
+  $("btnNext").disabled=busy||S.called.length>=90; $("btnGrano").disabled=!busy&&!running;
   document.querySelectorAll("#accSel button").forEach(b=>b.classList.toggle("act",b.dataset.acc===S.acc));
   store.set("called",S.called); broadcast();
 }
 function drawNext(){
   if(busy||S.called.length>=90) return Promise.resolve();
   Relato.calla(); if(window.Publi&&Publi.activo()) stopVoice();   // se pulsó «Siguiente» con un meme de pausa en marcha
-  return Promise.race([sacaBola(),corteP]);
+  return Promise.race([sacaBola(),corteP]).then(()=>granoP);
+}
+/* «Al grano» (botón o tecla S): corta la escena, el anuncio o el comentario que esté sonando y vuelve al tablero.
+   Si el número aún no se había cantado, se canta sin más; la escena cortada se da por vista y la obra sigue por la siguiente. */
+let EN=null, granoP=null, granoOn=false;   // EN = la bola en marcha
+function cantaSolo(n){ const c=cantorElige(n); return c?say(c.t,c.k,c.a):say(ballText(A(),n),"n"+n); }
+function alGrano(){
+  if(granoOn||document.querySelector("#cantoOv,.mc-ov,.mc-win,.mc-pod,.mc-cam,#pnSel")) return;   // con la línea, el bingo o los premios en pantalla no hace nada
+  if(!busy||!EN){ if(sayPend||(window.Publi&&Publi.activo())) stopVoice(); cancelWait(); return; }
+  const e=EN, n=e.n, hecha=S.called.includes(n), aMedias=hecha&&!!sayPend&&lastSay.toLowerCase().includes(words(n).toLowerCase());   // se estaba diciendo el número: se repite entero
+  if(!hecha&&!e.ini&&enAnim&&window.NOCHE) NOCHE.salta();
+  const t=++turno; let fin; granoOn=true; granoP=new Promise(r=>fin=r);
+  const f=corteFn; stopVoice(); if(f===corteFn){ corteP=new Promise(r=>corteFn=r); f(); }
+  if(window.fxHide) fxHide(); enAnim=false; busy=true; const cp=corteP;
+  (async()=>{
+    if(!hecha){ S.called.push(n); store.set("called",S.called); render(true); segMarca(); } else render();
+    const di=!hecha||aMedias?cantaSolo(n):null; mudo=true;
+    await Promise.race([Promise.all([di,wait2(800)]),cp.then(()=>0)]);
+    const mio=()=>t===turno&&cp===corteP; granoOn=false; if(mio()) mudo=false;
+    if(mio()&&S.called.length>=90&&!e.fin){ e.fin=true; running=false; await Promise.race([Relato.canto("fin").then(()=>sayPool("end")),cp]); }
+    if(t===turno){ vozN=0; window.FX_VOZ=false; hablaOff(); busy=false; render(); }
+  })().catch(x=>{ console.warn("al grano",x); granoOn=mudo=false; if(t===turno) busy=false; }).finally(()=>{ granoP=null; fin(); });
 }
 async function sacaBola(){
   const t=++turno; busy=true; pickAcc(); render();
   const rest=[]; for(let n=1;n<=90;n++) if(!S.called.includes(n)) rest.push(n);
   const n=pick(rest);
-  const first=S.called.length===0;
-  if(first){ if(window.Publi){ Publi.nueva(); await Publi.momento("inicio"); if(!busy||t!==turno) return; } if(!await Relato.inicio()) await sayPool("start"); if(!busy||t!==turno) return; }
+  const first=S.called.length===0, yo=EN={n,ini:first,fin:false};
+  if(first){ if(window.Publi){ Publi.nueva(); await Publi.momento("inicio"); if(!busy||t!==turno) return; } if(!await Relato.inicio()) await sayPool("start"); if(!busy||t!==turno) return; yo.ini=false; }
   // Con animación: gira el bombo y la bola aparece; el número se anota y se canta justo en ese momento.
   const ev=RI().foto?planBall():null;
   window.__fxEsc="";
@@ -605,7 +629,7 @@ async function sacaBola(){
     else await sayPool("chat");
   }
   }
-  if(S.called.length>=90){ running=false; await Relato.canto("fin"); await sayPool("end"); }
+  if(S.called.length>=90){ running=false; yo.fin=true; await Relato.canto("fin"); await sayPool("end"); }
   vozN=0; window.FX_VOZ=false; hablaOff();   // acabó el turno: la cara del que hablaba se quita siempre
   if(busy&&t===turno&&RI().foto&&marcoOn()&&Fotos.marcoRecien(S.called.length)){ await wait2(acto?0:500); await Fotos.grande(Fotos.marcoEstado(S.called.length),acto?3000:5000); }   // foto completa: se ve entera unos segundos
   if(!acto&&window.Publi&&RI().publi&&busy&&t===turno&&S.called.length<90){ try{ await Publi.tick(S.called.length,ent); if(busy&&t===turno) await Relato.tras(Publi.ultimo()); }catch(e){} }
@@ -712,6 +736,7 @@ async function playReal(id,text){
   return playReal1(id,text);
 }
 function playReal1(id,text){
+  if(mudo) return new Promise(()=>{});
   return hablaP(res=>{
     const urls=[`audio/jp/${id}.mp3`,`${LOCAL}/audio/jp/${id}.mp3`]; let k=0;
     const next=()=>{ if(k>=urls.length) return res(false); const a=new Audio(urls[k++]); a.volume=volFor("jp"); curAudio=a; let on=false; const fin=()=>{ if(on){on=false;vozFin()} };
@@ -831,6 +856,8 @@ pintaRitmo();
 $("btnStart").onclick=()=>{ if(!running&&!S.called.length&&S.bromasOn&&playerNames().length&&typeof prepararVoces==="function") prepararVoces(true); if(running){ pauseLoop(); if(window.Publi) Publi.pausa(); } else startLoop(); };
 $("btnNext").onclick=async()=>{ if(running) await pauseLoop(); drawNext(); };
 $("btnRepeat").onclick=()=>{ const l=S.called[S.called.length-1]; if(!l)return; stopVoice(); { const c=cantorElige(l); if(c) say(c.t,c.k,c.a); else say(ballText(A(),l),"n"+l); } };
+$("btnGrano").onclick=()=>{ $("btnGrano").blur(); alGrano(); };
+document.addEventListener("keydown",e=>{ if((e.key==="s"||e.key==="S")&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)&&!document.body.classList.contains("aj")) alGrano(); });
 $("btnUndo").onclick=()=>{ if(!S.called.length||enAnim)return; if(!confirm("¿Anular la última bola ("+S.called[S.called.length-1]+")?"))return; const r=running; if(r) pauseLoop(); stopVoice(); const fuera=S.called.pop(); busy=false; render(); if(window.Publi) Publi.momento("anular",false,fuera).then(()=>{ if(r&&!running&&!busy) startLoop(); }); else if(r) startLoop(); };
 // Tras cantar línea o bingo: la felicitación, Mariló y el meme del brindis (o, si ya salió en esta partida, un recorte)
 function trasCanto(k,espera){ const t0=Date.now(); if(window.Publi) Publi.marca(k);
