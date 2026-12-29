@@ -104,5 +104,7 @@
     const n = S.called.length; if (S.homenajeOn === false || !window.NOCHE || !NOCHE.puede() || (window.PANAS && PANAS.on) || n < BOLA - 12) return false; let v = 0; try { v = +localStorage.getItem(K) || 0; } catch (e) { } if (Date.now() - v < 432e5) return false;
     if (n < BOLA) { prepara(); return false; } try { localStorage.setItem(K, Date.now()); } catch (e) { } const todo = () => ver(); if (window.REVER) REVER.apunta("El homenaje a Pepe y Lola", todo); await INTRO.conSalto(todo); return true;
   }
-  window.HOMENAJE = { ver, auto };
+  // Hora a la que salió (0 si puede volver a salir) y olvidarlo, para poder probarlo
+  const visto = () => { let v = 0; try { v = +localStorage.getItem(K) || 0; } catch (e) { } return Date.now() - v < 432e5 ? v : 0; }, olvida = () => { try { localStorage.removeItem(K); } catch (e) { } };
+  window.HOMENAJE = { ver, auto, visto, olvida };
 })();

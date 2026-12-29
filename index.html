@@ -278,6 +278,7 @@
         <div class="row">📺 Publicidad y memes: <select id="publiSel"></select> <button class="sec" id="btnPubliTest">▶ Probar</button> <label><input type="checkbox" id="memesOn" checked> 😂 Memes durante la partida</label> <span class="note">La casilla quita solo los memes; el botón «📺 Publi» de arriba quita los memes y los anuncios.</span></div>
         <label><input type="checkbox" id="introOn" checked> 🎬 Presentación al empezar la primera partida de la noche</label>
         <label><input type="checkbox" id="homenajeOn" checked> ❤️ Homenaje a Pepe y Lola a mitad de la primera partida (una vez por noche)</label>
+        <button class="sec" id="btnHoNo">↺ Poner como no visto</button> <span class="note" id="hoNota" role="status"></span>
         <label><input type="checkbox" id="histOn" checked> 🎬 La bola grande cuenta una historia distinta cada vez</label>
         <button class="sec" id="btnHist">🎬 Ver la siguiente historia</button> <span class="note" id="histNom"></span>
       </div>
@@ -356,7 +357,7 @@
 <script src="noche-audios.js?v=20261229j"></script>
 <script src="noche.js?v=20261229p"></script>
 <script src="intro.js?v=20261229k"></script>
-<script src="homenaje.js?v=20261229n"></script>
+<script src="homenaje.js?v=20261229q"></script>
 <script src="marcador.js?v=20261229j"></script>
 <script src="musica-local.js?v=20261212a"></script>
 <script src="fotos/lista.js"></script>
@@ -884,7 +885,7 @@ async function finFiesta(ya){ if(!window.NOCHE||!NOCHE.fiesta||(window.PANAS&&PA
 $("btnLinea").onclick=async()=>{ await pauseLoop(); stopVoice(); pickAcc(); trasCanto("linea"); confetti(80); broadcastEvent("linea"); const a=rainTake(false); if(a) Fotos.rain(a,5500); };
 $("btnBingo").onclick=async()=>{ await pauseLoop(); stopVoice(); pickAcc(); trasCanto("bingo",photosReady()&&S.fotoOn?10800:0); confetti(300); broadcastEvent("bingo"); if(photosReady()&&S.fotoOn){ const a=rainTake(true); if(a) Fotos.rain(a,8500); Fotos.marcoDestapa(true); pintaMarco(); broadcast(); } };
 // panel de ajustes: se abre a la derecha; Esc o tocar fuera lo cierra
-function abreAjustes(si,k){ document.body.classList.toggle("aj",si); $("btnAjustes").setAttribute("aria-expanded",si); if(si){ $("ajustes").focus({preventScroll:true}); if(k){ const d=document.querySelector(`#ajustes details[data-k="${k}"]`); for(let p=d;p;p=p.parentElement&&p.parentElement.closest("details")) p.open=true; setTimeout(()=>d.scrollIntoView({block:"start",behavior:"smooth"}),60); } } else $("btnAjustes").focus({preventScroll:true}); }
+function abreAjustes(si,k){ document.body.classList.toggle("aj",si); $("btnAjustes").setAttribute("aria-expanded",si); if(si){ hoEstado(); $("ajustes").focus({preventScroll:true}); if(k){ const d=document.querySelector(`#ajustes details[data-k="${k}"]`); for(let p=d;p;p=p.parentElement&&p.parentElement.closest("details")) p.open=true; setTimeout(()=>d.scrollIntoView({block:"start",behavior:"smooth"}),60); } } else $("btnAjustes").focus({preventScroll:true}); }
 $("btnAjustes").onclick=()=>abreAjustes(!document.body.classList.contains("aj")); $("ajX").onclick=$("ajVelo").onclick=()=>abreAjustes(false); $("btnMoviles").onclick=()=>abreAjustes(true,"vivo");
 addEventListener("keydown",e=>{ if(e.key==="Escape"&&document.body.classList.contains("aj")&&!document.getElementById("invOv")) abreAjustes(false); });
 // Dentro de tele.html (márgenes para el televisor) la pantalla completa es la de esa página, para que no se pierdan los márgenes
@@ -925,6 +926,8 @@ $("fxMs").value=S.fxMs; $("fxVal").textContent=(S.fxMs/1000).toFixed(1);
 $("fxMs").oninput=e=>{S.fxMs=+e.target.value;store.set("fxMs2",S.fxMs);$("fxVal").textContent=(S.fxMs/1000).toFixed(1)};
 $("introOn").checked=S.introOn; $("introOn").onchange=e=>{S.introOn=e.target.checked;store.set("introOn",S.introOn)};
 $("homenajeOn").checked=S.homenajeOn; $("homenajeOn").onchange=e=>{S.homenajeOn=e.target.checked;store.set("homenajeOn",S.homenajeOn)};
+function hoEstado(){ const v=window.HOMENAJE?HOMENAJE.visto():0; $("btnHoNo").disabled=!v; $("hoNota").textContent=v?"Ya salió a las "+new Date(v).toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"})+".":"No visto: saldrá a partir de la bola 40."; }
+$("btnHoNo").onclick=()=>{ HOMENAJE.olvida(); hoEstado(); };
 $("histOn").checked=S.histOn; $("histOn").onchange=e=>{S.histOn=e.target.checked;store.set("histOn",S.histOn)};
 { let hi=0; $("btnHist").onclick=()=>{ const id=BolaHistorias.ids[hi%BolaHistorias.ids.length]; hi++; const b=$("ball"); b.textContent=1+Math.floor(Math.random()*90); setBC(b,+b.textContent); const nom=BolaHistorias.play(b,+b.textContent,id); $("histNom").textContent=`${hi}/${BolaHistorias.ids.length}: ${nom}`; }; }
 $("btnFx").onclick=()=>{ const specials=[13,22,31,90,11,7,20,69]; const n=Math.random()<0.5?pick(specials):1+Math.floor(Math.random()*90); fxShow(n,A(),S.fxMs); };
