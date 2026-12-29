@@ -340,7 +340,7 @@
 <script src="bolahistorias.js?v=20261223a"></script>
 <script src="efectos.js?v=20261228a"></script>
 <script src="memesfx.js?v=20261222d"></script>
-<script src="publi.js?v=20261228b"></script>
+<script src="publi.js?v=20261229a"></script>
 <script src="paseos.js?v=20261224e"></script>
 <script src="cantes.js?v=20261228d"></script>
 <script src="cantes2.js?v=20261224e"></script>
@@ -349,7 +349,7 @@
 <script src="cantes5.js?v=20261228k"></script>
 <script src="cantes6.js?v=20261228l"></script>
 <script src="noche-audios.js?v=20261228k"></script>
-<script src="noche.js?v=20261228j"></script>
+<script src="noche.js?v=20261229b"></script>
 <script src="marcador.js?v=20261212a"></script>
 <script src="musica-local.js?v=20261212a"></script>
 <script src="fotos/lista.js"></script>
@@ -584,11 +584,12 @@ async function sacaBola(){
   const c=S.called.length, p=P[A()];
   const acto=!!(cantada&&CT&&CT.sigue&&CT.sigue());   // en mitad de un acto de la obra: ni comentarios ni anuncios hasta el entreacto
   const rel=acto||await Relato.bola(n,c,esc), rec=c>=2&&!cantada&&!(rel&&Math.random()<.65);   // si habla la historia, no hay además comentario suelto
+  const ent=!cantada&&window.NOCHE&&NOCHE.entre?NOCHE.entre():0;   // entreacto de Nochevieja: qué bola es
   if(mixP()){
-    if(!rel) await mixBola(n,c);
-    if(rec) await recorteAzar();
+    if(ent) await entreacto(ent,rel,n,c);
+    else { if(!rel) await mixBola(n,c); if(rec) await recorteAzar(); }
     if(MIXP.milestone[c]){ if(RI().k) await mixHito(c); }
-    else if(!rel&&Math.random()*100<S.chatty*RI().k) await mixCharla();
+    else if(!rel&&!ent&&Math.random()*100<S.chatty*RI().k) await mixCharla();
   } else {
   if(!rel) await mariloBola(n,c);
   if(rec) await recorteAzar();
@@ -607,7 +608,7 @@ async function sacaBola(){
   if(S.called.length>=90){ running=false; await Relato.canto("fin"); await sayPool("end"); }
   vozN=0; window.FX_VOZ=false; hablaOff();   // acabó el turno: la cara del que hablaba se quita siempre
   if(busy&&t===turno&&RI().foto&&marcoOn()&&Fotos.marcoRecien(S.called.length)){ await wait2(acto?0:500); await Fotos.grande(Fotos.marcoEstado(S.called.length),acto?3000:5000); }   // foto completa: se ve entera unos segundos
-  if(!acto&&window.Publi&&RI().publi&&busy&&t===turno&&S.called.length<90){ try{ await Publi.tick(S.called.length); if(busy&&t===turno) await Relato.tras(Publi.ultimo()); }catch(e){} }
+  if(!acto&&window.Publi&&RI().publi&&busy&&t===turno&&S.called.length<90){ try{ await Publi.tick(S.called.length,ent); if(busy&&t===turno) await Relato.tras(Publi.ultimo()); }catch(e){} }
   let tira=false; if(window.PANAS&&PANAS.on&&RI().foto&&S.fotoOn&&photosReady()&&busy&&t===turno){ try{ tira=await PANAS.tira(S.called.length); }catch(e){} if(t!==turno) return; }
   if(window.PANAS&&PANAS.on&&RI().k&&!tira&&busy&&t===turno&&S.called.length<90&&!(window.Publi&&Publi.ultimo())){ try{ await PANAS.sonido(S.called.length); }catch(e){} if(t!==turno) return; }
   if(t!==turno) return;
@@ -725,6 +726,10 @@ async function recorte(tipo,prob){ if(!S.recOn||!running&&tipo==="az"||Math.rand
   if(Math.random()<0.75){ const x=nuestroSaca(); if(x){ await wait2(300); await say(x.t,x.k,x.q); return; } }
   const r=recElige(tipo); if(!r) return; await wait2(300); await playReal(r[0],r[1]); }
 const recorteAzar=()=>recorte("az",S.recP*RI().k), recorteLB=()=>recorte("lb",35);
+// Entreacto: en la primera bola, un andaluz (y luego un anuncio); en la segunda, un argentino o un comentario nuestro, por turnos (y luego un meme)
+let tocaArg=Math.random()<.5, jpHoy=new Set(), jpC=0;
+async function recorteDe(arg){ if(!S.recOn) return; if(S.called.length<jpC) jpHoy.clear(); jpC=S.called.length; const r=Reparto.elige(RECORTES.filter(r=>r[3]==="az"&&!jpHoy.has(r[0])&&/^arg_/.test(r[0])===arg&&recNivel(r)>0),r=>"jp/"+r[0],r=>recNivel(r)===2?2:1); if(!r) return; jpHoy.add(r[0]); await wait2(300); await playReal(r[0],r[1]); }
+async function entreacto(j,rel,n,c){ if(Math.random()>=RI().k) return; if(j%2) return recorteDe(false); tocaArg=!tocaArg; if(tocaArg) return recorteDe(true); if(!rel) return mixBola(n,c); }
 async function mariloBola(n,c){
   if(!running||c<3||(RI().k<1&&Math.random()>=RI().k)) return;
   const acc=A();

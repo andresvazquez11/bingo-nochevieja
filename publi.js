@@ -256,7 +256,7 @@
     }
     return false;
   }
-  function nueva() { newPlan(); usados = new Set(); hechos = {}; sueltos = 0; cantado = {}; lastMeme = -9; lastC = 0; sorteoFx(); }
+  function nueva() { vistosAd = new Set(); marcaAd = ""; newPlan(); usados = new Set(); hechos = {}; sueltos = 0; cantado = {}; lastMeme = -9; lastC = 0; sorteoFx(); }
   function marca(k) { cantado[k] = true; }
 
   // Pausa: si sigue en pausa unos segundos (y no hay nada abierto encima), sale el de la espera; al volver tras más de un minuto, Travolta
@@ -284,11 +284,30 @@
   // Momentos según cómo va la partida: [clave, a partir de qué bola, condición]. Tienen 12 bolas de margen por si coinciden con un anuncio, otro meme o un acto de la obra.
   const CUANDO = () => [...fxEn.map((b, i) => ["fx" + i, b]), ["sinlinea", 30, () => finales === "nervios" && !cantado.linea && !cantado.bingo], ["mitad", 45, () => finales === "porfa"], ["porfa", 59, () => finales === "porfa" && !cantado.bingo], ["nervios", 71, () => finales === "nervios" && !cantado.bingo]];
   let ultimo = null;   // qué ha salido en este turno (lo comenta la historia de la noche)
-  async function tick(c) {
+  // Entreactos de Nochevieja: un anuncio en la primera bola y un meme en la segunda. Ninguno se repite en la partida.
+  let vistosAd = new Set(), marcaAd = "";
+  function otroAd() {
+    let id = Object.values(plan)[0]; const quedan = ADS.filter(a => !vistosAd.has(a.id));
+    if (id) delete plan[Object.keys(plan)[0]];
+    else {
+      let L = []; try { L = JSON.parse(localStorage.getItem("bingo.publiOrden") || "[]"); } catch (e) { }
+      const hay = i => quedan.some(a => a.id === i), m = i => ADS.find(a => a.id === i).m; let P = L.filter(hay); if (!P.length) { P = shuffle(quedan.map(a => a.id)); L = L.concat(P); }
+      id = P.find(i => m(i) !== marcaAd) || P[0]; if (!id) return null; try { localStorage.setItem("bingo.publiOrden", JSON.stringify(L.filter(i => i !== id))); } catch (e) { }
+    }
+    const a = ADS.find(z => z.id === id); vistosAd.add(id); marcaAd = a.m; return a;
+  }
+  async function enEntreacto(c, j) {
+    if (j % 2) { const a = otroAd(); if (a) { await sleep(300); return playAd(a); } }
+    if (!memesOn) return; await sleep(300);
+    for (const [k, t, si] of CUANDO()) if (!k.startsWith("fx") && !hechos[k] && c >= t && c < t + 14 && (!si || si())) { hechos[k] = 1; if (await momento(k)) return; }
+    return Math.random() < .35 ? await suelto() || siguienteFx() : await siguienteFx() || suelto();
+  }
+  async function tick(c, ent) {
     ultimo = null;
     if (!on || playing) return;
     if (!plan || (c <= 1 && lastC > 1)) nueva();
     lastC = c;
+    if (ent) return enEntreacto(c, ent);
     const cp = Object.keys(plan).map(Number).filter(b => b <= c && b > c - 12)[0], id = plan[cp];   // en mitad de un acto de la obra no hay anuncios: el que tocaba espera al entreacto
     if (id) { delete plan[cp]; await sleep(500); await playAd(ADS.find(a => a.id === id)); return; }
     if (!memesOn || c - lastMeme < 2) return;
