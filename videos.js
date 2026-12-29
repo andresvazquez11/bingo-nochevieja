@@ -20,6 +20,7 @@
     if (!P && window.NOCHE && window.Cantes) L.unshift({ t: "🎭 La obra, acto por acto", v: NOCHE.OBRA.map(a => ({ t: a.n, f: () => NOCHE.acto(a.id) })) });
     if (!P && window.NOCHE && window.Cantes && Cantes.misterios && typeof Relato !== "undefined") L.splice(1, 0, { t: "🕵️ Los misterios de la noche, enteros", v: Object.keys(RL_TRAMAS).map(k => ({ t: RL_TRAMAS[k].n, f: () => Relato.muestra(k) })) });
     if (!P && window.INTRO) L.unshift({ t: "🎬 Presentación", v: [{ t: "La presentación del bingo", f: () => INTRO.ver() }] });
+    if (!P && window.HOMENAJE) L.splice(1, 0, { t: "❤️ Homenaje a Pepe y Lola", v: [{ t: "El homenaje, entero", f: () => HOMENAJE.ver() }] });
     if (P) L.push({ t: "🎭 Escenas", v: [...(PN.PASEOS || []), ...(PN.SONIDOS || [])].map(x => ({ t: x.n, f: () => PANAS.sonido(99, x.id) })) });
     if (window.Publi) { L.push({ t: "📺 Anuncios", v: Publi.ADS.map(a => ({ t: a.t, f: () => Publi.playAd(a) })) }); L.push({ t: "😂 Memes", v: Publi.momentos().map(m => ({ t: m.t, f: () => Publi.momento(m.k, true) })).concat(Publi.MEMES.filter(m => m.i).map((m, i) => ({ t: "Foto con locución " + (i + 1), f: () => Publi.ver(m) }))) });   /* como en la partida: frase de uno de nosotros y efecto sobre el tablero */ }
     return L.filter(s => s.v.length);
@@ -57,7 +58,7 @@
     ov.querySelector("[data-todo]").focus({ preventScroll: true });
   }
   // Mientras se ve algo, los toques no llegan al bingo que hay debajo; las teclas tampoco (la barra espaciadora es «Empezar»)
-  for (const ev of ["pointerdown", "mousedown", "touchstart", "click"]) window.addEventListener(ev, e => { if (!barra || (tocaOv && tocaOv.contains(e.target))) return; const q = e.target.closest && e.target.closest(".vd-bar button"); e.stopPropagation(); if (ev !== "click") return; e.preventDefault(); if (q) "p" in q.dataset ? parar() : salta && salta(); }, { capture: true, passive: false });
+  for (const ev of ["pointerdown", "mousedown", "touchstart", "click"]) window.addEventListener(ev, e => { if (!barra || (tocaOv && tocaOv.contains(e.target)) || (e.target.closest && e.target.closest(".ho-col"))) return; const q = e.target.closest && e.target.closest(".vd-bar button"); e.stopPropagation(); if (ev !== "click") return; e.preventDefault(); if (q) "p" in q.dataset ? parar() : salta && salta(); }, { capture: true, passive: false });
   window.addEventListener("keydown", e => { if (!ov) return; e.stopPropagation(); if (e.key === "Escape") { e.preventDefault(); barra ? parar() : cerrar(); } else if (barra && e.key === "ArrowRight" && salta) salta(); }, true);
   const boton = $("btnVideos"); if (boton) boton.onclick = abrir;
   window.Videos = { abrir, cerrar, secciones };
