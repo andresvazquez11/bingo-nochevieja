@@ -75,10 +75,10 @@
   }
   const K = "bingo.introVista", activa = () => { return S.introOn !== false; };
   async function ver() {
-    const G = [], P = []; let fuera = false, k = null; G.cara = {};
-    for (const [d, s] of NOCHE.INTRO) { const T = NOCHE.trozos(s).filter((l, i, a) => vOn(l.q) && vOn(a[0].q) && NOCHE.hay.has(l.q + "/" + NOCHE.clave(l))); if (!T.length && d !== "cuenta") continue; const l = T.map(x => { P.push(x); return { q: x.q, i: P.length - 1, k: d === "cuenta" ? "tres" : "" }; }); for (const x of T) if (!(x.q in G.cara)) G.cara[x.q] = (hablaCara(x.q) || { u: "" }).u; G.push({ d, l }); }
+    await NOCHE.caras(); const G = [], P = []; let fuera = false, k = null; G.cara = {};
+    for (const [d, s] of NOCHE.INTRO) { const T = NOCHE.trozos(s).filter((l, i, a) => vOn(l.q) && vOn(a[0].q) && NOCHE.hay.has(l.q + "/" + NOCHE.clave(l))); if (!T.length && d !== "cuenta") continue; const l = T.map(x => { P.push(x); return { q: x.q, i: P.length - 1, k: d === "cuenta" ? "tres" : "" }; }); for (const x of T) if (!(x.q in G.cara)) G.cara[x.q] = (NOCHE.cara(x.q) || { u: "" }).u; G.push({ d, l }); }
     if (P.length < 3) return false; G.foto = Object.values(G.cara).filter(Boolean).at(-1) || "";
-    const A = P.map(l => { const a = new Audio(); a.preload = "auto"; a.src = `audio/${l.q}/${NOCHE.clave(l)}.mp3`; return a; }), suena = []; A.length = 0;
+    P.forEach(l => NOCHE.pide(l.q, NOCHE.clave(l))); const suena = [];
     const son = (c, v) => { if (!S.sfxOn) return; const a = new Audio(`audio/fx/${c}.mp3`); a.volume = v; suena.push(a); a.play().catch(nada); };
     try { return await Cantes.corre("intro", { n: 1, caras: [], guion: G, son, tope: 90000, antes: q => { k = q; k.al(() => fuera = true); }, dice: async i => { if (fuera) return; const l = P[i]; h.rotulo(k, NOM_VOZ[l.q] || "", l.t); await say(l.t, NOCHE.clave(l), l.q); if (!fuera) h.rotulo(k); } }); }
     finally { suena.forEach(a => { let v = a.volume; const q = setInterval(() => { v -= .12; if (v <= 0) { a.pause(); clearInterval(q); } else a.volume = v; }, 40); }); }

@@ -26,6 +26,9 @@
     pon(R.RL_CHISTES, [...R.RL_CHISTES.filter(vale), ...PN.CHISTES, ...Object.values(PN.MOTES)]);
     pon(R.RL_SUELTAS, [...R.RL_SUELTAS.filter(vale), ...Object.entries(PN.LINEAS).flatMap(([q, L]) => L.map(t => q + ":" + t)), ...(PN.RECORTES || [])]);
     [...(PN.SONIDOS || []), ...(PN.PASEOS || []), ...(PN.CANTES || [])].forEach(x => x.f.forEach(s => s.split("|").filter(l => l[3] !== "@").forEach(mete)));      // «ma:@clave@texto» = un audio suyo de verdad, que ya existe
+    // La obra: historias por actos, narradores, presentación, remate y el vídeo de una familia («ma#robado» = un audio suyo de verdad)
+    for (const a of PN.OBRA || []) for (const e of a.e) e[1].split("|").filter(l => l[2] === ":" && l[3] !== "@").forEach(mete); for (const N of Object.values(PN.NARRA || {})) [N.ini, ...N.g, N.fin].filter(Boolean).forEach(mete);
+    [...(PN.INTRO || []).map(x => x[1]), ...((PN.FIESTA || {}).otra || []), ...Object.values((PN.HISTORIA || {}).F || {}).map(f => f.join(":"))].forEach(mete);
     if (D.words) for (const [q, t] of Object.entries(PN.CANTA || {})) for (let n = 1; n <= 90; n++) mete(q + ":" + t.replace("{w}", D.words(n)));
     const par = s => { mete(s); const l = trozos(s)[0]; return [l.q, l.t]; };
     for (const [g, L] of Object.entries(PN.FIJAS)) D.MIXP[g].push(...L.map(par));
@@ -50,7 +53,7 @@
   if (modo === "panas" && !raiz.PN) modo = "falta";                    // está elegido, pero aquí no hay clave: se pide más abajo
 
   // Aparta todo lo del bingo actual y trae lo del otro. Si algo falla (sin sitio), no se toca nada.
-  const COMUN = ["bingo.tele"], NO_COPIAR = ["called", "relato", "reparto", "plan", "fotosUsadas", "cineCola", "cineHist", "players", "grupos", "grupoAct", "marcador", "mmFrase", "liveId", "fxCola", "publiOrden", "nombresGen", "favSel", "favTxt"].map(k => "bingo." + k);
+  const COMUN = ["bingo.tele"], NO_COPIAR = ["called", "relato", "reparto", "plan", "fotosUsadas", "cineCola", "cineHist", "players", "grupos", "grupoAct", "marcador", "mmFrase", "liveId", "fxCola", "publiOrden", "nombresGen", "favSel", "favTxt", "obra", "obraVista", "remate", "introVista", "homenajeVisto", "homenajePartida", "tomasVisto"].map(k => "bingo." + k);
   const propias = () => Object.keys(LS).filter(k => k.startsWith("bingo.") && !COMUN.includes(k));
   function cambia(a) {
     const de = LS.getItem("modo.bingo") === "panas" ? "panas" : "nochevieja"; if (a === de) return location.reload();
@@ -79,12 +82,12 @@
     k = await llaveDe(clave, s); let p; try { p = await trae(k, s); } catch (e) { return e.message === "red" || e instanceof TypeError ? "red" : "mal"; }
     LS.setItem("panas.k", b64.a(await crypto.subtle.exportKey("raw", k))); llave = k; (0, eval)(p.guion); paq = p; return "ok";
   }
-  const cache = new Map();
+  const cache = new Map(), hechas = new Map();
   function archivo(ruta) {           // ruta → dirección que se puede poner en un <audio> o <img>
     if (!paq) return Promise.resolve(ruta); if (cache.has(ruta)) return cache.get(ruta);
     const P = (async () => { const f = paq.archivos[ruta], k = await guardada(); const r = await fetch("panas/" + f + ".bin"); if (!r.ok) throw new Error("red");
       return URL.createObjectURL(new Blob([await abre(k, await r.arrayBuffer())], { type: /mp3$/.test(ruta) ? "audio/mpeg" : /mp4$/.test(ruta) ? "video/mp4" : /webp$/.test(ruta) ? "image/webp" : "image/jpeg" })); })();
-    cache.set(ruta, P); P.catch(() => cache.delete(ruta)); return P;
+    cache.set(ruta, P); P.then(u => hechas.set(ruta, u)).catch(() => { }); P.catch(() => cache.delete(ruta)); return P;
   }
 
   /* ---- la foto de quien se nombra, encima de la cara del que habla ---- */
@@ -106,14 +109,14 @@
     return R;
   }
   /* ---- aquí hay muchas más fotos: más polaroids, más fotos-puzzle y una tira de cine cuatro veces por partida ---- */
-  const TIRAS = [19, 38, 56, 74];
-  async function tira(c) { if (!on || !TIRAS.includes(c) || !raiz.Fotos || !Fotos.tira) return false; await Promise.race([Fotos.tira(8, 11000), corteP]); Fotos.tiraCierra(); return true; }
+  const TIRAS = [19, 38, 56, 74]; let tHecha = 0, tUlt = 99;   // si toca en mitad de un acto, espera al entreacto
+  async function tira(c) { if (c < tUlt) tHecha = TIRAS.filter(t => t < c - 9).at(-1) || 0; tUlt = c; const toca = TIRAS.filter(t => t <= c && t > tHecha).at(-1); if (toca) tHecha = toca; if (!on || !toca || !raiz.Fotos || !Fotos.tira) return false; await Promise.race([Fotos.tira(8, 11000), corteP]); Fotos.tiraCierra(); return true; }
   let cortes = 0; const corta = () => { cortes++; if (raiz.Paseos) raiz.Paseos.corta(); if (raiz.Cantes) raiz.Cantes.corta(); };      // pausa, línea o bingo: se quita lo que esté cruzando
   let sHechos = new Set(), sEn = null, sUlt = 99;
-  async function sonido(c, prueba, fija) {
+  async function sonido(c, prueba, fija, ent) {
     const L = [...(raiz.PN.SONIDOS || []), ...(raiz.PN.PASEOS || [])]; if (!on || !L.length) return false;
     if (!prueba) { if (!sEn || c < sUlt) { sHechos = new Set(); sEn = L.map(x => x.b[0] + Math.floor(Math.random() * (x.b[1] - x.b[0] + 1))); } sUlt = c; }
-    const i = prueba ? L.findIndex(x => x.id === prueba) : L.findIndex((x, i) => !sHechos.has(i) && c >= sEn[i] && c < sEn[i] + 9); if (i < 0) return false; if (!prueba) sHechos.add(i);
+    const i = prueba ? L.findIndex(x => x.id === prueba) : L.findIndex((x, i) => !sHechos.has(i) && c >= sEn[i] && (ent || c < sEn[i] + 9)); if (i < 0) return false; if (!prueba) sHechos.add(i);
     const x = L[i], F = x.f.filter(f => trozos(f).every(l => vOn(l.q))); if (!F.length) return false; const fr = fija || Reparto.elige(F, z => "sonido/" + z), f = trozos(fr); if (!prueba && raiz.REVER) REVER.apunta(x.n, () => sonido(99, x.id, fr));
     const nc = cortes; if (x.p && raiz.Paseos) { const C = (x.con || []).every(q => vOn(q)) && await elenco(x.q); if (!C) return false; let I = [], M = null, nl = -1, ya = false; const FX = {}; try { I = await Promise.all((x.img || []).map(archivo)); M = x.mus ? await archivo(x.mus) : null; for (const k in x.fx || {}) FX[k] = await archivo(x.fx[k]); } catch (e) { return false; }               // cruza la pantalla mientras hablan
       await Promise.race([Promise.all([raiz.Paseos.corre(x.p, C, { img: I, son: S.sfxOn, t: x.t, h: x.h, mus: M, pos: x.pos, au: x.au, linea: () => nl, fin: () => ya, fx: FX }), (async () => { await new Promise(r => setTimeout(r, x.d || 900)); for (const l of f) { if (cortes !== nc) return; nl++; if (nl === 1 && x.pa) await new Promise(r => setTimeout(r, x.pa)); if (cortes !== nc) return; await Promise.race([say(l.t, null, l.q), corteP]); } ya = true; })()]), corteP]); if (cortes === nc) raiz.Paseos.corta(); return true; }
@@ -157,7 +160,12 @@
     const x = q(".x"); if (falta) { x.hidden = true; pide(); } else x.onclick = () => d.remove(); d.addEventListener("keydown", e => { if (e.key === "Escape" && !falta) d.remove(); e.stopPropagation(); }); if (!falta) q(".ya").focus();
   }
 
-  const api = raiz.PANAS = { on, elegir, cambia, archivo,
+  // Para la obra (noche.js): caras y efectos ya descifrados
+  const PROPIOS = new Set("brindis cinta coro cortinilla disco gallina jabali motor pajaro plumero reloj risas torno tren".split(" ")); let car = null;
+  const listas = () => paq ? car = car || Promise.race([Promise.all((raiz.PN.CARAS || []).filter(c => /^fotos\/panas\//.test(c.u)).map(c => archivo(c.u).catch(() => 0))), new Promise(r => setTimeout(r, 9000))]) : 0;
+  const abierta = u => paq && /^fotos\/panas\//.test(u || "") ? hechas.get(u) || (archivo(u).catch(() => 0), "") : u, fx = k => paq && PROPIOS.has(k) ? archivo(`fotos/panas/fx_${k}.mp3`) : null;
+
+  const api = raiz.PANAS = { on, elegir, cambia, archivo, listas, abierta, fx, tiene: k => audios.has(k),
     clave: (q, t, k) => X ? X.clave(q, t, k) : k,
     // null = como siempre · "" = aún sin grabar (solo texto) · promesa = audio cifrado
     audio: (q, k) => !X || !/^pn_/.test(k || "") ? null : !audios.has(q + "/" + k) ? "" : paq ? archivo(`audio/${q}/${k}.mp3`) : null,

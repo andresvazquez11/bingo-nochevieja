@@ -1,5 +1,5 @@
 /* Homenaje a Pepe y Lola: se apaga la sala, Tomy pide silencio, se ve el vídeo y Tomy, llorando, devuelve las risas; Andrés le acerca los pañuelos. Todo se congela con la barra espaciadora y se puede saltar.
-   HOMENAJE.ver() entero; ver("entra") o ver("sale"), solo esa parte. */
+   HOMENAJE.ver() entero; ver("entra") o ver("sale"), solo esa parte. Otros homenajes usan la misma sala con HOMENAJE.crea({…}). */
 (function () {
   "use strict";
   if (!window.Cantes || !Cantes.h || !Cantes.h.actor || !Cantes.h.rotulo) return;
@@ -11,7 +11,7 @@
   const GOTA = `<path d="M0 -13Q11 4 0 11Q-11 4 0 -13Z" fill="#6cc8ff" stroke="#1d5f9a" stroke-width="2.5"/>`;
 
   E.homenaje = async function (k) {
-    const { parte, voz, cara } = k.o.guion, W = k.W, cx = W / 2, S = 1.5, SU = 830;
+    const { parte, voz, cara, C } = k.o.guion, F = C.F, W = k.W, cx = W / 2, S = 1.5, SU = 830;
     // La sala: un velo negro sobre el bingo. Encima, el foco
     const velo = document.createElement("div"); velo.style.cssText = "position:absolute;inset:0;background:#05030b;opacity:0"; k.d.insertBefore(velo, k.svg); k.d.style.background = "none"; let D = 0; const luz = (v, ms) => { const d0 = D; return k.anima(ms, q => velo.style.opacity = D = mez(d0, v, q)); };
     const foco = k.z(`<defs><linearGradient id="hoF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3cf" stop-opacity=".5"/><stop offset="1" stop-color="#ffe2a0" stop-opacity=".1"/></linearGradient><radialGradient id="hoS"><stop offset="0" stop-color="#fff0c4" stop-opacity=".62"/><stop offset=".7" stop-color="#ffdf9a" stop-opacity=".3"/><stop offset="1" stop-color="#ffdf9a" stop-opacity="0"/></radialGradient></defs><path class="co" fill="url(#hoF)"/><ellipse class="su" fill="url(#hoS)"/>`); let fx = cx, fa = 300, fo = 0;
@@ -23,7 +23,10 @@
     const dobla = (a, c, cod, m, extra) => { const b2 = a.g.querySelector(".b2"), g = document.createElementNS("http://www.w3.org/2000/svg", "g"), d = `M34 -224L${cod}L${m}`, [x, y] = m.split(" "); g.innerHTML = `<path d="${d}" fill="none" stroke="${T}" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="25" stroke-linecap="round" stroke-linejoin="round"/>${extra || ""}<circle cx="${x}" cy="${y}" r="17" fill="${PIEL}" stroke="${T}" stroke-width="5"/>`; b2.style.display = "none"; a.g.querySelector(".cu").appendChild(g); return () => { g.remove(); b2.style.display = ""; }; };
     const pon = (a, u) => { const i = a.g.querySelector("image"); if (i && u) i.setAttribute("href", u); };
 
-    if (!parte || parte === "entra") {
+    const R = { k, W, cx, S, SU, cara, luz, enciende, apaga, dice, dobla, pon, GOTA, haz: (x, a, o) => { if (x != null) fx = x; if (a != null) fa = a; if (o != null) fo = o; }, donde: () => [fx, fa, fo] };
+
+    if (C.entra && (!parte || parte === "entra")) { await C.entra(R); velo.style.opacity = D = 1; }
+    else if (!parte || parte === "entra") {
       await luz(.93, 2200); await k.esp(250); const a = tomy(cx); a.g.style.opacity = 0; enciende(1).catch(nada); await k.esp(80); a.g.style.opacity = 1; await k.esp(450);
       // Dedo en la boca, y el «shhh» que recorre la sala
       const baja = dobla(a, "#2f4a7a", "84 -196", "4 -252", `<path d="M2 -258V-296" stroke="${T}" stroke-width="19" stroke-linecap="round"/><path d="M2 -258V-296" stroke="${PIEL}" stroke-width="11" stroke-linecap="round"/>`); k.anima(380, q => a.r = 5 * sen(Math.PI * q)).catch(nada); await k.esp(120);
@@ -36,12 +39,13 @@
     } else velo.style.opacity = D = 1;
 
     if (!parte) {
-      const v = prepara(); listo = null; v.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000"; k.d.appendChild(v); k.al(() => v.pause());
-      await k.si(new Promise(ok => { v.onended = v.onerror = ok; v.play().catch(ok); })); v.remove();
+      const v = C.prepara(true); v.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000"; k.d.appendChild(v); k.al(() => v.pause());
+      if (v.trae) await k.si(v.trae); if (!v.mal) await k.si(new Promise(ok => { v.onended = v.onerror = ok; v.play().catch(ok); })); v.remove();
     }
-    if (!parte || parte === "espera") await espera(k);
+    if (!parte || parte === "espera") await espera(k, C);
 
-    if (!parte || parte === "sale") {
+    if (C.sale && (!parte || parte === "sale")) await C.sale(R);
+    else if (!parte || parte === "sale") {
       await k.esp(500); const MX = cx - 60, m = actor(k, cara.llora, { c: "#2f4a7a", p: "#23262e" }, MX, SU, S); fx = MX; fa = 310; m.g.style.opacity = 0; enciende(1).catch(nada); await k.esp(80); m.g.style.opacity = 1;
       // Lágrimas de dibujos: salen por los lados de la cara y caen
       let llora = 1, crece = 0; k.cada(dt => { crece += dt * llora * 13; while (crece > 1) { crece--; const l = Math.random() < .5 ? -1 : 1, g = k.z(GOTA), x = m.x + l * 34, y = m.y - 318 * S + 8, vx = l * az(60, 170), vy = az(-260, -120), e = az(.8, 1.35); k.anima(900, q => { const s = q * .9; k.pon(g, x + vx * s, y + vy * s + 780 * s * s, -l * 20, e); g.style.opacity = q > .85 ? (1 - q) / .15 : 1; if (q === 1) g.remove(); }, u => u).catch(nada); } });
@@ -74,13 +78,14 @@
     const fila = (L, x, y, h) => { for (const f of L) { P.push({ f: f[0], x: ox + x * z, y: oy + y * z, w: f[1] * h * z, h: h * z }); x += f[1] * h + g; } return x; };
     fila(F[0], g, y, h[0]); y += h[0] + g; const x1 = fila(F[1], g, y, h[1]); fila(F[2], x1 + hw, y, h[1]); cen = { x: ox + x1 * z, y: oy + y * z, w: (hw - g) * z, h: h[1] * z }; y += h[1] + g; fila(F[3], g, y, h[2]); return { P, cen, usadas: F.flat() };
   }
-  async function espera(k) {
-    const d = document.createElement("div"); d.className = "ho-col"; d.innerHTML = '<div class="ho-cen"><span>Pepe y Lola ❤️</span><button type="button">¿Continuamos?</button></div>'; k.d.appendChild(d); document.body.classList.add("ho-esp"); const cen = d.firstChild, b = cen.querySelector("button");
-    const m = new Audio(DIR + "marco/musica.mp3"); m.loop = true; m.volume = 0; m.play().catch(nada); let vol = .5; const q = setInterval(() => { m.volume = li(m.volume + Math.max(-.03, Math.min(.012, vol - m.volume))); if (!vol && m.volume < .02) { m.pause(); clearInterval(q); } }, 60);
+  async function espera(k, C) {
+    const DIR = C.dir, FOTOS = C.fotos, url = C.url || (r => r);
+    const d = document.createElement("div"); d.className = "ho-col"; d.innerHTML = `<div class="ho-cen"><span>${C.nom} ❤️</span><button type="button">¿Continuamos?</button></div>`; k.d.appendChild(d); document.body.classList.add("ho-esp"); const cen = d.firstChild, b = cen.querySelector("button");
+    const m = new Audio(C.musica || DIR + "marco/musica.mp3"); m.loop = true; m.volume = 0; m.play().catch(nada); let vol = .5; const q = setInterval(() => { m.volume = li(m.volume + Math.max(-.03, Math.min(.012, vol - m.volume))); if (!vol && m.volume < .02) { m.pause(); clearInterval(q); } }, 60);
     k.al(() => { vol = 0; document.body.classList.remove("ho-esp"); });
     let on = true, cola = FOTOS.slice().sort(() => Math.random() - .5), ant = null, tm = 0; const pagina = async () => {
       const r = reparte(cola, innerWidth, innerHeight), p = document.createElement("div"); p.className = "ho-pag"; cola = cola.filter(f => !r.usadas.includes(f)); if (cola.length < 20) cola = cola.concat(FOTOS.filter(f => !cola.includes(f)).sort(() => Math.random() - .5));
-      const I = r.P.map(o => { const i = new Image(); i.src = DIR + "fotos/" + o.f + ".jpg"; i.alt = ""; i.style.cssText = `left:${o.x}px;top:${o.y}px;width:${o.w}px;height:${o.h}px`; p.appendChild(i); return i; }); await Promise.race([Promise.all(I.map(i => i.decode().catch(nada))), new Promise(z => setTimeout(z, 5000))]); if (!on) return;
+      const I = r.P.map(o => { const i = new Image(), u = DIR + "fotos/" + o.f + ".jpg"; i.ya = Promise.resolve(url(u)).then(z => { i.src = z; return i.decode(); }).catch(nada); i.alt = ""; i.style.cssText = `left:${o.x}px;top:${o.y}px;width:${o.w}px;height:${o.h}px`; p.appendChild(i); return i; }); await Promise.race([Promise.all(I.map(i => i.ya)), new Promise(z => setTimeout(z, 5000))]); if (!on) return;
       d.insertBefore(p, cen); void p.offsetWidth; p.classList.add("on"); if (ant) { const v = ant; v.classList.remove("on"); setTimeout(() => v.remove(), 1500); } ant = p; Object.assign(cen.style, { left: r.cen.x + "px", top: r.cen.y + "px", width: r.cen.w + "px", height: r.cen.h + "px" }); tm = setTimeout(pagina, 15000);
     };
     k.al(() => { on = false; clearTimeout(tm); }); await k.si(pagina()); d.classList.add("on");
@@ -88,23 +93,27 @@
   }
   Cantes.ids = Object.keys(E);
 
-  async function ver(parte) {
-    let k = null; const suena = new Set(), A = {}; for (const i in F) { const a = A[i] = new Audio(DIR + "marco/" + i + ".mp3"); a.preload = "auto"; } // Fotos elegidas: serenos, y al volver las risas, sonriendo. Si falta alguna, la que tenga puesta en «Caras»
-    const c = (q, f) => { const u = "fotos/caras/" + f + ".jpg"; return (window.CARAS_ALL || []).some(x => x.u === u) ? u : (hablaCara(q) || { u: "" }).u; }, cara = { to: c("to", "c03fac1d0"), to2: c("to", "c3a3e6771"), llora: c("to", "c7d4cce86"), ad: DIR + "marco/andres.jpg" }; await Promise.all(Object.values(cara).filter(Boolean).map(u => { const i = new Image(); i.src = u; return i.decode().catch(nada); }));
-    const toca = a => new Promise(ok => { suena.add(a); const f = () => { suena.delete(a); ok(); }; a.onended = a.onerror = f; a.play().catch(f); });
-    window.HOMENAJE_ON = true;   // la música de fondo se calla
-    try { return await Cantes.corre("homenaje", { n: 1, tope: 108e5, guion: { parte, cara, voz: i => { A[i].volume = 1; return toca(A[i]); } }, son: (x, v) => { if (!S.sfxOn) return; const a = new Audio(`audio/fx/${x}.mp3`); a.volume = v; toca(a); }, antes: q => k = q }); }
-    finally { window.HOMENAJE_ON = false; suena.forEach(a => a.pause()); }
+  const existe = u => (window.CARAS_ALL || []).some(x => x.u === u), foto = (q, f) => { const u = "fotos/caras/" + f + ".jpg"; return existe(u) ? u : (hablaCara(q) || { u: "" }).u; };   // si falta la elegida, la que tenga puesta en «Caras»
+  const firma = () => S.called.slice(0, 6).join(), lee = k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, pon = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } };
+  /* C: { dir, nom, titulo, F: frases, fotos, caras(), K: clave de «ya salió», on: casilla de Ajustes, puede(), entra(R), sale(R) } */
+  function crea(C) {
+    async function ver(parte) {
+      if (C.antes) await C.antes(); const suena = new Set(), A = {}; for (const i in C.F) { const a = A[i] = new Audio(), p = C.voz ? C.voz(i) : C.dir + "marco/" + i + ".mp3"; a.preload = "auto"; try { a.src = await p || `audio/${C.F[i][0]}/${PANAS.clave(...C.F[i])}.mp3`; } catch (e) { } }
+      const cara = C.caras(foto); await Promise.all(Object.values(cara).filter(Boolean).map(u => { const i = new Image(); i.src = u; return i.decode().catch(nada); }));
+      const toca = a => new Promise(ok => { suena.add(a); const f = () => { suena.delete(a); ok(); }; a.onended = a.onerror = f; a.play().catch(f); });
+      window.HOMENAJE_ON = true;   // la música de fondo se calla
+      try { return await Cantes.corre("homenaje", { n: 1, tope: 108e5, guion: { parte, cara, C, voz: i => { A[i].volume = 1; return toca(A[i]); } }, son: (x, v) => { if (!S.sfxOn) return; const a = new Audio(`audio/fx/${x}.mp3`); a.volume = v; toca(a); } }); }
+      finally { window.HOMENAJE_ON = false; suena.forEach(a => a.pause()); }
+    }
+    // El vídeo se va cargando unas bolas antes, para que no se corte
+    let listo = null; C.prepara = usa => { if (!listo) { listo = document.createElement("video"); listo.preload = "auto"; listo.playsInline = true; const u = C.dir + (C.video || "homenaje.mp4"), v = listo; if (C.url) { v.trae = Promise.resolve(C.url(u)).then(z => { v.src = z; }).catch(() => { v.mal = 1; }); } else v.src = u; } const v = listo; if (usa) listo = null; return v; };
+    // En la partida: una sola vez en la noche (12 horas), a partir de la bola 40
+    const BOLA = 40, visto = () => { const v = +lee(C.K) || 0; return Date.now() - v < 432e5 ? v : 0; }, olvida = () => { try { localStorage.removeItem(C.K); } catch (e) { } };
+    async function auto() {
+      const n = S.called.length; if (S[C.on] === false || !window.NOCHE || !NOCHE.puede() || !!(window.PANAS && PANAS.on) !== !!C.panas || n < BOLA - 12 || visto() || (C.puede && !C.puede())) return false;
+      if (n < BOLA) { C.prepara(); return false; } pon(C.K, Date.now()); pon("bingo.homenajePartida", firma()); const todo = () => ver(); if (window.REVER) REVER.apunta(C.titulo, todo); await INTRO.conSalto(todo); return true;
+    }
+    return { ver, auto, visto, olvida };
   }
-  // El vídeo se va cargando unas bolas antes, para que no se corte
-  let listo = null; function prepara() { if (!listo) { listo = document.createElement("video"); listo.preload = "auto"; listo.playsInline = true; listo.src = DIR + "homenaje.mp4"; } return listo; }
-  // En la partida: una sola vez en la noche (12 horas), a partir de la bola 40
-  const K = "bingo.homenajeVisto", BOLA = 40;
-  async function auto() {
-    const n = S.called.length; if (S.homenajeOn === false || !window.NOCHE || !NOCHE.puede() || (window.PANAS && PANAS.on) || n < BOLA - 12) return false; let v = 0; try { v = +localStorage.getItem(K) || 0; } catch (e) { } if (Date.now() - v < 432e5) return false;
-    if (n < BOLA) { prepara(); return false; } try { localStorage.setItem(K, Date.now()); } catch (e) { } const todo = () => ver(); if (window.REVER) REVER.apunta("El homenaje a Pepe y Lola", todo); await INTRO.conSalto(todo); return true;
-  }
-  // Hora a la que salió (0 si puede volver a salir) y olvidarlo, para poder probarlo
-  const visto = () => { let v = 0; try { v = +localStorage.getItem(K) || 0; } catch (e) { } return Date.now() - v < 432e5 ? v : 0; }, olvida = () => { try { localStorage.removeItem(K); } catch (e) { } };
-  window.HOMENAJE = { ver, auto, visto, olvida };
+  window.HOMENAJE = Object.assign(crea({ dir: DIR, nom: "Pepe y Lola", titulo: "El homenaje a Pepe y Lola", F, fotos: FOTOS, K: "bingo.homenajeVisto", on: "homenajeOn", caras: c => ({ to: c("to", "c03fac1d0"), to2: c("to", "c3a3e6771"), llora: c("to", "c7d4cce86"), ad: DIR + "marco/andres.jpg" }) }), { crea, CAJA, PAN, otraPartida: () => lee("bingo.homenajePartida") !== firma() });
 })();

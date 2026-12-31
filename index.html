@@ -277,8 +277,8 @@
         <button class="sec" id="btnFx">🎆 Probar animación</button>
         <div class="row">📺 Publicidad y memes: <select id="publiSel"></select> <button class="sec" id="btnPubliTest">▶ Probar</button> <label><input type="checkbox" id="memesOn" checked> 😂 Memes durante la partida</label> <span class="note">La casilla quita solo los memes; el botón «📺 Publi» de arriba quita los memes y los anuncios.</span></div>
         <label><input type="checkbox" id="introOn" checked> 🎬 Presentación al empezar la primera partida de la noche</label>
-        <label><input type="checkbox" id="homenajeOn" checked> ❤️ Homenaje a Pepe y Lola a mitad de la primera partida (una vez por noche)</label>
-        <button class="sec" id="btnHoNo">↺ Poner como no visto</button> <span class="note" id="hoNota" role="status"></span>
+        <label><input type="checkbox" id="homenajeOn" checked> <span id="hoTit">❤️ Homenaje a Pepe y Lola a mitad de la primera partida (una vez por noche)</span></label>
+        <button class="sec" id="btnHoNo">↺ Poner como no visto</button> <span class="note" id="hoNota" role="status"></span><br>
         <label><input type="checkbox" id="histOn" checked> 🎬 La bola grande cuenta una historia distinta cada vez</label>
         <button class="sec" id="btnHist">🎬 Ver la siguiente historia</button> <span class="note" id="histNom"></span>
       </div>
@@ -338,7 +338,7 @@
 <script src="datos.js?v=20261229p"></script>
 <script src="relato-guion.js?v=20261223b"></script>
 <script>if(location.protocol==="http:")document.write('<script src="panas-guion.js?v=20261224e"><\/script><script src="panas-fotos.js?t='+Date.now()+'"><\/script><script src="panas-audios.js?t='+Date.now()+'"><\/script>')</script>
-<script src="panas.js?v=20261229g"></script>
+<script src="panas.js?v=20261231a"></script>
 <script src="invitados/lista.js"></script>
 <script src="invitados.js?v=20261228b"></script>
 <script src="bolillero.js?v=20261222a"></script>
@@ -349,15 +349,17 @@
 <script src="publi.js?v=20261229l"></script>
 <script src="paseos.js?v=20261224e"></script>
 <script src="cantes.js?v=20261228d"></script>
-<script src="cantes2.js?v=20261229g"></script>
+<script src="cantes2.js?v=20261231a"></script>
 <script src="cantes3.js?v=20261228b"></script>
 <script src="cantes4.js?v=20261230a"></script>
-<script src="cantes5.js?v=20261228k"></script>
-<script src="cantes6.js?v=20261230b"></script>
+<script src="cantes5.js?v=20261231a"></script>
+<script src="cantes6.js?v=20261231a"></script>
+<script src="cantes7.js?v=20261231a"></script>
 <script src="noche-audios.js?v=20261229j"></script>
-<script src="noche.js?v=20261230b"></script>
-<script src="intro.js?v=20261229k"></script>
-<script src="homenaje.js?v=20261229q"></script>
+<script src="noche.js?v=20261231a"></script>
+<script src="intro.js?v=20261231a"></script>
+<script src="homenaje.js?v=20261231a"></script>
+<script src="homenaje-panas.js?v=20261231a"></script>
 <script src="marcador.js?v=20261229j"></script>
 <script src="musica-local.js?v=20261212a"></script>
 <script src="fotos/lista.js"></script>
@@ -608,7 +610,7 @@ async function sacaBola(){
   const ev=RI().foto?planBall():null;
   window.__fxEsc="";
   // Casi todas las bolas las saca y las canta uno de nosotros encima del tablero (cantes.js; Panas: panas.js, Nochevieja: noche.js), en vez de la película
-  const CT=window.PANAS&&PANAS.on?PANAS:window.NOCHE; let cantada=false; if(S.fxOn&&RI().fx===2&&CT&&CT.tocaCante(S.called.length)){ enAnim=true; let r; const canta=()=>CT.cante(n,"",()=>{ enAnim=false; cantada=true; S.called.push(n); store.set("called",S.called); segMarca(); },()=>render(true)); try{ r=await canta(); if(!r&&!cantada&&t===turno&&!(window.fxCineLista&&fxCineLista())) r=await canta(); }finally{ enAnim=false; }
+  const CT=window.PANAS&&PANAS.on&&!(window.NOCHE&&NOCHE.panas)?PANAS:window.NOCHE; let cantada=false; if(S.fxOn&&RI().fx===2&&CT&&CT.tocaCante(S.called.length)){ enAnim=true; let r; const canta=()=>CT.cante(n,"",()=>{ enAnim=false; cantada=true; S.called.push(n); store.set("called",S.called); segMarca(); },()=>render(true)); try{ r=await canta(); if(!r&&!cantada&&t===turno&&!(window.fxCineLista&&fxCineLista())) r=await canta(); }finally{ enAnim=false; }
     if(t!==turno) return; if(r==="corte"){ busy=false; render(); return; } }   // cortada antes de cantarla: la bola vuelve al bombo
   if(!cantada&&S.fxOn&&RI().fx){ enAnim=true; try{ await fxShow(n,A(),S.fxMs,RI().fx===1?{quick:true}:undefined); }finally{ enAnim=false; } if(t!==turno) return; }
   window.FX_FAV_PROB=0; const esc=window.__fxEsc||"";   // película que ha salido con esta bola
@@ -620,7 +622,7 @@ async function sacaBola(){
   const c=S.called.length, p=P[A()];
   const acto=!!(cantada&&CT&&CT.sigue&&CT.sigue());   // en mitad de un acto de la obra: ni comentarios ni anuncios hasta el entreacto
   const rel=acto||await Relato.bola(n,c,esc), rec=c>=2&&!cantada&&!(rel&&Math.random()<.65);   // si habla la historia, no hay además comentario suelto
-  const ent=!cantada&&window.NOCHE&&NOCHE.entre?NOCHE.entre():0;   // entreacto de Nochevieja: qué bola es
+  const ent=!cantada&&window.NOCHE&&NOCHE.entre?NOCHE.entre():0;   // entreacto: qué bola es
   if(mixP()){
     if(ent) await entreacto(ent,rel,n,c);
     else { if(!rel) await mixBola(n,c); if(rec) await recorteAzar(); }
@@ -644,9 +646,10 @@ async function sacaBola(){
   if(S.called.length>=90){ running=false; yo.fin=true; await Relato.canto("fin"); await finFiesta(true); await sayPool("end"); }
   vozN=0; window.FX_VOZ=false; hablaOff();   // acabó el turno: la cara del que hablaba se quita siempre
   if(busy&&t===turno&&RI().foto&&marcoOn()&&Fotos.marcoRecien(S.called.length)){ await wait2(acto?0:500); await Fotos.grande(Fotos.marcoEstado(S.called.length),acto?3000:5000); }   // foto completa: se ve entera unos segundos
-  if(!acto&&window.Publi&&RI().publi&&busy&&t===turno&&S.called.length<90){ try{ await Publi.tick(S.called.length,ent); if(busy&&t===turno) await Relato.tras(Publi.ultimo()); }catch(e){} }
-  let tira=false; if(window.PANAS&&PANAS.on&&RI().foto&&S.fotoOn&&photosReady()&&busy&&t===turno){ try{ tira=await PANAS.tira(S.called.length); }catch(e){} if(t!==turno) return; }
-  if(window.PANAS&&PANAS.on&&RI().k&&!tira&&busy&&t===turno&&S.called.length<90&&!(window.Publi&&Publi.ultimo())){ try{ await PANAS.sonido(S.called.length); }catch(e){} if(t!==turno) return; }
+  let paso=false; if(ent&&ent%2===0&&window.PANAS&&PANAS.on&&RI().k&&busy&&t===turno&&S.called.length<90&&Math.random()<.65){ try{ paso=await PANAS.sonido(S.called.length,0,0,true); }catch(e){} if(t!==turno) return; }   // en el entreacto de los Panas: un personaje que cruza la pantalla o un meme
+  if(!acto&&!paso&&window.Publi&&RI().publi&&busy&&t===turno&&S.called.length<90){ try{ await Publi.tick(S.called.length,ent); if(busy&&t===turno) await Relato.tras(Publi.ultimo()); }catch(e){} }
+  let tira=false; if(!acto&&!paso&&window.PANAS&&PANAS.on&&RI().foto&&S.fotoOn&&photosReady()&&busy&&t===turno){ try{ tira=await PANAS.tira(S.called.length); }catch(e){} if(t!==turno) return; }
+  if(!acto&&!ent&&window.PANAS&&PANAS.on&&RI().k&&!tira&&busy&&t===turno&&S.called.length<90&&!(window.Publi&&Publi.ultimo())){ try{ await PANAS.sonido(S.called.length); }catch(e){} if(t!==turno) return; }
   if(t!==turno) return;
   busy=false; render();
 }
@@ -848,6 +851,7 @@ async function startLoop(){
     await drawNext();
     if(!running||tok!==loopTok) break;
     if(window.HOMENAJE){ await HOMENAJE.auto(); if(!running||tok!==loopTok) break; }
+    if(window.HOMENAJE_PANAS){ await HOMENAJE_PANAS.auto(); if(!running||tok!==loopTok) break; }
     await wait(Math.min(S.interval,RI().p||99,window.NOCHE&&NOCHE.pausa?NOCHE.pausa():99)*1000);
   }
   if(tok===loopTok){ running=false; render(); }
@@ -881,7 +885,7 @@ function trasCanto(k,espera,nombre){ const t0=Date.now(), vale=new Promise(r=>se
     if(window.Publi) Publi.marca(k); if(running||busy) return; await Relato.canto(k); if(k==="bingo"){ await finFiesta(); if(document.getElementById("otraOv")) return; }
     while(Date.now()-t0<(espera||0)) await wait2(300); if(running||busy||sayPend) return; if(!(window.Publi&&await Publi.momento(k))) await recorteLB(); }); }
 // Remate corto (noche.js) y los dos botones, «¡Echamos otro!» y «Descansamos un rato» (intro.js): tras el bingo y la solución del misterio, o al acabarse las bolas
-async function finFiesta(ya){ if(!window.NOCHE||!NOCHE.fiesta||(window.PANAS&&PANAS.on)||!S.called.length||(!ya&&(running||busy))||(window.REVER&&REVER.viendo())) return; await Relato.tras2(async()=>{ await (window.INTRO?INTRO.conSalto(()=>NOCHE.remate()):NOCHE.remate()); if(Relato.contando()&&window.INTRO) INTRO.otra(nuevaPartida); }); }
+async function finFiesta(ya){ if(!window.NOCHE||!NOCHE.fiesta||(window.PANAS&&PANAS.on&&!NOCHE.panas)||!S.called.length||(!ya&&(running||busy))||(window.REVER&&REVER.viendo())) return; await Relato.tras2(async()=>{ await (window.INTRO?INTRO.conSalto(()=>NOCHE.remate()):NOCHE.remate()); if(Relato.contando()&&window.INTRO) INTRO.otra(nuevaPartida); }); }
 $("btnLinea").onclick=async()=>{ await pauseLoop(); stopVoice(); pickAcc(); trasCanto("linea"); confetti(80); broadcastEvent("linea"); const a=rainTake(false); if(a) Fotos.rain(a,5500); };
 $("btnBingo").onclick=async()=>{ await pauseLoop(); stopVoice(); pickAcc(); trasCanto("bingo",photosReady()&&S.fotoOn?10800:0); confetti(300); broadcastEvent("bingo"); if(photosReady()&&S.fotoOn){ const a=rainTake(true); if(a) Fotos.rain(a,8500); Fotos.marcoDestapa(true); pintaMarco(); broadcast(); } };
 // panel de ajustes: se abre a la derecha; Esc o tocar fuera lo cierra
@@ -926,8 +930,9 @@ $("fxMs").value=S.fxMs; $("fxVal").textContent=(S.fxMs/1000).toFixed(1);
 $("fxMs").oninput=e=>{S.fxMs=+e.target.value;store.set("fxMs2",S.fxMs);$("fxVal").textContent=(S.fxMs/1000).toFixed(1)};
 $("introOn").checked=S.introOn; $("introOn").onchange=e=>{S.introOn=e.target.checked;store.set("introOn",S.introOn)};
 $("homenajeOn").checked=S.homenajeOn; $("homenajeOn").onchange=e=>{S.homenajeOn=e.target.checked;store.set("homenajeOn",S.homenajeOn)};
-function hoEstado(){ const v=window.HOMENAJE?HOMENAJE.visto():0; $("btnHoNo").disabled=!v; $("hoNota").textContent=v?"Ya salió a las "+new Date(v).toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"})+".":"No visto: saldrá a partir de la bola 40."; }
-$("btnHoNo").onclick=()=>{ HOMENAJE.olvida(); hoEstado(); };
+if(window.HOMENAJE_PANAS){ $("hoTit").textContent="❤️ Vídeo «"+PN.HISTORIA.titulo+"» a mitad de la partida (una vez por noche)"; }
+function hoEstado(){ const v=window.HOMENAJE_PANAS?HOMENAJE_PANAS.visto():window.HOMENAJE?HOMENAJE.visto():0; $("btnHoNo").disabled=!v; $("hoNota").textContent=v?"Ya salió a las "+new Date(v).toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"})+".":"No visto: saldrá a partir de la bola 40."; }
+$("btnHoNo").onclick=()=>{ (window.HOMENAJE_PANAS||HOMENAJE).olvida(); hoEstado(); };
 $("histOn").checked=S.histOn; $("histOn").onchange=e=>{S.histOn=e.target.checked;store.set("histOn",S.histOn)};
 { let hi=0; $("btnHist").onclick=()=>{ const id=BolaHistorias.ids[hi%BolaHistorias.ids.length]; hi++; const b=$("ball"); b.textContent=1+Math.floor(Math.random()*90); setBC(b,+b.textContent); const nom=BolaHistorias.play(b,+b.textContent,id); $("histNom").textContent=`${hi}/${BolaHistorias.ids.length}: ${nom}`; }; }
 $("btnFx").onclick=()=>{ const specials=[13,22,31,90,11,7,20,69]; const n=Math.random()<0.5?pick(specials):1+Math.floor(Math.random()*90); fxShow(n,A(),S.fxMs); };
@@ -1315,7 +1320,7 @@ if(store.get("liveOn",false)) startLive(true);
 if(location.protocol==="http:") startLocal();
 </script>
 <script>window.PANAS&&PANAS.listo()</script>
-<script src="videos.js?v=20261230a"></script>
+<script src="videos.js?v=20261231a"></script>
 <script src="rever.js?v=20261229g"></script>
 <script src="relato.js?v=20261229j"></script>
 <script>document.getElementById("btnEstilo").textContent="🎨 "+(window.ESTILO==="fiesta"?"Fiesta → Gala":"Gala → Fiesta")</script>

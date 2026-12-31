@@ -16,12 +16,13 @@
 
   function secciones() {
     const L = [], P = window.PANAS && PANAS.on && window.PN;
-    if (P && window.Cantes) L.push({ t: "🎱 Cantan la bola", v: (PN.CANTES || []).map(x => ({ t: x.n, f: () => PANAS.muestra(x.id) })) });
-    if (!P && window.NOCHE && window.Cantes) L.push({ t: "🎱 Cantan la bola", v: NOCHE.CANTES.map(x => ({ t: x.n, f: () => NOCHE.muestra(x.id) })) });
-    if (!P && window.NOCHE && window.Cantes) L.unshift({ t: "🎭 La obra, acto por acto", v: NOCHE.OBRA.map(a => ({ t: a.n, f: () => NOCHE.acto(a.id) })) });
-    if (!P && window.NOCHE && window.Cantes && Cantes.misterios && typeof Relato !== "undefined") L.splice(1, 0, { t: "🕵️ Los misterios de la noche, enteros", v: Object.keys(RL_TRAMAS).map(k => ({ t: RL_TRAMAS[k].n, f: () => Relato.muestra(k) })) });
-    if (!P && window.INTRO) L.unshift({ t: "🎬 Presentación", v: [{ t: "La presentación del bingo", f: () => INTRO.ver() }] });
-    if (!P && window.HOMENAJE) L.splice(1, 0, { t: "❤️ Homenaje a Pepe y Lola", ho: 1, v: [{ t: "El homenaje, entero", f: () => HOMENAJE.ver() }] });
+    if (P && window.Cantes && !(window.NOCHE && NOCHE.panas)) L.push({ t: "🎱 Cantan la bola", v: (PN.CANTES || []).map(x => ({ t: x.n, f: () => PANAS.muestra(x.id) })) });
+    if ((!P || NOCHE.panas) && window.NOCHE && window.Cantes) L.push({ t: "🎱 Cantan la bola", v: NOCHE.CANTES.map(x => ({ t: x.n, f: () => NOCHE.muestra(x.id) })) });
+    if ((!P || NOCHE.panas) && window.NOCHE && window.Cantes) L.unshift({ t: "🎭 La obra, acto por acto", v: NOCHE.OBRA.map(a => ({ t: a.n, f: () => NOCHE.acto(a.id) })) });
+    if ((!P || NOCHE.panas) && window.NOCHE && window.Cantes && Cantes.misterios && typeof Relato !== "undefined") L.splice(1, 0, { t: "🕵️ Los misterios de la noche, enteros", v: Object.keys(RL_TRAMAS).filter(k => !P || k.startsWith("pn")).map(k => ({ t: RL_TRAMAS[k].n, f: () => Relato.muestra(k) })) });
+    if ((!P || NOCHE.panas) && window.INTRO) L.unshift({ t: "🎬 Presentación", v: [{ t: "La presentación del bingo", f: () => INTRO.ver() }] });
+    if (window.HOMENAJE_PANAS) L.splice(1, 0, { t: "❤️ " + PN.HISTORIA.titulo, ho: HOMENAJE_PANAS, cu: "saldrá en la partida a partir de la bola 40", v: [{ t: "El vídeo, con su entrada y su final", f: () => HOMENAJE_PANAS.ver() }] });
+    if (!P && window.HOMENAJE) L.splice(1, 0, { t: "❤️ Homenaje a Pepe y Lola", ho: HOMENAJE, cu: "saldrá en la partida a partir de la bola 40", v: [{ t: "El homenaje, entero", f: () => HOMENAJE.ver() }] });
     if (P) L.push({ t: "🎭 Escenas", v: [...(PN.PASEOS || []), ...(PN.SONIDOS || [])].map(x => ({ t: x.n, f: () => PANAS.sonido(99, x.id) })) });
     if (window.Publi) { L.push({ t: "📺 Anuncios", v: Publi.ADS.map(a => ({ t: a.t, f: () => Publi.playAd(a) })) }); L.push({ t: "😂 Memes", v: Publi.momentos().map(m => ({ t: m.t, f: () => Publi.momento(m.k, true) })).concat(Publi.MEMES.filter(m => m.i).map((m, i) => ({ t: "Foto con locución " + (i + 1), f: () => Publi.ver(m) }))) });   /* como en la partida: frase de uno de nosotros y efecto sobre el tablero */ }
     return L.filter(s => s.v.length);
@@ -51,13 +52,13 @@
   const ocupado = () => enAnim || busy || !!sayPend; let calma = Promise.resolve();
   async function silencio() { for (let i = 0, q = 0; i < 160 && q < 5 && ov; i++) { if (ocupado()) { q = 0; if (!enAnim) para(); } else q++; await esp(100); } }
   // Si el homenaje ya salió en la partida, desde aquí se puede poner otra vez como no visto
-  function estadoHo() { const b = ov && ov.querySelector("[data-no]"); if (!b) return; const v = HOMENAJE.visto(); b.disabled = !v; ov.querySelector(".vd-ho").textContent = v ? "Ya salió en la partida a las " + new Date(v).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" }) + "." : "No visto: saldrá en la partida a partir de la bola 40."; }
+  let hoy = []; function estadoHo() { if (ov) ov.querySelectorAll("[data-no]").forEach(b => { const s = hoy[b.dataset.no], v = s.ho.visto(); b.disabled = !v; b.nextElementSibling.textContent = v ? "Ya salió en la partida a las " + new Date(v).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" }) + "." : "No visto: " + s.cu + "."; }); }
   async function abrir() {
     if (ov) return; antes = document.activeElement; if (running) { pauseLoop(); if (window.Publi) Publi.pausa(); } para();
-    const S2 = secciones(); ov = document.createElement("div"); ov.className = "vd-ov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Nuestros vídeos");
-    ov.innerHTML = `<div class="vd-box"><div class="vd-cab"><h2>🎬 Nuestros vídeos</h2><div><button data-todo>▶ Ver todos seguidos</button><button class="sec" data-x>✖ Cerrar</button></div></div><p class="vd-msg" aria-live="polite"></p>` + S2.map((s, i) => `<div class="vd-sec"><h3>${s.t} (${s.v.length})</h3></div><div class="vd-l">${s.v.map((v, j) => `<button class="sec" data-v="${i},${j}">${esc(v.t)}</button>`).join("")}${s.ho ? '<button class="sec" data-no>↺ Poner como no visto</button><span class="vd-ho" role="status"></span>' : ""}</div>`).join("") + "</div>";
+    const S2 = hoy = secciones(); ov = document.createElement("div"); ov.className = "vd-ov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Nuestros vídeos");
+    ov.innerHTML = `<div class="vd-box"><div class="vd-cab"><h2>🎬 Nuestros vídeos</h2><div><button data-todo>▶ Ver todos seguidos</button><button class="sec" data-x>✖ Cerrar</button></div></div><p class="vd-msg" aria-live="polite"></p>` + S2.map((s, i) => `<div class="vd-sec"><h3>${s.t} (${s.v.length})</h3></div><div class="vd-l">${s.v.map((v, j) => `<button class="sec" data-v="${i},${j}">${esc(v.t)}</button>`).join("")}${s.ho ? `<button class="sec" data-no="${i}">↺ Poner como no visto</button><span class="vd-ho" role="status"></span>` : ""}</div>`).join("") + "</div>";
     document.body.appendChild(ov); estadoHo(); calma = silencio(); const b = (i, j) => ov.querySelector(`[data-v="${i},${j}"]`), sec = i => S2[i].v.map((v, j) => ({ v, b: b(i, j) }));
-    ov.onclick = e => { const q = e.target.closest("button"); if (!q) { if (e.target === ov) cerrar(); return; } const d = q.dataset; if ("x" in d) cerrar(); else if ("todo" in d) ve(S2.flatMap((_, i) => sec(i))); else if ("no" in d) { HOMENAJE.olvida(); estadoHo(); } else if (d.v) { const [i, j] = d.v.split(",").map(Number); ve([sec(i)[j]]); } };
+    ov.onclick = e => { const q = e.target.closest("button"); if (!q) { if (e.target === ov) cerrar(); return; } const d = q.dataset; if ("x" in d) cerrar(); else if ("todo" in d) ve(S2.flatMap((_, i) => sec(i))); else if ("no" in d) { S2[d.no].ho.olvida(); estadoHo(); } else if (d.v) { const [i, j] = d.v.split(",").map(Number); ve([sec(i)[j]]); } };
     ov.querySelector("[data-todo]").focus({ preventScroll: true });
   }
   // Mientras se ve algo, los toques no llegan al bingo que hay debajo; las teclas tampoco (la barra espaciadora es «Empezar»)

@@ -138,5 +138,5 @@
     }
     for (const z of Object.values(m.A)) if (!z.tel) z.salta = 0; if (o.seg === "fin") { for (const z of Object.values(m.A)) if (!z.tel) { z.salta = 34; z.br = [150, -150]; } await k.esp(900); } m.sinluz(); m.limpia(); await k.esp(250);
   };
-  Cantes.ids.push("misterio"); Cantes.misterios = Object.fromEntries(Object.entries(ESC).map(([id, x]) => [id, Object.keys(x)]));
+  Cantes.ESC = ESC; Cantes.ids.push("misterio"); Cantes.misterios = Object.fromEntries(Object.entries(ESC).map(([id, x]) => [id, Object.keys(x)]));
 })();
