@@ -260,7 +260,7 @@
     }
     return false;
   }
-  function nueva() { vistosAd = new Set(); marcaAd = ""; newPlan(); usados = new Set(); hechos = {}; sueltos = 0; cantado = {}; lastMeme = -9; lastC = 0; sorteoFx(); }
+  function nueva() { vistosAd = new Set(); marcaAd = ""; nAd = 0; sigAd = null; newPlan(); usados = new Set(); hechos = {}; sueltos = 0; cantado = {}; lastMeme = -9; lastC = 0; sorteoFx(); }
   function marca(k) { cantado[k] = true; }
 
   // Pausa: si sigue en pausa unos segundos (y no hay nada abierto encima), sale el de la espera; al volver tras más de un minuto, Travolta
@@ -301,8 +301,11 @@
     }
     const a = ADS.find(z => z.id === id); vistosAd.add(id); marcaAd = a.m; return a;
   }
+  // Padres Panas: de 8 a 9 anuncios por partida, uno cada 9 o 10 bolas (el que toca espera a que acabe la historia)
+  const enPanas = () => !!(window.PANAS && PANAS.on), tocaAd = c => nAd < 9 && c >= 6 + 9.5 * nAd; let nAd = 0, sigAd = null;
+  function otroPn(c) { if (nAd < 9 && !sigAd && c >= 2 + 9.5 * nAd) { sigAd = otroAd(); if (sigAd && sigAd.pn) PANAS.archivo(sigAd.f).catch(() => { }); } if (!tocaAd(c) || !sigAd) return null; const a = sigAd; sigAd = null; nAd++; return a; }   // se elige y se descarga unas bolas antes: así sale sin espera
   async function enEntreacto(c, j) {
-    if (j % 2) { const a = otroAd(); if (a) { await sleep(300); return playAd(a); } }
+    if (enPanas() || j % 2) { const a = enPanas() ? otroPn(c) : otroAd(); if (a) { await sleep(300); return playAd(a); } }
     if (!memesOn) return; await sleep(300);
     for (const [k, t, si] of CUANDO()) if (!k.startsWith("fx") && !hechos[k] && c >= t && c < t + 14 && (!si || si())) { hechos[k] = 1; if (await momento(k)) return; }
     return Math.random() < .35 ? await suelto() || siguienteFx() : await siguienteFx() || suelto();
@@ -313,8 +316,11 @@
     if (!plan || (c <= 1 && lastC > 1)) nueva();
     lastC = c;
     if (ent) return enEntreacto(c, ent);
+    if (enPanas()) { const a = otroPn(c); if (a) { await sleep(500); await playAd(a); return; } }
+    else {
     const cp = Object.keys(plan).map(Number).filter(b => b <= c && b > c - 12)[0], id = plan[cp];   // en mitad de un acto de la obra no hay anuncios: el que tocaba espera al entreacto
     if (id) { delete plan[cp]; await sleep(500); await playAd(ADS.find(a => a.id === id)); return; }
+    }
     if (!memesOn || c - lastMeme < 2) return;
     for (const [k, t, si] of CUANDO()) if (!hechos[k] && c >= t && c < t + 12 && (!si || si())) { hechos[k] = 1; await sleep(300); if (await (k.startsWith("fx") ? siguienteFx() : momento(k))) return; }
     if (c >= 4 && sueltos < 2 && c - lastMeme >= 6 && Math.random() < 0.25) { sueltos++; await sleep(300); await suelto(); }
