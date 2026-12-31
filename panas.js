@@ -11,30 +11,31 @@
   const trozos = s => s.split("|").map(l => ({ q: l.slice(0, 2), t: l.slice(3) }));
 
   // Mezcla el guion de los Panas con el de siempre. D = datos.js, R = relato-guion.js (se modifican). Devuelve las frases nuevas y cómo encontrar cada audio.
-  function construye(PN, D, R) {
+  function construye(PN, D, R, sin = new Set()) {      // sin = los que aún no tienen voz: no cantan números ni hacen comentarios sueltos
+    const con = s => trozos(s).every(l => !sin.has(l.q)), limpia = O => Object.fromEntries(Object.entries(O).map(([k, L]) => [k, L.filter(con)]));
     const V = new Set(PN.ROSTER.map(r => r[0])), veto = new RegExp(PN.FUERA.texto, "i"), vale = s => trozos(s).every(l => V.has(l.q) && !veto.test(l.t));
     const viejas = new Map(), nuevas = new Map();
     R.catalogoRelato(D.MARILO.nombresAudio).forEach(x => viejas.set(x.acc + "|" + x.text, x.key));
     const mete = s => trozos(s).forEach(l => { const k = l.q + "|" + l.t; if (!viejas.has(k)) nuevas.set(k, "pn_" + huella(k)); });
     const pon = (L, N) => { L.length = 0; L.push(...N); N.forEach(mete); };
     const cambia = (O, N) => { Object.keys(O).forEach(k => delete O[k]); Object.assign(O, N); };
-    const T = {}; for (const [id, t] of Object.entries(PN.TRAMAS)) { T["pn" + id] = t; [t.inicio, ...t.caps, t.linea, t.resumen, t.final, ...Object.values(t.pasa), ...t.meme].forEach(mete); } cambia(R.RL_TRAMAS, T);
-    const pel = {}; for (const [id, L] of Object.entries(R.RL_PELIS)) { if (PN.FUERA.pelis.includes(id)) continue; const [c, r] = PN.PELIS[id] || [], u = L[L.length - 1];
-      pel[id] = [...L.slice(0, -1).filter(vale), ...(c ? [c] : []), ...(r ? [r] : vale(u) ? [u] : [])]; pel[id].forEach(mete); } cambia(R.RL_PELIS, pel);
+    const T = {}; for (const [id, t] of Object.entries(PN.TRAMAS)) { T["pn" + id] = sin.size ? { ...t, pasa: Object.fromEntries(Object.entries(t.pasa).filter(x => con(x[1]))), meme: t.meme.filter(con) } : t; [t.inicio, ...t.caps, t.linea, t.resumen, t.final, ...Object.values(t.pasa), ...t.meme].forEach(mete); } cambia(R.RL_TRAMAS, T);
+    const pel = {}; for (const [id, L] of Object.entries(R.RL_PELIS)) { if (PN.FUERA.pelis.includes(id)) continue; const [c, r] = (PN.PELIS[id] || []).map(s => con(s) ? s : ""), u = L[L.length - 1];
+      pel[id] = [...L.slice(0, -1).filter(vale), ...(c ? [c] : []), ...(r ? [r] : vale(u) ? [u] : [])]; pel[id].forEach(mete); if (!pel[id].length) delete pel[id]; } cambia(R.RL_PELIS, pel);
     const junta = (O, N) => { const X = {}; for (const k of new Set([...Object.keys(O), ...Object.keys(N)])) { const L = [...(O[k] || []).filter(vale), ...(N[k] || [])]; if (L.length) X[k] = L; L.forEach(mete); } cambia(O, X); };
-    junta(R.RL_BOLAS, PN.BOLAS); junta(R.RL_MEMES, PN.MEMES);
-    pon(R.RL_CHISTES, [...R.RL_CHISTES.filter(vale), ...PN.CHISTES, ...Object.values(PN.MOTES)]);
-    pon(R.RL_SUELTAS, [...R.RL_SUELTAS.filter(vale), ...Object.entries(PN.LINEAS).flatMap(([q, L]) => L.map(t => q + ":" + t)), ...(PN.RECORTES || [])]);
+    junta(R.RL_BOLAS, limpia(PN.BOLAS)); junta(R.RL_MEMES, limpia(PN.MEMES));
+    pon(R.RL_CHISTES, [...R.RL_CHISTES.filter(vale), ...[...PN.CHISTES, ...Object.values(PN.MOTES)].filter(con)]);
+    pon(R.RL_SUELTAS, [...R.RL_SUELTAS.filter(vale), ...Object.entries(PN.LINEAS).flatMap(([q, L]) => sin.has(q) ? [] : L.map(t => q + ":" + t)), ...(PN.RECORTES || [])]);
     [...(PN.SONIDOS || []), ...(PN.PASEOS || []), ...(PN.CANTES || [])].forEach(x => x.f.forEach(s => s.split("|").filter(l => l[3] !== "@").forEach(mete)));      // «ma:@clave@texto» = un audio suyo de verdad, que ya existe
     // La obra: historias por actos, narradores, presentación, remate y el vídeo de una familia («ma#robado» = un audio suyo de verdad)
     for (const a of PN.OBRA || []) for (const e of a.e) e[1].split("|").filter(l => l[2] === ":" && l[3] !== "@").forEach(mete); for (const N of Object.values(PN.NARRA || {})) [N.ini, ...N.g, N.fin].filter(Boolean).forEach(mete);
     [...(PN.INTRO || []).map(x => x[1]), ...((PN.FIESTA || {}).otra || []), ...Object.values((PN.HISTORIA || {}).F || {}).map(f => f.join(":"))].forEach(mete);
     if (D.words) for (const [q, t] of Object.entries(PN.CANTA || {})) for (let n = 1; n <= 90; n++) mete(q + ":" + t.replace("{w}", D.words(n)));
     const par = s => { mete(s); const l = trozos(s)[0]; return [l.q, l.t]; };
-    for (const [g, L] of Object.entries(PN.FIJAS)) D.MIXP[g].push(...L.map(par));
+    for (const [g, L] of Object.entries(PN.FIJAS)) D.MIXP[g].push(...L.filter(con).map(par));
     for (const [c, s] of Object.entries(PN.HITOS)) D.MIXP.milestone[c] = par(s);
     for (const x of Object.values(D.MEMEX)) x.f.forEach(f => { if (veto.test(f[1])) f[0] = "pe"; });      // «pe» no juega aquí: esa frase no sale
-    for (const [c, s] of Object.entries(PN.MEMEX)) D.MEMEX[c].f.push(par(s));
+    for (const [c, s] of Object.entries(PN.MEMEX)) if (con(s)) D.MEMEX[c].f.push(par(s));
     for (const [q, n, slug, g] of PN.ROSTER) { R.RL_QUIEN[q] = slug; if (!D.MARILO.nombresAudio[slug]) { D.MARILO.nombresAudio[slug] = n;
       if (!D.GENERO.f.includes(slug) && !D.GENERO.m.includes(slug)) D.GENERO[/f/.test(g || "") ? "f" : "m"].push(slug);
       D.MARILO.nombres.forEach(t => mete("ma:" + t.replace("{n}", n))); R.RL_NOMBRES.filter(x => V.has(x[0])).forEach(([v, t]) => mete(v + ":" + t.replace("{n}", n))); } }
@@ -45,7 +46,7 @@
   /* ---------- a partir de aquí, solo en el navegador ---------- */
   const LS = localStorage, lee = k => { try { return JSON.parse(LS.getItem(k)); } catch (e) { return null; } };
   const NOMBRE = { nochevieja: "Nochevieja", panas: "Padres Panas" };
-  let modo = LS.getItem("modo.bingo") === "panas" ? "panas" : "nochevieja", audios = new Set(raiz.PANAS_AUDIOS || []), paq = null, X = null;
+  let modo = LS.getItem("modo.bingo") === "panas" ? "panas" : "nochevieja", audios = new Set(raiz.PANAS_AUDIOS || []), paq = null, X = null, sinVoz = new Set();
   const b64 = { a: u => btoa(String.fromCharCode(...new Uint8Array(u))), de: s => Uint8Array.from(atob(s), c => c.charCodeAt(0)) };
 
   // En la web: lo descifrado se queda en este navegador para arrancar sin esperar
@@ -165,14 +166,14 @@
   const listas = () => paq ? car = car || Promise.race([Promise.all((raiz.PN.CARAS || []).filter(c => /^fotos\/panas\//.test(c.u)).map(c => archivo(c.u).catch(() => 0))), new Promise(r => setTimeout(r, 9000))]) : 0;
   const abierta = u => paq && /^fotos\/panas\//.test(u || "") ? hechas.get(u) || (archivo(u).catch(() => 0), "") : u, fx = k => paq && PROPIOS.has(k) ? archivo(`fotos/panas/fx_${k}.mp3`) : null;
 
-  const api = raiz.PANAS = { on, elegir, cambia, archivo, listas, abierta, fx, tiene: k => audios.has(k),
+  const api = raiz.PANAS = { on, get sinVoz() { return sinVoz; }, elegir, cambia, archivo, listas, abierta, fx, tiene: k => audios.has(k),
     clave: (q, t, k) => X ? X.clave(q, t, k) : k,
     // null = como siempre · "" = aún sin grabar (solo texto) · promesa = audio cifrado
     audio: (q, k) => !X || !/^pn_/.test(k || "") ? null : !audios.has(q + "/" + k) ? "" : paq ? archivo(`audio/${q}/${k}.mp3`) : null,
     menciona, sonido, tira, corta, cante, tocaCante, muestra, cerrada: t => !!paq && /fotos\/panas\/|blob:/.test(t),      // no se manda a los móviles: no tienen la clave
     lectura: t => 900 + t.length * 58 };
   if (on) {
-    X = construye(raiz.PN, { MARILO, MIXP, MEMEX, GENERO, words }, { RL_TRAMAS, RL_PELIS, RL_BOLAS, RL_MEMES, RL_CHISTES, RL_SUELTAS, RL_NOMBRES, RL_QUIEN, catalogoRelato });
+    X = construye(raiz.PN, { MARILO, MIXP, MEMEX, GENERO, words }, { RL_TRAMAS, RL_PELIS, RL_BOLAS, RL_MEMES, RL_CHISTES, RL_SUELTAS, RL_NOMBRES, RL_QUIEN, catalogoRelato }, sinVoz = new Set(raiz.PN.ROSTER.map(r => r[0]).filter(q => ![...audios].some(a => a.startsWith(q + "/")))));
     raiz.PN.ROSTER.forEach(r => { if (/m/.test(r[3] || "") && !MENORES.includes(r[2])) MENORES.push(r[2]); }); raiz.PANAS_SIN = raiz.PN.FUERA.pelis; document.title = raiz.PN.titulo;
     if (paq) sal().then(async s => { if (s.v !== paq.v) { await trae(await guardada(), s); if (!running && !S.called.length) location.reload(); } }).catch(() => { });      // hay algo nuevo publicado
   }

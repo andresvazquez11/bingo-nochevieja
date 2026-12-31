@@ -231,7 +231,7 @@
   // En «Padres Panas» el motor es el mismo; las historias, los narradores y las voces vienen de su guion (privado)
   const enPanas = !!(raiz.PANAS && PANAS.on), PX = enPanas && raiz.PN && PN.OBRA ? PN : null, deX = k => PANAS.tiene(k);
   if (PX) { const DIB = [...PX.CANTES, ...CANTES]; CANTES = PX.CANTES.map(x => ({ ...x, fx: "*" })); for (const x of CANTES) for (const s of x.f) for (const l of trozos(s)) if (l.real) TEXTOS[l.q + "#" + l.real.slice(5)] = l.t;
-    CANTA = PX.CANTA; VOCES = PX.ROSTER.map(r => r[0]); cantaT = q => CANTA[q] || ""; cantaK = (q, n) => PANAS.clave(q, (CANTA[q] || "").replace("{w}", words(n)), "pn_falta"); clave = l => l.real || PANAS.clave(l.q, l.t, "pn_falta");
+    CANTA = PX.CANTA; VOCES = PX.ROSTER.map(r => r[0]).filter(q => !PANAS.sinVoz.has(q)); cantaT = q => CANTA[q] || ""; cantaK = (q, n) => PANAS.clave(q, (CANTA[q] || "").replace("{w}", words(n)), "pn_falta"); clave = l => l.real || PANAS.clave(l.q, l.t, "pn_falta");
     OBRA = PX.OBRA.map(a => ({ ...a })); arma(OBRA, PX.NARRA, {}, DIB, true); INTRO = PX.INTRO; FIESTA = PX.FIESTA; }
   const hay = PX ? { has: k => !/\/pn_/.test(k) || deX(k) } : new Set(raiz.NOCHE_AUDIOS || []), caras = () => enPanas && PANAS.listas ? PANAS.listas() : 0;
   const cara = q => { const c = hablaCara(q); return c && enPanas ? { ...c, u: PANAS.abierta(c.u) } : c; };   // en la web, las caras de los Panas van cifradas: la dirección es la ya descifrada
@@ -262,7 +262,7 @@
   const sigue = () => { if (!puede() || !O || O.e) return false; const x = toca(); return !!x && x.i > (x.acto.e.findIndex(puedeEsta)); };
   let usadosObra = null; const enObra = (q, k) => { if (!puede()) return false; if (!usadosObra) { usadosObra = new Set(); for (const a of OBRA) for (const x of a.e) for (const l of trozos(x.f[0])) if (l.real) usadosObra.add(l.q + "/" + l.real); } return usadosObra.has(q + "/" + k); };
   const conLola = (x, n) => !!x.lola && vOn("lo") && hay.has("lo/" + clave(trozos(x.lola)[0])) && hay.has("lo/nv_n" + n);
-  function elenco(Q) { const usa = new Set(Q.filter(q => q !== "*")), R = [], V = []; for (let q of Q) { if (q === "*") { q = Reparto.elige(VOCES.filter(z => vOn(z) && !usa.has(z)), z => "cantecara/" + z); if (q) usa.add(q); } const c = q && cara(q); V.push(q); R.push(c ? c.u : ""); } return [R, V]; }
+  function elenco(Q) { const usa = new Set(Q.filter(q => q !== "*")), R = [], V = []; for (let q of Q) { if (q === "*") { q = Reparto.elige((PX ? PX.ROSTER.map(r => r[0]) : VOCES).filter(z => vOn(z) && !usa.has(z)), z => "cantecara/" + z); if (q) usa.add(q); } const c = q && cara(q); V.push(q); R.push(c ? c.u : ""); } return [R, V]; }
   const actores = a => { const L = []; for (const x of a.e.filter(puedeEsta)) for (const q of [...x.q, ...trozos(x.f[0]).map(l => l.q)]) if (q !== "*" && q !== "an" && q !== "ar" && vOn(q) && !L.includes(q)) L.push(q); return L.slice(0, 7); };
   const sonido = (L, suena) => (k, v) => { if (!S.sfxOn || (L !== "*" && !L.includes(k))) return; const u = enPanas && PANAS.fx(k), a = new Audio(); a.volume = v; suena.push(a); if (u) u.then(z => { if (a._fin) return; a.src = z; a.play().catch(() => { }); }).catch(() => { }); else { a.src = `audio/fx/${k}.mp3`; a.play().catch(() => { }); } };
   const apaga = L => L.forEach(a => { a._fin = 1; let v = a.volume; const q = setInterval(() => { v -= .12; if (v <= 0) { a.pause(); clearInterval(q); } else a.volume = v; }, 40); });

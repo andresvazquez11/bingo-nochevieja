@@ -338,7 +338,7 @@
 <script src="datos.js?v=20261229p"></script>
 <script src="relato-guion.js?v=20261223b"></script>
 <script>if(location.protocol==="http:")document.write('<script src="panas-guion.js?v=20261224e"><\/script><script src="panas-fotos.js?t='+Date.now()+'"><\/script><script src="panas-audios.js?t='+Date.now()+'"><\/script>')</script>
-<script src="panas.js?v=20261231a"></script>
+<script src="panas.js?v=20261231b"></script>
 <script src="invitados/lista.js"></script>
 <script src="invitados.js?v=20261228b"></script>
 <script src="bolillero.js?v=20261222a"></script>
@@ -356,10 +356,10 @@
 <script src="cantes6.js?v=20261231a"></script>
 <script src="cantes7.js?v=20261231a"></script>
 <script src="noche-audios.js?v=20261229j"></script>
-<script src="noche.js?v=20261231a"></script>
+<script src="noche.js?v=20261231b"></script>
 <script src="intro.js?v=20261231a"></script>
 <script src="homenaje.js?v=20261231a"></script>
-<script src="homenaje-panas.js?v=20261231a"></script>
+<script src="homenaje-panas.js?v=20261231b"></script>
 <script src="marcador.js?v=20261229j"></script>
 <script src="musica-local.js?v=20261212a"></script>
 <script src="fotos/lista.js"></script>
@@ -451,7 +451,7 @@ function diceAudio(acc,text,key,res,ya){
       const url=ya?ya:key[0]==="@"?`${LOCAL}/audio/${acc}/${key.slice(1)}.mp3`:`audio/${acc}/${key}.mp3`;
       const a=vEl(), mi=a._u; a.src=url; a.volume=volFor(acc); curAudio=a; const muerto=()=>a._x||a._u!==mi;
       let on=false; const ini=()=>{ if(!on){on=true;vozIni(acc)} }, fin=()=>{ if(on){on=false;vozFin()} };
-      let fell=false; const fb=()=>{ if(fell)return; fell=true; (window.FALLOS_VOZ=window.FALLOS_VOZ||[]).push(acc+"/"+key); console.warn("Voz del sistema (falta el audio):",acc+"/"+key,text); avisoVoz(acc+"/"+key,text); ini(); vRel(a); tts(text,acc).then(()=>{fin();res()}); };
+      let fell=false; const fb=()=>{ if(fell)return; fell=true; (window.FALLOS_VOZ=window.FALLOS_VOZ||[]).push(acc+"/"+key); console.warn("Voz del sistema (falta el audio):",acc+"/"+key,text); ini(); vRel(a); tts(text,acc).then(()=>{fin();res()}); };
       let reint=false;   // un fallo de red puntual se reintenta una vez antes de caer a la voz del sistema; si se cortó a propósito (stopVoice) no se habla nada
       const intenta=()=>{ try{ const p=a.play(); p&&p.catch&&p.catch(rech); }catch(e){ rech(e); } };
       let ended=false; a.onplaying=ini; a.onended=()=>{ ended=true; fin(); vRel(a); res(); };
@@ -464,7 +464,6 @@ function diceAudio(acc,text,key,res,ya){
       const vig=setInterval(()=>{ if(muerto()||fell||ended) return clearInterval(vig); if(!reint&&!tocaOv&&a.paused&&!a.ended&&a.readyState>=3) intenta(); },400);
     } else { vozIni(acc); tts(text,acc).then(()=>{vozFin();res()}); }
 }
-function avisoVoz(k,t){ try{ const d=document.createElement("div"); d.style.cssText="position:fixed;left:10px;bottom:10px;z-index:99999;background:#7a1020;color:#fff;border:2px solid #ffb3b3;border-radius:10px;padding:8px 12px;font:600 14px system-ui;max-width:60vw;box-shadow:0 4px 18px #000a"; d.textContent="⚠️ Voz del sistema ("+k+"): "+String(t).slice(0,90); document.body.appendChild(d); setTimeout(()=>d.remove(),9000); }catch(e){} }
 // Corta solo lo que se ve y se oye, sin parar la bola que está en marcha (saltar la presentación o el fin de fiesta)
 function cortaSuave(){ if(sayPend){ sayPend.cut=true; sayPend=null; } stopVoice(); }
 function stopVoice(){ mudo=false; try{speechSynthesis.cancel()}catch(e){} if(curAudio){ const c=curAudio; c._x=1; vRel(c); curAudio=null; } vozN=0; window.FX_VOZ=false; hablaOff(); if(window.Publi) Publi.corta(); if(window.Fotos) Fotos.grandeCierra(); if(window.PANAS) PANAS.corta(); if(window.NOCHE) NOCHE.corta(); cortaVoz(); }
