@@ -70,7 +70,7 @@
       fin: [m => { m.sinluz(); m.en("🍇"); m.k.son("ding", .7); }, m => { m.golpe(); m.sus = gordo(m, "😱", 300, 200); }, m => { m.limpia(); if (m.sus) m.sus.quita(); const n = m.en("🟢", 54); m.k.cada(() => n.forEach(a => a.sigue && (a.r = m.k.t * 220))); }, m => { m.limpia(); m.en("❤️", 64); }, m => { m.limpia(); m.letrero("¡CASO CERRADO!", "#7dff6b", 62); m.confeti(80); m.k.son("fuegos", .6); }]
     },
     papas: {
-      ini: [m => m.en("🍽️"), m => { m.k.son("frenazo", .3); m.cruza(coche, 1900, 800, .9); }, m => m.ola(500)],
+      ini: [m => m.en("🍽️"), m => { m.k.son("frenazo", .3); m.cruza(`<g transform="scale(-1 1)">${coche}</g>`, 1900, 800, .9); }, m => m.ola(500)],
       c0: [m => { m.luz(c => [(Math.floor((c.n - 1) / 10) * 3 + c.n) % 7 < 2 ? "#e9d8a6" : "#4f9e57", .85]); m.en(c => c.n === 4 ? "🏠" : c.n === 78 ? "🚗" : c.n % 13 === 0 ? "🌳" : "", 76); }, m => { m.k.son("telefono", .3); for (const c of m.k.cel) m.k.esp(az(0, 2500)).then(() => c.vy -= 500).catch(nada); }],
       c1: [m => { PON(m, SARTEN, 1, 480); m.k.son("freir", .5); m.luz(c => ["#ff6a2a", .3 + .3 * Math.abs(S(m.k.t * 5 + c.x))]); }, m => { m.sinluz(); m.en("👋"); }],
       c2: [m => m.piensa("di", "🥔"), m => m.en(c => c.n % 7 ? "🚗" : "❓", 66)],
@@ -79,7 +79,7 @@
       c5: [m => { const g = PON(m, `<circle r="150" fill="#fff" ${tr(9)}/><circle r="104" fill="#eef2f7" ${tr(4)}/><path d="M0 0L104 -30A108 108 0 0 1 60 88Z" fill="#ffb3b3" ${tr(4)}/>${txt("HUECO", 66, 24, 24, "#a11")}`, 1, 380); m.plato = g; }, m => m.llueve("🥔", 40)],
       c6: [m => { m.letrero("LLEGA EN 3 MIN", "#8fdcff", 54); m.en("🕒", 62); m.k.son("tictac", .5); }, m => { m.limpia(); const L = m.en("📶", 60); m.k.cada(() => L.forEach(a => a.g.setAttribute("opacity", S(m.k.t * 6 + a.c.x * .01) > 0 ? 1 : .2))); }],
       c7: [m => nieva(m), m => { m.sinluz(); const p = gordo(m, "🚪", 420, 200); m.k.anima(2200, q => p.e = 1 + q * .9).catch(nada); }],
-      lin: [m => { m.fila(); m.k.son("frenazo", .4); m.cruza(coche, 1200, 800, .9); }, m => { const L = m.en("🥔"); m.golpe(500); m.k.cada(() => L.forEach(a => a.sigue && (a.x = S(m.k.t * 30 + a.c.n) * 5))); }],
+      lin: [m => { m.fila(); m.k.son("frenazo", .4); m.cruza(`<g transform="scale(-1 1)">${coche}</g>`, 1200, 800, .9); }, m => { const L = m.en("🥔"); m.golpe(500); m.k.cada(() => L.forEach(a => a.sigue && (a.x = S(m.k.t * 30 + a.c.n) * 5))); }],
       fin: [m => { m.confeti(50); m.k.son("aplausos", .4); m.ola(); }, m => m.en("🎱"), m => { m.limpia(); m.llueve("🥔", 40); }, m => { m.en("🍟"); m.confeti(60); m.letrero("¡A LA MESA!", "#7dff6b", 62); m.k.son("fuegos", .5); }]
     },
     tapon: {

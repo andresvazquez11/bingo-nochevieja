@@ -11,7 +11,7 @@
 .vd-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}.vd-l button{text-align:left;justify-content:flex-start;white-space:normal;line-height:1.25;font-size:16px;padding:10px 14px;min-height:48px;margin:0;width:100%}.vd-l button.visto{opacity:.72}.vd-l button.visto::after{content:" ✓"}
 .vd-ho{align-self:center;color:#cbb8f0;font-size:15px;padding:0 6px}
 .vd-msg{min-height:22px;margin:8px 0 0;color:#ffd27a;font-weight:700}
-.vd-bar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:9700;display:flex;gap:8px;align-items:center;background:#0b0618d9;border-radius:99px;padding:6px 8px;opacity:.9}.vd-bar button{margin:0;padding:8px 16px;font-size:15px;min-width:0}`;
+.vd-bar{position:fixed;right:14px;top:14px;z-index:9700;display:flex;gap:8px;align-items:center;background:#0b0618d9;border-radius:99px;padding:6px 8px;opacity:.9}.vd-bar button{margin:0;padding:8px 16px;font-size:15px;min-width:0}`;
   document.head.appendChild(css);
 
   function secciones() {
