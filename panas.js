@@ -10,6 +10,8 @@
     return (b >>> 0).toString(16).padStart(8, "0") + (a >>> 0).toString(16).padStart(8, "0"); };
   const trozos = s => s.split("|").map(l => ({ q: l.slice(0, 2), t: l.slice(3) }));
 
+  // Cómo canta un número cada uno: una forma fija o varias (una lista), repartidas por número para que no diga siempre lo mismo
+  const canto = (C, q, n) => { const t = C[q] || ""; return Array.isArray(t) ? t[(n * 7 + Math.floor(n / 10)) % t.length] : t; };
   // Mezcla el guion de los Panas con el de siempre. D = datos.js, R = relato-guion.js (se modifican). Devuelve las frases nuevas y cómo encontrar cada audio.
   function construye(PN, D, R, sin = new Set()) {      // sin = los que aún no tienen voz: no cantan números ni hacen comentarios sueltos
     const con = s => trozos(s).every(l => !sin.has(l.q)), limpia = O => Object.fromEntries(Object.entries(O).map(([k, L]) => [k, L.filter(con)]));
@@ -30,7 +32,7 @@
     // La obra: historias por actos, narradores, presentación, remate y el vídeo de una familia («ma#robado» = un audio suyo de verdad)
     for (const a of PN.OBRA || []) for (const e of a.e) e[1].split("|").filter(l => l[2] === ":" && l[3] !== "@").forEach(mete); for (const N of Object.values(PN.NARRA || {})) [N.ini, ...N.g, N.fin].filter(Boolean).forEach(mete);
     [...(PN.INTRO || []).map(x => x[1]), ...((PN.FIESTA || {}).otra || []), ...Object.values((PN.HISTORIA || {}).F || {}).map(f => f.join(":"))].forEach(mete);
-    if (D.words) for (const [q, t] of Object.entries(PN.CANTA || {})) for (let n = 1; n <= 90; n++) mete(q + ":" + t.replace("{w}", D.words(n)));
+    if (D.words) for (const q in PN.CANTA || {}) for (let n = 1; n <= 90; n++) mete(q + ":" + canto(PN.CANTA, q, n).replace("{w}", D.words(n)));
     const par = s => { mete(s); const l = trozos(s)[0]; return [l.q, l.t]; };
     for (const [g, L] of Object.entries(PN.FIJAS)) D.MIXP[g].push(...L.filter(con).map(par));
     for (const [c, s] of Object.entries(PN.HITOS)) D.MIXP.milestone[c] = par(s);
@@ -41,7 +43,7 @@
       D.MARILO.nombres.forEach(t => mete("ma:" + t.replace("{n}", n))); R.RL_NOMBRES.filter(x => V.has(x[0])).forEach(([v, t]) => mete(v + ":" + t.replace("{n}", n))); } }
     return { V, veto, viejas, nuevas, clave: (q, t, k) => nuevas.get(q + "|" + t) || viejas.get(q + "|" + t) || k };
   }
-  if (typeof module !== "undefined") { module.exports = { construye, huella }; return; }
+  if (typeof module !== "undefined") { module.exports = { construye, huella, canto }; return; }
 
   /* ---------- a partir de aquí, solo en el navegador ---------- */
   const LS = localStorage, lee = k => { try { return JSON.parse(LS.getItem(k)); } catch (e) { return null; } };
@@ -131,7 +133,7 @@
   }
 
   /* ---- bolas que saca y canta uno del grupo (cantes.js): más o menos dos de cada tres; no se repite escena hasta que han salido todas ---- */
-  let cProx = 1, cUlt = 99, cVoz = ""; const textoN = (q, n) => (raiz.PN.CANTA[q] || "").replace("{w}", words(n)), grabado = (q, t) => audios.has(q + "/" + X.clave(q, t));
+  let cProx = 1, cUlt = 99, cVoz = ""; const textoN = (q, n) => canto(raiz.PN.CANTA, q, n).replace("{w}", words(n)), grabado = (q, t) => audios.has(q + "/" + X.clave(q, t));
   function tocaCante(c) { if (!on || !raiz.Cantes || !raiz.PN.CANTES || matchMedia("(prefers-reduced-motion: reduce)").matches) return false; if (c < cUlt) cProx = 0; cUlt = c; if (c < cProx && raiz.fxCineLista && raiz.fxCineLista()) return false; cProx = c + 1 + (Math.random() < .45 ? 1 : 0); return true; }
   // empieza() = justo antes de decir el número; llega() = la bola cae en su casilla. Devuelve true, "corte" (la han parado) o false (no se ha podido)
   async function cante(n, id, empieza, llega, fija) {
@@ -166,7 +168,7 @@
   const listas = () => paq ? car = car || Promise.race([Promise.all((raiz.PN.CARAS || []).filter(c => /^fotos\/panas\//.test(c.u)).map(c => archivo(c.u).catch(() => 0))), new Promise(r => setTimeout(r, 9000))]) : 0;
   const abierta = u => paq && /^fotos\/panas\//.test(u || "") ? hechas.get(u) || (archivo(u).catch(() => 0), "") : u, fx = k => paq && PROPIOS.has(k) ? archivo(`fotos/panas/fx_${k}.mp3`) : null;
 
-  const api = raiz.PANAS = { on, get sinVoz() { return sinVoz; }, elegir, cambia, archivo, listas, abierta, fx, tiene: k => audios.has(k),
+  const api = raiz.PANAS = { on, canto, get sinVoz() { return sinVoz; }, elegir, cambia, archivo, listas, abierta, fx, tiene: k => audios.has(k),
     clave: (q, t, k) => X ? X.clave(q, t, k) : k,
     // null = como siempre · "" = aún sin grabar (solo texto) · promesa = audio cifrado
     audio: (q, k) => !X || !/^pn_/.test(k || "") ? null : !audios.has(q + "/" + k) ? "" : paq ? archivo(`audio/${q}/${k}.mp3`) : null,
@@ -175,13 +177,14 @@
   if (on) {
     X = construye(raiz.PN, { MARILO, MIXP, MEMEX, GENERO, words }, { RL_TRAMAS, RL_PELIS, RL_BOLAS, RL_MEMES, RL_CHISTES, RL_SUELTAS, RL_NOMBRES, RL_QUIEN, catalogoRelato }, sinVoz = new Set(raiz.PN.ROSTER.map(r => r[0]).filter(q => ![...audios].some(a => a.startsWith(q + "/")))));
     raiz.PN.ROSTER.forEach(r => { if (/m/.test(r[3] || "") && !MENORES.includes(r[2])) MENORES.push(r[2]); }); raiz.PANAS_SIN = raiz.PN.FUERA.pelis; document.title = raiz.PN.titulo;
-    if (paq) sal().then(async s => { if (s.v !== paq.v) { await trae(await guardada(), s); if (!running && !S.called.length) location.reload(); } }).catch(() => { });      // hay algo nuevo publicado
+    if (paq) sal().then(async s => { if (s.v !== paq.v) { await trae(await guardada(), s); if (!running) return location.reload(); const t = setInterval(() => { if (!running && !S.called.length) { clearInterval(t); location.reload(); } }, 1500); } }).catch(() => { });      // hay algo nuevo publicado
   }
   // Tras invitados.js y las fotos, antes de la página: quién juega, qué caras y qué fotos
   api.antes = () => { if (!on) return; const L = raiz.PN.ROSTER, fuera = new Set(raiz.PN.FUERA.voces);
     FAMILIA_V.length = 0; FAMILIA_V.push(...L.map(r => [r[0], r[1]]));
     const g0 = () => store.get("grupos", {}); Grupos.act = () => "familia"; Grupos.todos = () => { const o = Object.assign({ v: {} }, g0().familia, { n: "Padres Panas", ic: "🏊" }); o.v = Object.assign({}, o.v); fuera.forEach(q => o.v[q] = false); return { familia: o }; };
     INVX.length = 0; raiz.FOTOS = (raiz.PN.FOTOS || []).filter(f => !paq || !f.mac);
+    { const A = raiz.Publi.ADS, F = raiz.PN.FUERA.anuncios || []; for (let i = A.length - 1; i >= 0; i--) if (F.includes(A[i].id)) A.splice(i, 1); }      // los que llevan caras del otro bingo
     raiz.Publi.ADS.unshift(...raiz.PN.ANUNCIOS.map(a => ({ id: a.id, m: a.m || a.id, f: `publi/pn_${a.id}.mp4`, t: a.t, pn: 1 })).filter(a => !paq || paq.archivos[a.f]));
     if (!LS.getItem("bingo.fotosPn")) { LS.setItem("bingo.fotosPn", "1"); LS.setItem("bingo.fotoBud", "50"); LS.removeItem("bingo.plan"); }      // una vez; después manda la barra de Ajustes
     if (!LS.getItem("bingo.publiPn")) { LS.setItem("bingo.publiPn", "1"); LS.removeItem("bingo.publiOrden"); }

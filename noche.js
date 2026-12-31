@@ -230,8 +230,9 @@
   /* ---------- a partir de aquí, solo en el navegador ---------- */
   // En «Padres Panas» el motor es el mismo; las historias, los narradores y las voces vienen de su guion (privado)
   const enPanas = !!(raiz.PANAS && PANAS.on), PX = enPanas && raiz.PN && PN.OBRA ? PN : null, deX = k => PANAS.tiene(k);
-  if (PX) { const DIB = [...PX.CANTES, ...CANTES]; CANTES = PX.CANTES.map(x => ({ ...x, fx: "*" })); for (const x of CANTES) for (const s of x.f) for (const l of trozos(s)) if (l.real) TEXTOS[l.q + "#" + l.real.slice(5)] = l.t;
-    CANTA = PX.CANTA; VOCES = PX.ROSTER.map(r => r[0]).filter(q => !PANAS.sinVoz.has(q)); cantaT = q => CANTA[q] || ""; cantaK = (q, n) => PANAS.clave(q, (CANTA[q] || "").replace("{w}", words(n)), "pn_falta"); clave = l => l.real || PANAS.clave(l.q, l.t, "pn_falta");
+  if (PX) { const DIB = [...PX.CANTES, ...CANTES]; CANTES = PX.CANTES.map(x => ({ ...x, fx: "*" })); for (const x of [...DIB].reverse()) for (const s of x.f) for (const l of trozos(s)) if (l.real) TEXTOS[l.q + "#" + l.real.slice(5)] = l.t;
+    CANTA = PX.CANTA; VOCES = PX.ROSTER.map(r => r[0]).filter(q => !PANAS.sinVoz.has(q)); const T0 = cantaT, K0 = cantaK; cantaT = (q, n) => q === "di" ? T0(q, n) : PANAS.canto(CANTA, q, n); cantaK = (q, n) => q === "di" ? K0(q, n) : PANAS.clave(q, cantaT(q, n).replace("{w}", words(n)), "pn_falta");
+    clave = l => l.real || PANAS.clave(l.q, l.t, "pn_falta");
     OBRA = PX.OBRA.map(a => ({ ...a })); arma(OBRA, PX.NARRA, {}, DIB, true); INTRO = PX.INTRO; FIESTA = PX.FIESTA; }
   const hay = PX ? { has: k => !/\/pn_/.test(k) || deX(k) } : new Set(raiz.NOCHE_AUDIOS || []), caras = () => enPanas && PANAS.listas ? PANAS.listas() : 0;
   const cara = q => { const c = hablaCara(q); return c && enPanas ? { ...c, u: PANAS.abierta(c.u) } : c; };   // en la web, las caras de los Panas van cifradas: la dirección es la ya descifrada

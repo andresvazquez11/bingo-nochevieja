@@ -11,7 +11,7 @@ const Relato = (() => {
   const activo = () => S.relOn && S.invOn && S.marilo && persModo !== "normal";
   const T = () => { const s = lee(); return s && RL_TRAMAS[s.id]; };
   const puede = L => L.length > 0 && L.every(x => vOn(x.q));             // solo diálogos en los que juegan todos los que hablan
-  const dial = (s, k) => { const L = rlDial(s, k); return puede(L) ? L : null; };
+  const dial = (s, k) => { if (!s) return null; const L = rlDial(s, k); return puede(L) ? L : null; };
   const catDe = esc => Object.keys(RL_CAT).find(c => RL_CAT[c].includes(esc));
   const elige = L => Reparto.elige(L.filter(Boolean), x => x.map(l => l.q + "/" + l.k));
   const varios = (o, id, pre) => (o[id] || []).map((s, i) => dial(s, pre + id + i));
