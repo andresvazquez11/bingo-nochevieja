@@ -279,6 +279,8 @@
         <label><input type="checkbox" id="introOn" checked> 🎬 Presentación al empezar la primera partida de la noche</label>
         <label><input type="checkbox" id="homenajeOn" checked> <span id="hoTit">❤️ Homenaje a Pepe y Lola a mitad de la primera partida (una vez por noche)</span></label>
         <button class="sec" id="btnHoNo">↺ Poner como no visto</button> <span class="note" id="hoNota" role="status"></span><br>
+        <div id="hoTomas"><label><input type="checkbox" id="tomasOn" checked> ❤️ Homenaje a Tomás a mitad de la siguiente partida (una vez por noche)</label>
+        <button class="sec" id="btnToNo">↺ Poner como no visto</button> <span class="note" id="toNota" role="status"></span></div>
         <label><input type="checkbox" id="histOn" checked> 🎬 La bola grande cuenta una historia distinta cada vez</label>
         <button class="sec" id="btnHist">🎬 Ver la siguiente historia</button> <span class="note" id="histNom"></span>
       </div>
@@ -359,6 +361,7 @@
 <script src="noche.js?v=20261231f"></script>
 <script src="intro.js?v=20261231a"></script>
 <script src="homenaje.js?v=20261231a"></script>
+<script src="homenaje-tomas.js?v=20261231h"></script>
 <script src="homenaje-panas.js?v=20261231d"></script>
 <script src="marcador.js?v=20261229j"></script>
 <script src="musica-local.js?v=20261212a"></script>
@@ -378,7 +381,7 @@ let S={
   bromasOn:store.get("bromasOn",true), chistesOn:store.get("chistesOn",false), relOn:store.get("relOn",true), fotoBud:store.get("fotoBud",8), caraPct:store.get("caraPct",25), tema:store.get("tema","auto"), fotoOn:store.get("fotoOn",true), fotoPuzzle:store.get("fotoPuzzle",true),
   fxOn:store.get("fxOn",true), cineOn:store.get("cineOn",true), cineEsc:store.get("cineEsc","auto"), cineMus:store.get("cineMus",true), fxMs:store.get("fxMs2",7000),
   useAudio:store.get("useAudio",true), players:store.get("players",""),
-  voiceAr:store.get("voiceAr",""), voiceAn:store.get("voiceAn",""), marilo:store.get("marilo",true), marP:store.get("marP",22), invOn:store.get("invOn",true), bedOn:store.get("bedOn",true), introOn:store.get("introOn",true), homenajeOn:store.get("homenajeOn",true), sfxOn:store.get("sfxOn",true), bedVol:store.get("bedVol",40), cantaInv:store.get("cantaInv",true), cantP:store.get("cantP",40), invP:store.get("invP",25), histOn:store.get("histOn",true), recOn:store.get("recOn",true), recP:store.get("recP",15), peques:store.get("peques",false)
+  voiceAr:store.get("voiceAr",""), voiceAn:store.get("voiceAn",""), marilo:store.get("marilo",true), marP:store.get("marP",22), invOn:store.get("invOn",true), bedOn:store.get("bedOn",true), introOn:store.get("introOn",true), homenajeOn:store.get("homenajeOn",true), tomasOn:store.get("tomasOn",true), sfxOn:store.get("sfxOn",true), bedVol:store.get("bedVol",40), cantaInv:store.get("cantaInv",true), cantP:store.get("cantP",40), invP:store.get("invP",25), histOn:store.get("histOn",true), recOn:store.get("recOn",true), recP:store.get("recP",15), peques:store.get("peques",false)
 };
 /* Ritmo de la partida: la barra de la pantalla principal. No cambia ningún ajuste guardado: solo quita cosas mientras está subida y, al bajarla, vuelve todo.
    p = pausa máxima entre bolas (s) · k = cuánto se habla de más (1 = lo configurado) · publi/foto = si salen · fx = 2 entera, 1 corta, 0 sin animación */
@@ -851,6 +854,7 @@ async function startLoop(){
     if(!running||tok!==loopTok) break;
     if(window.HOMENAJE){ await HOMENAJE.auto(); if(!running||tok!==loopTok) break; }
     if(window.HOMENAJE_PANAS){ await HOMENAJE_PANAS.auto(); if(!running||tok!==loopTok) break; }
+    if(window.HOMENAJE_TOMAS){ await HOMENAJE_TOMAS.auto(); if(!running||tok!==loopTok) break; }
     await wait(Math.min(S.interval,RI().p||99,window.NOCHE&&NOCHE.pausa?NOCHE.pausa():99)*1000);
   }
   if(tok===loopTok){ running=false; render(); }
@@ -930,8 +934,10 @@ $("fxMs").oninput=e=>{S.fxMs=+e.target.value;store.set("fxMs2",S.fxMs);$("fxVal"
 $("introOn").checked=S.introOn; $("introOn").onchange=e=>{S.introOn=e.target.checked;store.set("introOn",S.introOn)};
 $("homenajeOn").checked=S.homenajeOn; $("homenajeOn").onchange=e=>{S.homenajeOn=e.target.checked;store.set("homenajeOn",S.homenajeOn)};
 if(window.HOMENAJE_PANAS){ $("hoTit").textContent="❤️ Vídeo «"+PN.HISTORIA.titulo+"» a mitad de la partida (una vez por noche)"; }
-function hoEstado(){ const v=window.HOMENAJE_PANAS?HOMENAJE_PANAS.visto():window.HOMENAJE?HOMENAJE.visto():0; $("btnHoNo").disabled=!v; $("hoNota").textContent=v?"Ya salió a las "+new Date(v).toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"})+".":"No visto: saldrá a partir de la bola 40."; }
+function hoEstado(){ const v=window.HOMENAJE_PANAS?HOMENAJE_PANAS.visto():window.HOMENAJE?HOMENAJE.visto():0; const w=window.HOMENAJE_TOMAS?HOMENAJE_TOMAS.visto():0; $("btnToNo").disabled=!w; $("toNota").textContent=w?"Ya salió a las "+new Date(w).toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"})+".":(window.HOMENAJE_PANAS?"No visto: saldrá en la partida siguiente a la del vídeo de la familia, a partir de la bola 40.":"No visto: saldrá en la partida siguiente a la de Pepe y Lola, a partir de la bola 40."); $("btnHoNo").disabled=!v; $("hoNota").textContent=v?"Ya salió a las "+new Date(v).toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"})+".":"No visto: saldrá a partir de la bola 40."; }
 $("btnHoNo").onclick=()=>{ (window.HOMENAJE_PANAS||HOMENAJE).olvida(); hoEstado(); };
+$("tomasOn").checked=S.tomasOn; $("tomasOn").onchange=e=>{S.tomasOn=e.target.checked;store.set("tomasOn",S.tomasOn)};
+$("btnToNo").onclick=()=>{ HOMENAJE_TOMAS.olvida(); hoEstado(); };
 $("histOn").checked=S.histOn; $("histOn").onchange=e=>{S.histOn=e.target.checked;store.set("histOn",S.histOn)};
 { let hi=0; $("btnHist").onclick=()=>{ const id=BolaHistorias.ids[hi%BolaHistorias.ids.length]; hi++; const b=$("ball"); b.textContent=1+Math.floor(Math.random()*90); setBC(b,+b.textContent); const nom=BolaHistorias.play(b,+b.textContent,id); $("histNom").textContent=`${hi}/${BolaHistorias.ids.length}: ${nom}`; }; }
 $("btnFx").onclick=()=>{ const specials=[13,22,31,90,11,7,20,69]; const n=Math.random()<0.5?pick(specials):1+Math.floor(Math.random()*90); fxShow(n,A(),S.fxMs); };
@@ -1319,7 +1325,7 @@ if(store.get("liveOn",false)) startLive(true);
 if(location.protocol==="http:") startLocal();
 </script>
 <script>window.PANAS&&PANAS.listo()</script>
-<script src="videos.js?v=20261231e"></script>
+<script src="videos.js?v=20261231h"></script>
 <script src="rever.js?v=20261229g"></script>
 <script src="relato.js?v=20261231d"></script>
 <script>document.getElementById("btnEstilo").textContent="🎨 "+(window.ESTILO==="fiesta"?"Fiesta → Gala":"Gala → Fiesta")</script>

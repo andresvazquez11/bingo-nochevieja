@@ -1,5 +1,5 @@
 /* Homenaje a Pepe y Lola: se apaga la sala, Tomy pide silencio, se ve el vídeo y Tomy, llorando, devuelve las risas; Andrés le acerca los pañuelos. Todo se congela con la barra espaciadora y se puede saltar.
-   HOMENAJE.ver() entero; ver("entra") o ver("sale"), solo esa parte. Otros homenajes usan la misma sala con HOMENAJE.crea({…}). */
+   HOMENAJE.ver() entero; ver("entra") o ver("sale"), solo esa parte. Otros homenajes (homenaje-tomas.js) usan la misma sala con HOMENAJE.crea({…}). */
 (function () {
   "use strict";
   if (!window.Cantes || !Cantes.h || !Cantes.h.actor || !Cantes.h.rotulo) return;
