@@ -86,8 +86,8 @@
 .bannerLocal{position:fixed;top:18%;left:50%;transform:translateX(-50%);z-index:2900;background:linear-gradient(180deg,#ff5c7a,#c2185b);color:#fff;font-weight:900;font-size:clamp(28px,6vw,64px);padding:20px 36px;border-radius:24px;box-shadow:0 20px 60px #000a;animation:bnIn .5s cubic-bezier(.2,1.5,.4,1);text-align:center}
 @keyframes bnIn{from{transform:translateX(-50%) scale(.3);opacity:0}}
 </style>
-<link rel="stylesheet" href="gala.css?v=20261210h">
-<script src="pausa.js?v=20261229l"></script>
+<link rel="stylesheet" href="gala.css?v=20270102b">
+<script src="pausa.js?v=20270102b"></script>
 <script>(function(){var q=(location.search.match(/[?&]estilo=(gala|fiesta)/)||[])[1],e;try{if(q)localStorage.setItem("estilo",q);e=localStorage.getItem("estilo")}catch(x){}e=q||e||"fiesta";window.ESTILO=e;document.documentElement.setAttribute("data-estilo",e);if(e==="fiesta")document.write('<link rel="stylesheet" href="fiesta.css?v=2">');document.write('<link rel="stylesheet" href="noche.css?v=3">');window.cambiarEstilo=function(){try{localStorage.setItem("estilo",e==="fiesta"?"gala":"fiesta")}catch(x){}var u=location.pathname+location.search.replace(/[?&]estilo=[a-z]*/,"");location.href=u}})()</script>
 <link rel="preload" href="fonts/Cinzel.woff2" as="font" type="font/woff2" crossorigin>
 </head>
@@ -142,7 +142,8 @@
   <section class="card" id="marco" hidden></section>
 
   <section class="card" id="cardTab">
-    <div class="count" id="count">0 / 90 bolas</div>
+    <div class="count" id="count"> </div>
+    <div id="misterioHoy" hidden></div>
     <div class="board" id="board"></div>
     <details>
       <summary>Comprobar cartón</summary>
@@ -277,6 +278,7 @@
         <button class="sec" id="btnFx">🎆 Probar animación</button>
         <div class="row">📺 Publicidad y memes: <select id="publiSel"></select> <button class="sec" id="btnPubliTest">▶ Probar</button> <label><input type="checkbox" id="memesOn" checked> 😂 Memes durante la partida</label> <span class="note">La casilla quita solo los memes; el botón «📺 Publi» de arriba quita los memes y los anuncios.</span></div>
         <label><input type="checkbox" id="introOn" checked> 🎬 Presentación al empezar la primera partida de la noche</label>
+        <label><input type="checkbox" id="repasoOn" checked> 👀 Repasar juntos el tablero tres veces por partida</label>
         <label><input type="checkbox" id="homenajeOn" checked> <span id="hoTit">❤️ Homenaje a Pepe y Lola a mitad de la primera partida (una vez por noche)</span></label>
         <button class="sec" id="btnHoNo">↺ Poner como no visto</button> <span class="note" id="hoNota" role="status"></span><br>
         <div id="hoTomas"><label><input type="checkbox" id="tomasOn" checked> ❤️ Homenaje a Tomás a mitad de la siguiente partida (una vez por noche)</label>
@@ -337,38 +339,39 @@
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="qrcode.js"></script>
-<script src="datos.js?v=20261229p"></script>
-<script src="relato-guion.js?v=20261223b"></script>
-<script>if(location.protocol==="http:")document.write('<script src="panas-guion.js?v=20261231f"><\/script><script src="panas-fotos.js?t='+Date.now()+'"><\/script><script src="panas-audios.js?t='+Date.now()+'"><\/script>')</script>
-<script src="panas.js?v=20261231d"></script>
+<script src="datos.js?v=20270102b"></script>
+<script src="relato-guion.js?v=20270102b"></script>
+<script>if(location.protocol==="http:")document.write('<script src="panas-guion.js?v=20270102b"><\/script><script src="panas-fotos.js?t='+Date.now()+'"><\/script><script src="panas-audios.js?t='+Date.now()+'"><\/script>')</script>
+<script src="panas.js?v=20270102b"></script>
 <script src="invitados/lista.js"></script>
-<script src="invitados.js?v=20261228b"></script>
-<script src="bolillero.js?v=20261222a"></script>
+<script src="invitados.js?v=20270102b"></script>
+<script src="bolillero.js?v=20270102b"></script>
 <script type="importmap">{"imports":{"three":"./lib/three/three.module.js","three/addons/":"./lib/three/addons/"}}</script>
-<script src="bolahistorias.js?v=20261223a"></script>
-<script src="efectos.js?v=20261228a"></script>
-<script src="memesfx.js?v=20261222d"></script>
-<script src="publi.js?v=20261231g"></script>
-<script src="paseos.js?v=20261224e"></script>
-<script src="cantes.js?v=20261228d"></script>
-<script src="cantes2.js?v=20261231a"></script>
-<script src="cantes3.js?v=20261228b"></script>
-<script src="cantes4.js?v=20261230a"></script>
-<script src="cantes5.js?v=20261231e"></script>
-<script src="cantes6.js?v=20261231e"></script>
-<script src="cantes7.js?v=20261231f"></script>
-<script src="noche-audios.js?v=20261229j"></script>
-<script src="noche.js?v=20261231f"></script>
-<script src="intro.js?v=20261231a"></script>
-<script src="homenaje.js?v=20261231a"></script>
-<script src="homenaje-tomas.js?v=20261231h"></script>
-<script src="homenaje-panas.js?v=20261231d"></script>
-<script src="marcador.js?v=20261229j"></script>
-<script src="musica-local.js?v=20261212a"></script>
+<script src="bolahistorias.js?v=20270102b"></script>
+<script src="efectos.js?v=20270102b"></script>
+<script src="memesfx.js?v=20270102b"></script>
+<script src="publi.js?v=20270102b"></script>
+<script src="paseos.js?v=20270102b"></script>
+<script src="cantes.js?v=20270102b"></script>
+<script src="cantes2.js?v=20270102b"></script>
+<script src="cantes3.js?v=20270102b"></script>
+<script src="cantes4.js?v=20270102b"></script>
+<script src="cantes5.js?v=20270102b"></script>
+<script src="cantes6.js?v=20270102b"></script>
+<script src="cantes7.js?v=20270102b"></script>
+<script src="noche-audios.js?v=20270102b"></script>
+<script src="noche.js?v=20270102b"></script>
+<script src="intro.js?v=20270102b"></script>
+<script src="homenaje.js?v=20270102b"></script>
+<script src="homenaje-tomas.js?v=20270102b"></script>
+<script src="homenaje-panas.js?v=20270102b"></script>
+<script src="marcador.js?v=20270102b"></script>
+<script src="control.js?v=20270102b"></script>
+<script src="musica-local.js?v=20270102b"></script>
 <script src="fotos/lista.js"></script>
 <script src="fotos/caras.js"></script>
 <script>window.CARAS_ALL=(window.CARAS||[]).slice(); window.PANAS&&(PANAS.on)&&PANAS.antes();</script>
-<script src="fotos.js?v=20261229g"></script>
+<script src="fotos.js?v=20270102b"></script>
 <script>
 "use strict";
 /* ============ ESTADO ============ */
@@ -376,7 +379,7 @@ const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=localStorage.getItem("bingo."+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
               set(k,v){try{localStorage.setItem("bingo."+k,JSON.stringify(v))}catch(e){}}};
 let S={
-  acc:store.get("acc","ar"), called:store.get("called",[]),
+  acc:store.get("acc","ar"), called:store.get("called",[]).filter(n=>n<=NB),
   interval:store.get("interval",12), chatty:store.get("chatty",40), rate:store.get("rate",1), vol:store.get("vol",1),
   bromasOn:store.get("bromasOn",true), chistesOn:store.get("chistesOn",false), relOn:store.get("relOn",true), fotoBud:store.get("fotoBud",8), caraPct:store.get("caraPct",25), tema:store.get("tema","auto"), fotoOn:store.get("fotoOn",true), fotoPuzzle:store.get("fotoPuzzle",true),
   fxOn:store.get("fxOn",true), cineOn:store.get("cineOn",true), cineEsc:store.get("cineEsc","auto"), cineMus:store.get("cineMus",true), fxMs:store.get("fxMs2",7000),
@@ -451,7 +454,7 @@ function say(text,key,accOv){
 }
 function diceAudio(acc,text,key,res,ya){
     if(S.useAudio && key){
-      const url=ya?ya:key[0]==="@"?`${LOCAL}/audio/${acc}/${key.slice(1)}.mp3`:`audio/${acc}/${key}.mp3`;
+      key=claveNB(key); const url=ya?ya:key[0]==="@"?`${LOCAL}/audio/${acc}/${key.slice(1)}.mp3`:`audio/${acc}/${key}.mp3`;
       const a=vEl(), mi=a._u; a.src=url; a.volume=volFor(acc); curAudio=a; const muerto=()=>a._x||a._u!==mi;
       let on=false; const ini=()=>{ if(!on){on=true;vozIni(acc)} }, fin=()=>{ if(on){on=false;vozFin()} };
       let fell=false; const fb=()=>{ if(fell)return; fell=true; (window.FALLOS_VOZ=window.FALLOS_VOZ||[]).push(acc+"/"+key); console.warn("Voz del sistema (falta el audio):",acc+"/"+key,text); ini(); vRel(a); tts(text,acc).then(()=>{fin();res()}); };
@@ -549,7 +552,7 @@ function hablaOff(){ clearTimeout(hablaTm); hablaTm=setTimeout(()=>{ if(hablaBox
 /* ============ JUEGO ============ */
 function buildBoard(){
   const b=$("board"); b.innerHTML="";
-  for(let n=1;n<=90;n++){const d=document.createElement("div");d.className="cell";d.id="c"+n;d.textContent=n;setBC(d,n);b.appendChild(d)}
+  for(let n=1;n<=NB;n++){const d=document.createElement("div");d.className="cell";d.id="c"+n;d.textContent=n;setBC(d,n);b.appendChild(d)}
 }
 let HIST={set(){}}; try{ HIST=Bolillero.history($("hist")); }catch(e){}
 const DEC_COLS=["#e53935","#fb8c00","#fdd835","#43a047","#00acc1","#1e88e5","#5e35b1","#d81b60","#6d4c41"];
@@ -563,18 +566,18 @@ function render(highlight){
   const last=S.called[S.called.length-1];
   if(last){ const lc=$("c"+last); lc.classList.add("now"); if(highlight){lc.classList.remove("flip");void lc.offsetWidth;lc.classList.add("flip")} $("ball").textContent=last; setBC($("ball"),last); $("nick").textContent=cap(nick(A(),last)); }
   else { $("ball").textContent="?"; clearBC($("ball")); $("nick").textContent="Pulsa «Empezar»"; }
-  if(highlight){const b=$("ball"); if(S.histOn&&!S.fxOn&&window.BolaHistorias&&last&&!matchMedia("(prefers-reduced-motion: reduce)").matches){ b.classList.remove("pop"); BolaHistorias.play(b,last); } else {b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")}}
+  if(highlight){const b=$("ball"); if(S.histOn&&(!S.fxOn||window.BOLA_LIMPIA)&&window.BolaHistorias&&last&&!matchMedia("(prefers-reduced-motion: reduce)").matches){ b.classList.remove("pop"); BolaHistorias.play(b,last); } else {b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")}}
   if(highlight&&window.Fotos) Fotos.marcoDestapa(false);
   pintaMarco();
   HIST.set(S.called,highlight);
-  $("count").textContent=`${S.called.length} / 90 bolas`; $("count").style.setProperty("--av",S.called.length/90);
+  $("count").textContent=`${S.called.length} / ${NB} bolas`; $("count").style.setProperty("--av",S.called.length/NB);
   $("btnStart").textContent=running?"⏸ Pausa":"▶ "+(S.called.length?"Seguir":"Empezar");
-  $("btnNext").disabled=busy||S.called.length>=90; $("btnGrano").disabled=!busy&&!running;
+  $("btnNext").disabled=busy||S.called.length>=NB; $("btnGrano").disabled=!busy&&!running;
   document.querySelectorAll("#accSel button").forEach(b=>b.classList.toggle("act",b.dataset.acc===S.acc));
   store.set("called",S.called); broadcast();
 }
 function drawNext(){
-  if(busy||S.called.length>=90) return Promise.resolve();
+  if(busy||S.called.length>=NB) return Promise.resolve();
   Relato.calla(); if(window.Publi&&Publi.activo()) stopVoice();   // se pulsó «Siguiente» con un meme de pausa en marcha
   return Promise.race([sacaBola(),corteP]).then(()=>granoP);
 }
@@ -595,7 +598,7 @@ function alGrano(){
     const di=!hecha||aMedias?cantaSolo(n):null; mudo=true;
     await Promise.race([Promise.all([di,wait2(800)]),cp.then(()=>0)]);
     const mio=()=>t===turno&&cp===corteP; granoOn=false; if(mio()) mudo=false;
-    if(mio()&&S.called.length>=90&&!e.fin){ e.fin=true; running=false; await Promise.race([Relato.canto("fin").then(()=>finFiesta(true)).then(()=>sayPool("end")),cp]); }
+    if(mio()&&S.called.length>=NB&&!e.fin){ e.fin=true; running=false; await Promise.race([Relato.canto("fin").then(()=>finFiesta(true)).then(()=>sayPool("end")),cp]); }
     if(t===turno){ vozN=0; window.FX_VOZ=false; hablaOff(); busy=false; render(); }
   })().catch(x=>{ console.warn("al grano",x); granoOn=mudo=false; if(t===turno) busy=false; }).finally(()=>{ granoP=null; fin(); });
 }
@@ -604,7 +607,7 @@ const nomPeli=id=>{ const o=[...$("cineEsc").options].find(x=>x.value===id); ret
 async function reverPeli(n,id){ const e=window.FX_CINE_ESC, cp=corteP; window.FX_CINE_ESC=id; let p; try{ p=fxShow(n,A(),S.fxMs); }finally{ window.FX_CINE_ESC=e; } await Promise.race([p,cp]); if(cp!==corteP) return true; await cantaSolo(n); while(cp===corteP&&window.fxVisible&&(fxVisible()&&$("fx").classList.contains("vis"))) await wait2(150); return true; }
 async function sacaBola(){
   const t=++turno; busy=true; pickAcc(); render();
-  const rest=[]; for(let n=1;n<=90;n++) if(!S.called.includes(n)) rest.push(n);
+  const rest=[]; for(let n=1;n<=NB;n++) if(!S.called.includes(n)) rest.push(n);
   const n=pick(rest);
   const first=S.called.length===0, yo=EN={n,ini:first,fin:false};
   if(first){ if(window.INTRO){ await INTRO.auto(); if(!busy||t!==turno) return; } if(window.Publi){ Publi.nueva(); await Publi.momento("inicio"); if(!busy||t!==turno) return; } if(!await Relato.inicio()) await sayPool("start"); if(!busy||t!==turno) return; yo.ini=false; }
@@ -613,8 +616,9 @@ async function sacaBola(){
   window.__fxEsc="";
   // Casi todas las bolas las saca y las canta uno de nosotros encima del tablero (cantes.js; Panas: panas.js, Nochevieja: noche.js), en vez de la película
   const CT=window.PANAS&&PANAS.on&&!(window.NOCHE&&NOCHE.panas)?PANAS:window.NOCHE; let cantada=false; if(S.fxOn&&RI().fx===2&&CT&&CT.tocaCante(S.called.length)){ enAnim=true; let r; const canta=()=>CT.cante(n,"",()=>{ enAnim=false; cantada=true; S.called.push(n); store.set("called",S.called); segMarca(); },()=>render(true)); try{ r=await canta(); if(!r&&!cantada&&t===turno&&!(window.fxCineLista&&fxCineLista())) r=await canta(); }finally{ enAnim=false; }
-    if(t!==turno) return; if(r==="corte"){ busy=false; render(); return; } }   // cortada antes de cantarla: la bola vuelve al bombo
-  if(!cantada&&S.fxOn&&RI().fx){ enAnim=true; try{ await fxShow(n,A(),S.fxMs,RI().fx===1?{quick:true}:undefined); }finally{ enAnim=false; } if(t!==turno) return; }
+    if(t!==turno) return; if(r==="corte"){ busy=false; render(); return; } }
+  const PZ=CT&&CT.pieza&&S.fxOn&&RI().fx===2?CT.pieza():null, limpia=!cantada&&!!PZ&&PZ.k==="l", tN=performance.now(); window.BOLA_LIMPIA=limpia;   // bola limpia: sin nada encima del tablero   // cortada antes de cantarla: la bola vuelve al bombo
+  if(!cantada&&!limpia&&S.fxOn&&RI().fx){ enAnim=true; try{ await fxShow(n,A(),S.fxMs,RI().fx===1?{quick:true}:undefined); }finally{ enAnim=false; } if(t!==turno) return; }
   window.FX_FAV_PROB=0; const esc=window.__fxEsc||"";   // película que ha salido con esta bola
   if(cantada) render(); else { S.called.push(n); render(true); segMarca(); }
   if(esc&&!cantada&&window.REVER) REVER.apunta(nomPeli(esc),()=>reverPeli(n,esc));
@@ -624,16 +628,16 @@ async function sacaBola(){
   const c=S.called.length, p=P[A()];
   const acto=!!(cantada&&CT&&CT.sigue&&CT.sigue());   // en mitad de un acto de la obra: ni comentarios ni anuncios hasta el entreacto
   const rel=acto||await Relato.bola(n,c,esc), rec=c>=2&&!cantada&&!(rel&&Math.random()<.65);   // si habla la historia, no hay además comentario suelto
-  const ent=!cantada&&window.NOCHE&&NOCHE.entre?NOCHE.entre():0;   // entreacto: qué bola es
+  const ent=!PZ&&!cantada&&window.NOCHE&&NOCHE.entre?NOCHE.entre():0, calla=!!(PZ&&PZ.x);   // entreacto: qué bola es
   if(mixP()){
     if(ent) await entreacto(ent,rel,n,c);
-    else { if(!rel) await mixBola(n,c); if(rec) await recorteAzar(); }
-    if(MIXP.milestone[c]){ if(RI().k) await mixHito(c); }
-    else if(!rel&&!ent&&Math.random()*100<S.chatty*RI().k) await mixCharla();
+    else if(!calla){ if(!rel) await mixBola(n,c); if(rec) await recorteAzar(); }
+    if(MIXP.milestone[c]&&c<NB){ if(RI().k) await mixHito(c); }
+    else if(!rel&&!ent&&!calla&&Math.random()*100<S.chatty*RI().k) await mixCharla();
   } else {
   if(!rel) await mariloBola(n,c);
   if(rec) await recorteAzar();
-  if(p.milestone[c]&&!RI().k){} else if(p.milestone[c]){ if(plan&&plan.tema==="polaroids"&&(c===30||c===60)&&plan.rest>=3&&photosReady()&&S.fotoOn){ plan.rest-=3; store.set("plan",plan); Fotos.collage(3,5500,A()); mostrarPlan(); } await say(p.milestone[c],"m"+c); await mariloHito(c); }
+  if(p.milestone[c]&&!RI().k){} else if(p.milestone[c]){ if(plan&&plan.tema==="polaroids"&&(c===30||c===60)&&plan.rest>=3&&photosReady()&&S.fotoOn){ plan.rest-=3; store.set("plan",plan); Fotos.collage(3,5500,A()); mostrarPlan(); } await say(p.milestone[c],hitoK(c)); await mariloHito(c); }
   else if(!rel&&Math.random()*100<S.chatty*RI().k){
     const names=S.bromasOn?playerNames():[];
     if(names.length && Math.random()<0.4){ const nm=eligeNombre(names), acc=A(), sl=slugAudio(nm).replace("@",""), g=generoDe(sl);
@@ -645,13 +649,20 @@ async function sacaBola(){
     else await sayPool("chat");
   }
   }
-  if(S.called.length>=90){ running=false; yo.fin=true; await Relato.canto("fin"); await finFiesta(true); await sayPool("end"); }
+  if(S.called.length>=NB){ running=false; yo.fin=true; await Relato.canto("fin"); await finFiesta(true); await sayPool("end"); }
   vozN=0; window.FX_VOZ=false; hablaOff();   // acabó el turno: la cara del que hablaba se quita siempre
   if(busy&&t===turno&&RI().foto&&marcoOn()&&Fotos.marcoRecien(S.called.length)){ await wait2(acto?0:500); await Fotos.grande(Fotos.marcoEstado(S.called.length),acto?3000:5000); }   // foto completa: se ve entera unos segundos
-  let paso=false; if(ent&&ent%2===0&&window.PANAS&&PANAS.on&&RI().k&&busy&&t===turno&&S.called.length<90&&Math.random()<.65){ try{ paso=await PANAS.sonido(S.called.length,0,0,true); }catch(e){} if(t!==turno) return; }   // en el entreacto de los Panas: un personaje que cruza la pantalla o un meme
-  if(!acto&&!paso&&window.Publi&&RI().publi&&busy&&t===turno&&S.called.length<90){ try{ await Publi.tick(S.called.length,ent); if(busy&&t===turno) await Relato.tras(Publi.ultimo()); }catch(e){} }
+  if(PZ&&RI().k&&busy&&t===turno&&S.called.length<NB){ let algo=false; const c2=S.called.length;
+    try{ if(!acto&&PZ.x==="pa"&&window.PANAS&&PANAS.on) algo=await PANAS.paseo(); else if(!acto&&PZ.x&&window.Publi&&RI().publi){ algo=await Publi.pon(PZ.x==="pa"?"me":PZ.x); if(busy&&t===turno) await Relato.tras(Publi.ultimo()); } if(window.Publi) Publi.prep(); }catch(e){ console.warn("[guion]",e); } if(t!==turno) return;
+    if(!acto&&!algo&&window.PANAS&&PANAS.on&&RI().foto&&S.fotoOn&&photosReady()){ try{ algo=await PANAS.tira(c2); }catch(e){} if(t!==turno) return; }
+    if(!acto&&!algo&&window.Control&&await Control.toca(c2)){ if(t!==turno) return; }
+    if(limpia){ const q=5000-(performance.now()-tN); if(q>0) await Promise.race([wait2(q),corteP]); if(t!==turno) return; }   // que dé tiempo a tachar
+  } else {
+  let paso=false; if(ent&&ent%2===0&&window.PANAS&&PANAS.on&&RI().k&&busy&&t===turno&&S.called.length<NB&&Math.random()<.65){ try{ paso=await PANAS.sonido(S.called.length,0,0,true); }catch(e){} if(t!==turno) return; }   // en el entreacto de los Panas: un personaje que cruza la pantalla o un meme
+  if(!acto&&!paso&&window.Publi&&RI().publi&&busy&&t===turno&&S.called.length<NB){ try{ await Publi.tick(S.called.length,ent); if(busy&&t===turno) await Relato.tras(Publi.ultimo()); }catch(e){} }
   let tira=false; if(!acto&&!paso&&window.PANAS&&PANAS.on&&RI().foto&&S.fotoOn&&photosReady()&&busy&&t===turno){ try{ tira=await PANAS.tira(S.called.length); }catch(e){} if(t!==turno) return; }
-  if(!acto&&!ent&&window.PANAS&&PANAS.on&&RI().k&&!tira&&busy&&t===turno&&S.called.length<90&&!(window.Publi&&Publi.ultimo())){ try{ await PANAS.sonido(S.called.length); }catch(e){} if(t!==turno) return; }
+  if(!acto&&!ent&&window.PANAS&&PANAS.on&&RI().k&&!tira&&busy&&t===turno&&S.called.length<NB&&!(window.Publi&&Publi.ultimo())){ try{ await PANAS.sonido(S.called.length); }catch(e){} if(t!==turno) return; }
+  }
   if(t!==turno) return;
   busy=false; render();
 }
@@ -849,7 +860,7 @@ async function startLoop(){
   running=true; const tok=++loopTok; render();
   try{ wake=await navigator.wakeLock?.request("screen"); }catch(e){}
   if(S.called.length&&!(larga&&await Publi.momento("vuelta"))) await Promise.race([sayPool("resume"),corteP]);
-  while(running && tok===loopTok && S.called.length<90){
+  while(running && tok===loopTok && S.called.length<NB){
     await drawNext();
     if(!running||tok!==loopTok) break;
     if(window.HOMENAJE){ await HOMENAJE.auto(); if(!running||tok!==loopTok) break; }
@@ -882,15 +893,17 @@ document.addEventListener("keydown",e=>{ if((e.key==="s"||e.key==="S")&&!e.repea
 $("btnUndo").onclick=()=>{ if(!S.called.length||enAnim)return; if(!confirm("¿Anular la última bola ("+S.called[S.called.length-1]+")?"))return; const r=running; if(r) pauseLoop(); stopVoice(); const fuera=S.called.pop(); busy=false; render(); if(window.Publi) Publi.momento("anular",false,fuera).then(()=>{ if(r&&!running&&!busy) startLoop(); }); else if(r) startLoop(); };
 // Tras cantar línea o bingo: la felicitación, Mariló y el meme del brindis (o, si ya salió en esta partida, un recorte)
 // Espera a que se diga quién ha ganado: si es «Nadie / no cuenta», ni se resuelve la historia ni hay fin de fiesta, y se sigue jugando
-function trasCanto(k,espera,nombre){ const t0=Date.now(), vale=new Promise(r=>setTimeout(()=>r(window.Marcador?Marcador.premiar(k,nombre):true),900));
+function trasCanto(k,espera,nombre){ const t0=Date.now(), vale=new Promise(r=>setTimeout(()=>r(window.Marcador?Marcador.premiar(k,nombre):true),k==="bingo"?500:900));
   sayPool(k).then(()=>mariloLB(k)).then(()=>vale).then(async si=>{
     if(!si){ if(k==="bingo"&&window.Fotos){ Fotos.marcoDestapa(false); pintaMarco(); broadcast(); } if(!running&&!busy&&window.Publi) await Publi.momento("noes"); return; }
-    if(window.Publi) Publi.marca(k); if(running||busy) return; await Relato.canto(k); if(k==="bingo"){ await finFiesta(); if(document.getElementById("otraOv")) return; }
+    if(window.Publi) Publi.marca(k); if(running||busy) return; if(k==="linea"){ const a=rainTake(false); if(a) Fotos.rain(a,5500); }
+    if(k==="bingo"){ if(photosReady()&&S.fotoOn){ rainTake(true); Fotos.marcoDestapa(true); pintaMarco(); broadcast(); } const gana=typeof si==="string"?si:String(nombre||"").replace(/\s*\(.*$/,""); if(gana&&window.Control) await Control.fiesta(gana,"¡Bingo con "+S.called.length+" bolas! "+(window.Marcador?Marcador.detalle(gana):""),!Relato.porResolver()); if(running||busy) return; }
+    await Relato.canto(k); if(k==="bingo"){ await finFiesta(); if(document.getElementById("otraOv")) return; }
     while(Date.now()-t0<(espera||0)) await wait2(300); if(running||busy||sayPend) return; if(!(window.Publi&&await Publi.momento(k))) await recorteLB(); }); }
 // Remate corto (noche.js) y los dos botones, «¡Echamos otro!» y «Descansamos un rato» (intro.js): tras el bingo y la solución del misterio, o al acabarse las bolas
 async function finFiesta(ya){ if(!window.NOCHE||!NOCHE.fiesta||(window.PANAS&&PANAS.on&&!NOCHE.panas)||!S.called.length||(!ya&&(running||busy))||(window.REVER&&REVER.viendo())) return; await Relato.tras2(async()=>{ await (window.INTRO?INTRO.conSalto(()=>NOCHE.remate()):NOCHE.remate()); if(Relato.contando()&&window.INTRO) INTRO.otra(nuevaPartida); }); }
-$("btnLinea").onclick=async()=>{ await pauseLoop(); stopVoice(); pickAcc(); trasCanto("linea"); confetti(80); broadcastEvent("linea"); const a=rainTake(false); if(a) Fotos.rain(a,5500); };
-$("btnBingo").onclick=async()=>{ await pauseLoop(); stopVoice(); pickAcc(); trasCanto("bingo",photosReady()&&S.fotoOn?10800:0); confetti(300); broadcastEvent("bingo"); if(photosReady()&&S.fotoOn){ const a=rainTake(true); if(a) Fotos.rain(a,8500); Fotos.marcoDestapa(true); pintaMarco(); broadcast(); } };
+$("btnLinea").onclick=async()=>{ await pauseLoop(); stopVoice(); pickAcc(); trasCanto("linea"); confetti(80); broadcastEvent("linea"); };
+$("btnBingo").onclick=async()=>{ await pauseLoop(); stopVoice(); pickAcc(); trasCanto("bingo"); confetti(300); broadcastEvent("bingo"); };
 // panel de ajustes: se abre a la derecha; Esc o tocar fuera lo cierra
 function abreAjustes(si,k){ document.body.classList.toggle("aj",si); $("btnAjustes").setAttribute("aria-expanded",si); if(si){ hoEstado(); $("ajustes").focus({preventScroll:true}); if(k){ const d=document.querySelector(`#ajustes details[data-k="${k}"]`); for(let p=d;p;p=p.parentElement&&p.parentElement.closest("details")) p.open=true; setTimeout(()=>d.scrollIntoView({block:"start",behavior:"smooth"}),60); } } else $("btnAjustes").focus({preventScroll:true}); }
 $("btnAjustes").onclick=()=>abreAjustes(!document.body.classList.contains("aj")); $("ajX").onclick=$("ajVelo").onclick=()=>abreAjustes(false); $("btnMoviles").onclick=()=>abreAjustes(true,"vivo");
@@ -912,14 +925,14 @@ $("btnTest").onclick=()=>{ stopVoice(); say(ballText(A(),22),"n22"); };
 document.querySelectorAll("#accSel button").forEach(b=>b.onclick=()=>{ S.acc=b.dataset.acc; store.set("acc",S.acc); render(); });
 $("btnCheck").onclick=()=>{
   const raw=($("cardNums").value.match(/\d+/g)||[]).map(Number);
-  const nums=[...new Set(raw.filter(n=>n>=1&&n<=90))], ign=raw.filter(n=>n<1||n>90);
+  const nums=[...new Set(raw.filter(n=>n>=1&&n<=NB))], ign=raw.filter(n=>n<1||n>NB);
   if(!nums.length){$("checkRes").textContent="Escribe los números separados por espacio.";return}
   const miss=nums.filter(n=>!S.called.includes(n)), hit=nums.length-miss.length;
   const resumen=miss.length
     ? `<div class="bad" style="font-size:18px;font-weight:800">❌ NO es correcto: faltan ${miss.length} (${hit}/${nums.length} cantados)</div>`
     : `<div class="ok" style="font-size:18px;font-weight:800">✅ ¡CORRECTO! Los ${nums.length} números han salido</div>`;
   const chips=nums.map(n=>S.called.includes(n)?`<span class="chk ok">✅ ${n}</span>`:`<span class="chk bad">❌ ${n}</span>`).join("")
-    +ign.map(n=>`<span class="chk">⚠️ ${n} (fuera de 1-90)</span>`).join("");
+    +ign.map(n=>`<span class="chk">⚠️ ${n} (fuera de 1-${NB})</span>`).join("");
   $("checkRes").innerHTML=resumen+`<div style="margin-top:6px">${chips}</div>`;
 };
 function bind(id,key,fmt,type){ const e=$(id); e.value=S[key]; if(fmt)$(fmt).textContent=S[key];
@@ -932,6 +945,7 @@ $("fxOn").checked=S.fxOn; $("fxOn").onchange=e=>{S.fxOn=e.target.checked;store.s
 $("fxMs").value=S.fxMs; $("fxVal").textContent=(S.fxMs/1000).toFixed(1);
 $("fxMs").oninput=e=>{S.fxMs=+e.target.value;store.set("fxMs2",S.fxMs);$("fxVal").textContent=(S.fxMs/1000).toFixed(1)};
 $("introOn").checked=S.introOn; $("introOn").onchange=e=>{S.introOn=e.target.checked;store.set("introOn",S.introOn)};
+S.repasoOn=store.get("repasoOn",true); $("repasoOn").checked=S.repasoOn; $("repasoOn").onchange=e=>{S.repasoOn=e.target.checked;store.set("repasoOn",S.repasoOn)};
 $("homenajeOn").checked=S.homenajeOn; $("homenajeOn").onchange=e=>{S.homenajeOn=e.target.checked;store.set("homenajeOn",S.homenajeOn)};
 if(window.HOMENAJE_PANAS){ $("hoTit").textContent="❤️ Vídeo «"+PN.HISTORIA.titulo+"» a mitad de la partida (una vez por noche)"; }
 function hoEstado(){ const v=window.HOMENAJE_PANAS?HOMENAJE_PANAS.visto():window.HOMENAJE?HOMENAJE.visto():0; const w=window.HOMENAJE_TOMAS?HOMENAJE_TOMAS.visto():0; $("btnToNo").disabled=!w; $("toNota").textContent=w?"Ya salió a las "+new Date(w).toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"})+".":(window.HOMENAJE_PANAS?"No visto: saldrá en la partida siguiente a la del vídeo de la familia, a partir de la bola 40.":"No visto: saldrá en la partida siguiente a la de Pepe y Lola, a partir de la bola 40."); $("btnHoNo").disabled=!v; $("hoNota").textContent=v?"Ya salió a las "+new Date(v).toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"})+".":"No visto: saldrá a partir de la bola 40."; }
@@ -939,8 +953,8 @@ $("btnHoNo").onclick=()=>{ (window.HOMENAJE_PANAS||HOMENAJE).olvida(); hoEstado(
 $("tomasOn").checked=S.tomasOn; $("tomasOn").onchange=e=>{S.tomasOn=e.target.checked;store.set("tomasOn",S.tomasOn)};
 $("btnToNo").onclick=()=>{ HOMENAJE_TOMAS.olvida(); hoEstado(); };
 $("histOn").checked=S.histOn; $("histOn").onchange=e=>{S.histOn=e.target.checked;store.set("histOn",S.histOn)};
-{ let hi=0; $("btnHist").onclick=()=>{ const id=BolaHistorias.ids[hi%BolaHistorias.ids.length]; hi++; const b=$("ball"); b.textContent=1+Math.floor(Math.random()*90); setBC(b,+b.textContent); const nom=BolaHistorias.play(b,+b.textContent,id); $("histNom").textContent=`${hi}/${BolaHistorias.ids.length}: ${nom}`; }; }
-$("btnFx").onclick=()=>{ const specials=[13,22,31,90,11,7,20,69]; const n=Math.random()<0.5?pick(specials):1+Math.floor(Math.random()*90); fxShow(n,A(),S.fxMs); };
+{ let hi=0; $("btnHist").onclick=()=>{ const id=BolaHistorias.ids[hi%BolaHistorias.ids.length]; hi++; const b=$("ball"); b.textContent=1+Math.floor(Math.random()*NB); setBC(b,+b.textContent); const nom=BolaHistorias.play(b,+b.textContent,id); $("histNom").textContent=`${hi}/${BolaHistorias.ids.length}: ${nom}`; }; }
+$("btnFx").onclick=()=>{ const specials=[13,22,31,NB,11,7,20,69]; const n=Math.random()<0.5?pick(specials):1+Math.floor(Math.random()*NB); fxShow(n,A(),S.fxMs); };
 bind("players","players"); $("useAudio").checked=S.useAudio; $("useAudio").onchange=e=>{S.useAudio=e.target.checked;store.set("useAudio",S.useAudio)};
 $("voiceAr").onchange=e=>{S.voiceAr=e.target.value;store.set("voiceAr",S.voiceAr)};
 $("voiceAn").onchange=e=>{S.voiceAn=e.target.value;store.set("voiceAn",S.voiceAn)};
@@ -949,7 +963,7 @@ document.addEventListener("keydown",e=>{ if(e.code==="Space"&&!/INPUT|SELECT|TEX
 /* ============ EN VIVO (conexión directa entre móviles con PeerJS) ============ */
 let peer=null; const conns=new Map(); // peerId -> {c, name}
 function carasCfg(){ return { on:!!window.FX_CARAS, caras:(window.CARAS||[]).map(c=>c.u).filter(u=>!(window.PANAS&&PANAS.cerrada(u))), nom:window.CARAS_NOMBRES||{}, favs:window.CARAS_FAVS||[], mix:(window.FX_MIX&&typeof window.FX_MIX.cara==="number")?window.FX_MIX.cara:1 }; }
-function stateMsg(){ const pf=window.Fotos&&window.MARCO_OK&&marcoOn()?Fotos.marcoEstado(S.called.length):null; return {t:"state",called:S.called,acc:A(),say:lastSay,running,puz:pf&&window.PANAS&&PANAS.cerrada(JSON.stringify(pf))?null:pf,cfg:carasCfg()}; }
+function stateMsg(){ const pf=window.Fotos&&window.MARCO_OK&&marcoOn()?Fotos.marcoEstado(S.called.length):null; return {t:"state",nb:NB,called:S.called,acc:A(),say:lastSay,running,puz:pf&&window.PANAS&&PANAS.cerrada(JSON.stringify(pf))?null:pf,cfg:carasCfg()}; }
 // Las fotos que salen aquí (polaroids, lluvia, revelado) se repiten en los móviles conectados
 window.fxHook=m=>window.fotosHook(m);
 window.fotosHook=m=>{ if(window.PANAS&&PANAS.cerrada(JSON.stringify(m))) return; const msg=Object.assign({t:"foto"},m); conns.forEach(({c})=>{ try{ c.open&&c.send(msg) }catch(e){} }); pushLocal(msg); };
@@ -994,7 +1008,7 @@ function mostrarCanto(d){
   if(cantoAbierto) cantoAbierto.remove();
   if(window.PAUSA) PAUSA.sigue();
   const nombre=String(d.name||"Alguien").slice(0,30)+(d.card>0?` (cartón ${d.card})`:""), esBingo=d.kind==="bingo", etiqueta=esBingo?"BINGO":"LÍNEA";
-  const mine=[...new Set((d.mine||[]).map(Number).filter(n=>n>=1&&n<=90))], hit=mine.filter(n=>S.called.includes(n));
+  const mine=[...new Set((d.mine||[]).map(Number).filter(n=>n>=1&&n<=NB))], hit=mine.filter(n=>S.called.includes(n));
   const wasRunning=running; if(running) pauseLoop();
   try{ stopVoice(); }catch(e){}
   const ov=document.createElement("div"); ov.id="cantoOv"; cantoAbierto=ov;
@@ -1009,7 +1023,7 @@ function mostrarCanto(d){
     ov.remove(); cantoAbierto=null;
     if(a==="ok"){
       stopVoice(); pickAcc();
-      if(esBingo){ trasCanto("bingo",photosReady()&&S.fotoOn?10800:0,d.name); confetti(300); if(photosReady()&&S.fotoOn){ const n=rainTake(true); if(n) Fotos.rain(n,8500); Fotos.marcoDestapa(true); pintaMarco(); broadcast(); } }
+      if(esBingo){ trasCanto("bingo",0,d.name); confetti(300); }
       else { trasCanto("linea",0,d.name); confetti(80); const n=rainTake(false); if(n) Fotos.rain(n,5500); }
       broadcastEvent(d.kind,nombre);
       bannerLocal(`${esBingo?"🎉 ¡BINGO de ":"👏 ¡LÍNEA de "}${nombre}!${esBingo?" 🎉":" 👏"}`);
@@ -1191,9 +1205,9 @@ function mostrarPlan(){
   if(!plan) return; window.FX_MIX={cara:plan.cara*(S.caraPct/50)};
   const e=$("temaInfo"); if(e) e.textContent=`🎬 Tema de esta partida: ${TEMAS[plan.tema]} · fotos que aún pueden salir: ${plan.rest+plan.rain} (polaroids y favoritas en bolas concretas: ${(plan.sched||[]).length} pendientes)`;
 }
-// Reparte las fotos de la partida en bolas concretas (hasta la 72: casi siempre hay bingo entre la 65 y la 80), repartidas por igual (así las polaroids salen de verdad y no depende del azar)
+// Reparte las fotos de la partida en bolas concretas (hasta la 64: casi siempre hay bingo entre la 58 y la 72), repartidas por igual (así las polaroids salen de verdad y no depende del azar)
 function makeSched(n,from){
-  const a=Math.max(from+1,2), b=from>60?88:72, out=[]; if(n<=0||a>b) return out;
+  const a=Math.max(from+1,2), b=from>.68*NB?NB-2:.8*NB|0, out=[]; if(n<=0||a>b) return out;
   const L=(b-a+1)/n;
   for(let i=0;i<n;i++) out.push(Math.min(b,Math.floor(a+i*L+Math.random()*L)));
   return [...new Set(out)];
@@ -1325,9 +1339,9 @@ if(store.get("liveOn",false)) startLive(true);
 if(location.protocol==="http:") startLocal();
 </script>
 <script>window.PANAS&&PANAS.listo()</script>
-<script src="videos.js?v=20261231i"></script>
-<script src="rever.js?v=20261229g"></script>
-<script src="relato.js?v=20261231d"></script>
+<script src="videos.js?v=20270102b"></script>
+<script src="rever.js?v=20270102b"></script>
+<script src="relato.js?v=20270102b"></script>
 <script>document.getElementById("btnEstilo").textContent="🎨 "+(window.ESTILO==="fiesta"?"Fiesta → Gala":"Gala → Fiesta")</script>
 </body>
 </html>

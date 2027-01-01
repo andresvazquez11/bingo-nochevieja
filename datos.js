@@ -2,6 +2,11 @@
 /* Datos del bingo: números, apodos de bola y frases por acento.
    Lo usan index.html (navegador) y generar-audios.mjs (Node) para que el texto sea siempre el mismo. */
 const UNITS=["cero","uno","dos","tres","cuatro","cinco","seis","siete","ocho","nueve","diez","once","doce","trece","catorce","quince","dieciséis","diecisiete","dieciocho","diecinueve","veinte","veintiuno","veintidós","veintitrés","veinticuatro","veinticinco","veintiséis","veintisiete","veintiocho","veintinueve"];
+/* Cuántas bolas tiene el bingo: 80 o 90, según los cartones. Se elige en la pantalla (bolas.js) y se guarda en el navegador; todos los archivos usan NB y FILAS. */
+const NB=(()=>{ try{ return localStorage.getItem("bingo.nb")==="90"?90:80; }catch(e){ return typeof process!=="undefined"&&process.env&&process.env.NB==="90"?90:80; } })(), FILAS=NB/10;
+const conNB=t=>NB===90?String(t).replace(/ochenta/g,"noventa").replace(/Ochenta/g,"Noventa"):t;   // frases que dicen cuántas bolas hay
+const SOLO90=new Set("rl_tapon_c7_0 rl_bola91_ini_0 rl_bola91_ini_1 rl_bola91_c2_0 rl_bola91_lin_0 rl_bola91_res_0 rl_bola91_fin_0 rl_bola91_p_mar_0 rl_bola91_m0_0 mx_end1 mx_hito40 pegen11".split(" ")), claveNB=k=>NB===90&&SOLO90.has(k)?k+"_90":k;   // y su audio: el de 90 acaba en _90
+const hitoK=c=>c===NB/2?"m45":c===NB-5?"m85":"m"+c;                                                 // «mitad del bombo» y «quedan cinco» son el mismo audio con 80 y con 90
 const TENS={30:"treinta",40:"cuarenta",50:"cincuenta",60:"sesenta",70:"setenta",80:"ochenta",90:"noventa"};
 function words(n){ if(n<30) return UNITS[n]; const t=Math.floor(n/10)*10, u=n%10; return u?`${TENS[t]} y ${UNITS[u]}`:TENS[t]; }
 
@@ -44,7 +49,7 @@ const P={
   chat:["¡Dale que va!","¡Mirá vos, qué bolita!","¡Atentos, che, que se pone bueno!","¡Los cartones, muchachos, los cartones!","¿Quién lo tiene? ¡Que levante la mano!","¡Eso sí que es una bola de campeonato!","¡Uy, qué cerca estamos de gritar bingo!","¡No se me duerman, eh!","¡Ahí va otra, y no me miren así!","¡Qué bárbaro, esta noche hay bolitas de oro!",
     "¡Esto es una fiesta, loco, una fiesta!","¡Y que no se les enfríe el fernet, eh!","¡Dale, campeones, que se viene el bingo!","¡Qué quilombo van a armar cuando alguien cante bingo!","¡Se viene, se viene, se viene!","¡Pibes, a no dormirse, que esto recién empieza!","¡Esto es mejor que el mate con facturas!","¡Ojo con las uvas a medianoche, que acá son doce y hay que tragarlas rápido!","¡Cada bolita que sale me da más ganas de brindar!","¡Atentos al cartón, que la suerte hoy anda suelta!","¡Qué lindo es estar todos juntos para despedir el año!","¡Mirá que si ganás y no te das cuenta, che!"],
   named:["{n}, ¿vos tenés este número o te hacés el distraído?","¡Atenti, {n}, que te la estás perdiendo!","{n}, ¡mirá bien el cartón, che!","¡Ojo con {n}, que está calladito y seguro que va ganando!"],
-  milestone:{10:"¡Ya van diez bolas, y recién empezamos!",30:"¡Treinta bolas! ¡Esto se está poniendo picante!",45:"¡Mitad del bolillero! ¡Ahora sí, que empiece lo bueno!",60:"¡Sesenta bolas! ¡Alguien está por cantar, lo siento en los huesos!",75:"¡Setenta y cinco! ¡Quedan pocas bolitas, muchachos!",85:"¡Último tramo! ¡Quedan cinco bolas nomás!"},
+  milestone:{10:"¡Ya van diez bolas, y recién empezamos!",30:"¡Treinta bolas! ¡Esto se está poniendo picante!",[NB/2]:"¡Mitad del bolillero! ¡Ahora sí, que empiece lo bueno!",60:"¡Sesenta bolas! ¡Alguien está por cantar, lo siento en los huesos!",[NB-5]:"¡Último tramo! ¡Quedan cinco bolas nomás!"},
   pause:["Bueno, hacemos una pausita. ¡Aprovechen para brindar, che!"],
   resume:["¡Vamos de nuevo, que no se enfríe el bolillero!"],
   linea:["¡LÍNEA! ¡Tenemos línea, muchachos! ¡Que alguien la verifique!","¡Línea cantada! ¡Qué manera de jugar, por favor!"],
@@ -56,7 +61,7 @@ const P={
   chat:["¡Anda la osa, qué bola más güena!","¡Atentos, que esto se pone mu bonito!","¡Venga, a ver quién canta línea!","¡Ea, otra más pa la saca!","¡Qué arte tiene este bombo, ejcohe!","¡Venga, que no se duerma nadie, hombre!","¡Ay, quillo, qué nerviosa me tienes!","¡Esa bola traía arte, eh!","¡Ni un despiste, que aquí hay mucha trampa!","¡Pa mí que esta noche hay premio gordo!",
     "¡Chiquilla, qué grasia tiene esta bola, por Dió!","¡Illo, que me da un jamacuco con tanta emoción!","¡Mi arma, qué nerviosa me tenéis a to el mundo!","¡Ay, que me quedo sin uñas, quillo!","¡Que no se os olviden las uvas, que son doce y no cabe ni una más!","¡Ojo con el atragantón de las uvas, que luego viene el disgusto!","¡Esto va a acabar en fiesta flamenca, ya lo veréis!","¡Ea, ea, ea, esto se calienta!","¡Venga, ánimo, que la suerte es de quien la busca!","¡Anda que no, miarma, anda que no!","¡Qué arte tenéis todos, de verdad, qué arte!","¡Se va a liar la parda como salga la que yo me sé!","¡Mira tú qué cosa más bonita, otra bolita pa la colección!","¡Tó pa ti, bonita, tó pa ti, a ver si hay suerte!","¡Ay, mi madre, qué agobio más bonito!","¡Esto está más claro que el agua, aquí gana el que menos se lo espera!","¡Ole, ole y ole, qué noche más güena!","¡Que se acaba el año, quillo, y nosotros aquí de fiesta!","¡Hasta el moño estoy de cantar números, pero qué bien me lo paso!","¡Más contentos que unas castañuelas, así estamos!"],
   named:["{n}, ¿tú tienes este número o te has quedao mirando al techo?","¡Ojo con {n}, que está mu callao y seguro que va ganando!","¡{n}, mira bien el cartón, miarma!","¡Atento, {n}, que te la estás perdiendo!"],
-  milestone:{10:"¡Ya van diez bolas, y esto acaba de empezar, quillo!",30:"¡Treinta bolas! ¡Esto se está poniendo calentito!",45:"¡Mitad del bombo! ¡Ahora viene lo güeno!",60:"¡Sesenta bolas! ¡Aquí alguien va a cantar, lo noto!",75:"¡Setenta y cinco! ¡Ya quedan pocas, ojo!",85:"¡Último tramo! ¡Quedan cinco bolas nada más!"},
+  milestone:{10:"¡Ya van diez bolas, y esto acaba de empezar, quillo!",30:"¡Treinta bolas! ¡Esto se está poniendo calentito!",[NB/2]:"¡Mitad del bombo! ¡Ahora viene lo güeno!",60:"¡Sesenta bolas! ¡Aquí alguien va a cantar, lo noto!",[NB-5]:"¡Último tramo! ¡Quedan cinco bolas nada más!"},
   pause:["Venga, una pausita. ¡Aprovechad pa brindar, que es Nochevieja!"],
   resume:["¡Ea, seguimos, que se enfría el bombo!"],
   linea:["¡LÍNEA! ¡Tenemos línea, miarma! ¡Que la comprueben!","¡Línea cantada! ¡Qué arte, por Dió!"],
@@ -158,7 +163,7 @@ function catalogo(acc){
   for(let n=1;n<=90;n++) out.push({key:"n"+n,text:ballText(acc,n)});
   for(const pool of ["start","chat","chiste","pause","resume","linea","bingo","end"])
     P[acc][pool].forEach((t,i)=>out.push({key:pool+i,text:t}));
-  for(const [c,t] of Object.entries(P[acc].milestone)) out.push({key:"m"+c,text:t});
+  for(const [c,t] of Object.entries(P[acc].milestone)) out.push({key:hitoK(+c),text:t});
   return out;
 }
 
@@ -227,7 +232,7 @@ const MARILO={
     {k:"real_quenumero",t:"¿Qué ¡piii, piii! número es ese?",w:1},   // p:1 = lleva palabrota (no sale con «modo peques»)
     {k:"real_mecago",t:"Me ¡piii! en todo.",w:1},
     {k:"real_esenumero",t:"¿Ese número qué es?",w:1},
-    {k:"real_gordo",t:"Han estado todo el rato saliendo noventas, ochentas… o sea, números altos. Y ahora el gordo ya salió.",w:1}
+    {k:"real_gordo",t:"Han estado todo el rato saliendo, o sea, números altos. Y ahora el gordo ya salió.",w:1}
   ],
   berta:[   // Berta es la hija de Mariló (Tomy es la pareja de Mariló, no su padre): lo dice Mariló (ma) o Tomy (to)
     {a:"ma",k:"fam_berta_0",t:"Berta, hija mía, tacha, que tu madre se lo juega todo a este cartón."},
@@ -328,7 +333,7 @@ Object.assign(INVITADOS,{
     "Esto se canta con la energía del rock: ¡a todo volumen y sin vergüenza!",
     "Yo tacho los números al ritmo de A-Ce-De-Ce. Highway to Hell, y que no pare la bola.",
     "Antes se cantaba el bingo con rock and roll de verdad, no con tanta pantalla.",
-    "Si sale el noventa, lo celebro con una guitarra al aire.",
+    conNB("Si sale el ochenta, lo celebro con una guitarra al aire."),
     "Esto en mis tiempos se jugaba con pesetas, y con un duro ya os dabais por contentos.",
     "Qué tiempos aquellos del Un, dos, tres, con Chicho Ibáñez Serrador. Aquello sí que era televisión.",
     "Con el Seiscientos íbamos a todos lados, y cabíamos veinte.",
@@ -435,8 +440,8 @@ const MIXP={
   resume:[["ma","Venga, seguimos, que esto no se juega solo."],["bn","Vamos de nuevo, ¡que salga la siguiente!"],["pe","Vuelvo, vuelvo. ¿Por dónde íbamos?"]],
   linea:[["bt","¡Línea! ¡Alguien ha cantado línea!"],["ol","¡Han cantado línea, han cantado línea!"],["bn","¡Línea! Ahora vamos por el bingo."],["da","¡Línea! Primer tramo hecho, ahora la meta."],["di","¡Línea, che! Qué emoción."]],
   bingo:[["ol","¡Bingo, bingo, han cantado bingo!"],["bt","¡BINGO! ¡Felicidades, campeón!"],["bn","¡Bingo! ¡Qué suerte!"],["pe","¡Bingo! Esto hay que celebrarlo con unas papas."],["be","¡Bingo! Un aplauso para el ganador, y todos con una estrellita."],["to","¡Bingo! Y ya me puedo ir a por el salmorejo."]],
-  end:[["ad","Se acabaron las bolas, no queda ninguna. Gracias por jugar."],["ma","Ya están las noventa. ¡Feliz Nochevieja a todos!"],["be","Fin del bingo. ¡Todos aprobados!"]],
-  milestone:{20:["to","Veinte bolas ya. Esto va viento en popa."],40:["bn","¡Cuarenta bolas! Ya casi vamos por la mitad."],50:["be","Cincuenta bolas. Más de la mitad, ¡ánimo!"],70:["da","Setenta bolas: ya se ve la meta."],80:["pe","Ochenta bolas ya. Esto se acaba, y las papas se enfrían."]},
+  end:[["ad","Se acabaron las bolas, no queda ninguna. Gracias por jugar."],["ma",""+conNB("Ya están las ochenta")+". ¡Feliz Nochevieja a todos!"],["be","Fin del bingo. ¡Todos aprobados!"]],
+  milestone:{20:["to","Veinte bolas ya. Esto va viento en popa."],40:["bn",NB===90?"¡Cuarenta bolas! Ya casi vamos por la mitad.":"¡Cuarenta bolas! Justo la mitad."],50:["be","Cincuenta bolas. Más de la mitad, ¡ánimo!"],70:["da","Setenta bolas: ya se ve la meta."],80:["pe","Ochenta bolas ya. Esto se acaba, y las papas se enfrían."]},
   chiste:[["be","¿Qué hace un cartón de bingo en el gimnasio? ¡Tachar ejercicios!"],["pe","¿Cuál es el colmo de un jugador de bingo? Que le canten el número y se quede sin voz para gritar bingo."],["to","Dicen que el rebujito da suerte en el bingo. Mentira, pero da mucha más alegría."],["ad","Mi abuela jugaba tan despacio al bingo que cuando cantó línea ya era el año que viene."],["ol","¿Cuál es el animal más ganador del bingo? ¡El pulpo, porque tacha con ocho brazos!"],["da","Un tío le dice a otro: hoy no gano ni con trampa. Y el otro: ¿con cuántos cartones juegas? Con veinte. ¡Pues entonces la trampa ya la has hecho!"],["di","Si el bingo fuera una persona, sería mi cuñado: canta los números, se ríe solo y nadie sabe quién ha ganado."],["ma","La suerte es muy rara: nunca llega cuando la necesitas, pero llega justo cuando te has ido al baño."],["bt","El siete siempre sale cuando no lo tienes. Es un número muy gracioso."],["be","¿Por qué el bingo es tan sano? Porque se tacha poquito a poco y se celebra con una tapita."],["bn","Dicen que comer doce uvas trae suerte. Pero tachar doce números seguidos es un milagro."],["pe","¿Cuál es el número más tranquilo? El cero, porque nunca tiene prisa por salir."]]
 };
 function catalogoMixP(){ const out=[];
@@ -472,7 +477,7 @@ const MEMEX={
   noes:{t:"El cartón no era: todos se parten de risa",m:[16,7],f:[["ol","¡Que no, que no era!"],["to","¡Casi, casi! Pero no."]]},
   linea:{t:"Línea",m:[26],f:[["pe","¡Línea! Esto merece un brindis."],["to","¡Línea! ¿Y con qué brindamos?"]]},
   bingo:{t:"Bingo: el brindis",m:[22],f:[["ad","¡Bingo! ¡Copas arriba!"],["di","¡Bingo! ¡Un brindis por el ganador!"]]},
-  mitad:{t:"Bola 45: el tablero que no termina",m:[6],f:[["ad","¿Todavía vamos por la mitad?"],["di","¿Cuántas bolas quedan todavía?"]]},
+  mitad:{t:"Mitad del bingo: el tablero que no termina",m:[6],f:[["ad","¿Todavía vamos por la mitad?"],["di","¿Cuántas bolas quedan todavía?"]]},
   sinlinea:{t:"Sin línea: todo interrogantes",m:[18],f:[["bt","¿Alguien va a cantar línea?"],["be","¿Y la línea, para cuándo?"]]},
   porfa:{t:"Los ojitos (bola 60 sin bingo)",m:[21],f:[["ol","Por favor, por favor, que salga el mío."],["bn","Porfa, que salga mi número."]]},
   nervios:{t:"Terremoto (bola 70 sin bingo)",m:[23,24],f:[["ma","¡No aguanto más!"],["da","¡Que alguien cante bingo ya!"]]},
@@ -500,4 +505,6 @@ const MEMEX={
 };
 function catalogoMemes(){ return Object.entries(MEMEX).flatMap(([c,x])=>x.f.map(([q,t],i)=>({acc:q,key:"mm_"+c+i,text:t}))); }
 
-if(typeof module!=="undefined") module.exports={MEMEX,catalogoMemes,frasesInvitado,cantaInvitado,words,cantoresDe,catalogoCantores,catalogoMixP,MIXP,VOCES_NUEVAS,CANTORES_TXT,nick,ballText,andaluz,spokenText,P,catalogo,MARILO,catalogoMarilo,INVITADOS,catalogoInvitados,GENERO,RECORTES,NAMED_F,generoDe,namedOk,namedText};
+// Repaso del tablero (control.js), con audio/<quién>/rep_<n>.mp3
+const REPASO=["be:A ver, a ver… Repasemos juntos todos los números, que no se nos escape ninguno.","pe:Parad un momento, que me he perdido. Vamos a mirarlos todos.","di:Esperen, esperen. Miren bien los números, que después vienen los disgustos.","da:Revisión de cartones, sin compromiso. Fila por fila.","ma:Un momento, por favor. Mirad el tablero, que alguno se ha despistado.","ad:Control de calidad. Comparen su cartón con la pantalla, sin apuro.","bt:Alto ahí. Seguro que a alguien se le ha escapado uno.","lo:Hijos, mirad bien el cartón, que luego pasa lo que pasa."];
+if(typeof module!=="undefined") module.exports={REPASO,NB,conNB,claveNB,hitoK,MEMEX,catalogoMemes,frasesInvitado,cantaInvitado,words,cantoresDe,catalogoCantores,catalogoMixP,MIXP,VOCES_NUEVAS,CANTORES_TXT,nick,ballText,andaluz,spokenText,P,catalogo,MARILO,catalogoMarilo,INVITADOS,catalogoInvitados,GENERO,RECORTES,NAMED_F,generoDe,namedOk,namedText};

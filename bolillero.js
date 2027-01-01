@@ -124,7 +124,7 @@
       // jaula (gira más rápido cuando cae una bola)
       boost = Math.max(0, boost - 1);
       drawCage(c, cageX, cageY, cageR, t * 0.001, 1.2 + boost * 0.09, { stand: false, behind: cc => {
-        for (let i = 0; i < 5; i++) { const a = t * 0.0013 * (1 + boost * 0.05) + i * 1.26, rr = cageR * (0.45 + 0.2 * Math.sin(t * 0.002 + i)); drawBall(cc, cageX + Math.cos(a) * rr, cageY + Math.sin(a * 1.3) * rr * 0.8, cageR * 0.2, 1 + ((i * 17 + 5) % 90), a, true); } } });
+        for (let i = 0; i < 5; i++) { const a = t * 0.0013 * (1 + boost * 0.05) + i * 1.26, rr = cageR * (0.45 + 0.2 * Math.sin(t * 0.002 + i)); drawBall(cc, cageX + Math.cos(a) * rr, cageY + Math.sin(a * 1.3) * rr * 0.8, cageR * 0.2, 1 + ((i * 17 + 5) % NB), a, true); } } });
       // bolas de la bandeja
       for (const b of balls) {
         if (b.fall) {

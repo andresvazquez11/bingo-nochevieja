@@ -192,7 +192,7 @@
   async function momento(c, prueba, nombre) {
     if (c === "noes" && !prueba && !hechos.peli && on && memesOn && !playing) { hechos.peli = 1; usados.delete(12); if (await momento("peli", false, nombre)) return true; }
     if (!prueba && (!on || !memesOn)) return false;
-    const x = MEMEX[c]; if (!x || playing) return false;
+    const x = MEMEX[c]; if (!x || playing) return false; if (!prueba && FIJOS.includes(c)) { if (!fresco(c)) return false; visto5(c); }
     const L = x.m.filter(n => prueba && prueba.n !== undefined ? prueba.n === n : prueba || !usados.has(n)).map(n => [n, memeN(n)]).filter(z => z[1]);
     if (!x.m.length) { if (!window.MemesFX || (usados.has(c) && !prueba)) return false; L.push([c, null]); }   // efectos sin vídeo
     if (!L.length) return false;
@@ -250,7 +250,7 @@
   function sorteoFx() {
     vistosFx = new Set();
     try { colaFx = JSON.parse(localStorage.getItem("bingo.fxCola") || "[]").filter(k => RONDA.includes(k)); } catch (e) { colaFx = []; }
-    fxEn = [rnd(8, 11), rnd(19, 23), rnd(36, 40), rnd(51, 54), rnd(64, 67)];
+    fxEn = [rnd(7, 10), rnd(17, 20), rnd(32, 36), rnd(45, 48), rnd(57, 60)];
     let n = 0; try { n = +localStorage.getItem("bingo.fxFinal") || 0; localStorage.setItem("bingo.fxFinal", n + 1); } catch (e) { } finales = n % 2 ? "nervios" : "porfa";   // ojitos y terremoto, una partida cada uno
   }
   async function siguienteFx() {
@@ -260,8 +260,23 @@
     }
     return false;
   }
-  function nueva() { vistosAd = new Set(); marcaAd = ""; nAd = 0; sigAd = null; newPlan(); usados = new Set(); hechos = {}; sueltos = 0; cantado = {}; lastMeme = -9; lastC = 0; sorteoFx(); }
+  const LS2 = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } return null; };
+  let numP = LS2("bingo.publiNum") || 0;
+  // Los memes fijos (empezar, línea, bingo, «no es»…) salen una vez cada cinco partidas: en las demás, una voz nuestra
+  const FIJOS = ["inicio", "linea", "bingo", "noes", "canto", "pausa", "vuelta", "anular", "mitad", "sinlinea", "porfa", "nervios"], fresco = k => { const J = LS2("bingo.memeJ") || {}; return !(k in J) || numP - J[k] >= 5; }, visto5 = k => { const J = LS2("bingo.memeJ") || {}; J[k] = numP; LS2("bingo.memeJ", J); };
+  function nueva() { numP++; LS2("bingo.publiNum", numP); vistosAd = new Set(); marcaAd = ""; nAd = 0; sigAd = null; newPlan(); usados = new Set(); hechos = {}; sueltos = 0; cantado = {}; lastMeme = -9; lastC = 0; sorteoFx(); }
   function marca(k) { cantado[k] = true; }
+  // Todos los memes en una sola lista (efectos, sueltos, fotos y los vídeos de momentos que casi nunca llegan): primero los que nunca han salido
+  const EXTRA = [7, 12, 16, 17, 19, 24, 29];
+  async function cualquiera() {
+    const vid = k => { const m = typeof k === "string" ? MEMEX[k].m.length && memeN(MEMEX[k].m[0]) : k; return "memes/" + (m ? m.v || m.i : k); }, malos = new Set();
+    for (let v = 0; v < 6; v++) {
+      const k = Reparto.elige([...new Set([...RONDA, ...Object.keys(MEMEX).filter(k => MEMEX[k].s)]), ...FOTOS, ...EXTRA.map(memeN).filter(Boolean)].filter(k => !malos.has(k) && !usados.has(k) && !(typeof k === "string" && noPeques(k))), vid); if (!k) return false; malos.add(k);
+      if (typeof k === "string") { if (await momento(k)) return true; continue; }
+      usados.add(k); ultimo = "foto"; lastMeme = lastC; if (window.REVER) REVER.apunta(k.n || "Foto con locución", () => rutina(() => playMeme(k, k.v ? { lb: k.n } : undefined))); return rutina(() => playMeme(k, k.v ? { lb: k.n } : undefined));
+    }
+    return false;
+  }
 
   // Pausa: si sigue en pausa unos segundos (y no hay nada abierto encima), sale el de la espera; al volver tras más de un minuto, Travolta
   const ocupado = () => (typeof busy !== "undefined" && busy) || (typeof running !== "undefined" && running) || document.querySelector("#cantoOv,.mc-ov,#invOv,#carasOv") || document.body.classList.contains("aj");
@@ -274,6 +289,7 @@
   function sigue() { clearTimeout(tmPausa); const larga = tPausa && Date.now() - tPausa > 60000; tPausa = 0; return !!larga; }
 
   function newPlan() {
+    if (window.NOCHE && NOCHE.pieza && NOCHE.puede()) { plan = {}; return; }   // los anuncios los reparte el guion de la partida (noche.js)
     let order = []; try { order = JSON.parse(localStorage.getItem("bingo.publiOrden") || "[]"); } catch (e) { }
     order = order.filter(i => ADS.some(a => a.id === i));
     const propio = i => ADS.find(a => a.id === i).pn ? 1 : 0, take = [], marca = i => ADS.find(a => a.id === i).m;   // tres de marcas distintas; ninguno se repite hasta que han salido todos
@@ -282,12 +298,12 @@
       if (take.length < 3) order = order.concat(shuffle(ADS.map(a => a.id).filter(i => !order.includes(i) && !take.includes(i))).sort((a, b) => propio(b) - propio(a)));   // primero, los hechos para este grupo
     }
     try { localStorage.setItem("bingo.publiOrden", JSON.stringify(order)); } catch (e) { }
-    const at = [rnd(8, 22), rnd(32, 46), rnd(54, 66)];
+    const at = [rnd(7, 19), rnd(28, 41), rnd(48, 59)];
     plan = {}; take.forEach((id, i) => { plan[at[i]] = id; const a = ADS.find(z => z.id === id); if (a.pn) PANAS.archivo(a.f).catch(() => { }); });
   }
 
   // Momentos según cómo va la partida: [clave, a partir de qué bola, condición]. Tienen 12 bolas de margen por si coinciden con un anuncio, otro meme o un acto de la obra.
-  const CUANDO = () => [...fxEn.map((b, i) => ["fx" + i, b]), ["sinlinea", 30, () => finales === "nervios" && !cantado.linea && !cantado.bingo], ["mitad", 45, () => finales === "porfa"], ["porfa", 59, () => finales === "porfa" && !cantado.bingo], ["nervios", 62, () => finales === "nervios" && !cantado.bingo]];
+  const CUANDO = () => [...fxEn.map((b, i) => ["fx" + i, b]), ["sinlinea", 27, () => finales === "nervios" && !cantado.linea && !cantado.bingo], ["mitad", 40, () => finales === "porfa"], ["porfa", 52, () => finales === "porfa" && !cantado.bingo], ["nervios", 55, () => finales === "nervios" && !cantado.bingo]];
   let ultimo = null;   // qué ha salido en este turno (lo comenta la historia de la noche)
   // Entreactos de Nochevieja: un anuncio en la primera bola y un meme en la segunda. Ninguno se repite en la partida.
   let vistosAd = new Set(), marcaAd = "";
@@ -301,9 +317,18 @@
     }
     const a = ADS.find(z => z.id === id); vistosAd.add(id); marcaAd = a.m; return a;
   }
-  // Padres Panas: de 8 a 9 anuncios por partida, uno cada 9 o 10 bolas (el que toca espera a que acabe la historia)
-  const enPanas = () => !!(window.PANAS && PANAS.on), tocaAd = c => nAd < 9 && c >= 6 + 9.5 * nAd; let nAd = 0, sigAd = null;
-  function otroPn(c) { if (nAd < 9 && !sigAd && c >= 2 + 9.5 * nAd) { sigAd = otroAd(); if (sigAd && sigAd.pn) PANAS.archivo(sigAd.f).catch(() => { }); } if (!tocaAd(c) || !sigAd) return null; const a = sigAd; sigAd = null; nAd++; return a; }   // se elige y se descarga unas bolas antes: así sale sin espera
+  // Padres Panas: de 8 a 9 anuncios por partida, uno cada 8 o 9 bolas (el que toca espera a que acabe la historia)
+  const enPanas = () => !!(window.PANAS && PANAS.on), tocaAd = c => nAd < 9 && c >= 5 + 8.4 * nAd; let nAd = 0, sigAd = null;
+  function otroPn(c) { if (nAd < 9 && !sigAd && c >= 1 + 8.4 * nAd) { sigAd = otroAd(); if (sigAd && sigAd.pn) PANAS.archivo(sigAd.f).catch(() => { }); } if (!tocaAd(c) || !sigAd) return null; const a = sigAd; sigAd = null; nAd++; return a; }   // se elige y se descarga unas bolas antes: así sale sin espera
+  // Lo que pide el guion de la partida: un anuncio o un meme. prep() lo elige y lo descarga unas bolas antes
+  function prep() { if (on && !sigAd && window.NOCHE && NOCHE.viene && NOCHE.viene("ad")) { sigAd = otroAd(); if (sigAd && sigAd.pn) PANAS.archivo(sigAd.f).catch(() => { }); } }
+  async function pon(x) {
+    ultimo = null; if (!on || playing) return false; const c = lastC = S.called.length; await sleep(300);
+    if (x === "ad") { const a = sigAd || otroAd(); sigAd = null; if (!a) return false; await playAd(a); return true; }
+    if (!memesOn) return false;
+    for (const [k, t, si] of CUANDO()) if (!k.startsWith("fx") && !hechos[k] && c >= t && c < t + 16 && (!si || si())) { hechos[k] = 1; if (await momento(k)) return true; }
+    return cualquiera();
+  }
   async function enEntreacto(c, j) {
     if (enPanas() || j % 2) { const a = enPanas() ? otroPn(c) : otroAd(); if (a) { await sleep(300); return playAd(a); } }
     if (!memesOn) return; await sleep(300);
@@ -348,5 +373,5 @@
     };
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initUI); else initUI();
-  window.Publi = { esperando, ultimo: () => ultimo, momento, corta, marca, nueva, pausa, sigue, activo: () => !!act, tick, setOn, isOn: () => on, playAd, playMeme, ADS, MEMES, cierra: () => { if (adCierra) adCierra(); }, momentos: () => Object.entries(MEMEX).map(([k, x]) => ({ k, t: x.t || memeN(x.m[0]).n })), ver: m => rutina(() => playMeme(m, { gr: 1, lb: m.n })) };
+  window.Publi = { pon, prep, esperando, ultimo: () => ultimo, momento, corta, marca, nueva, pausa, sigue, activo: () => !!act, tick, setOn, isOn: () => on, playAd, playMeme, ADS, MEMES, cierra: () => { if (adCierra) adCierra(); }, momentos: () => Object.entries(MEMEX).map(([k, x]) => ({ k, t: x.t || memeN(x.m[0]).n })), ver: m => rutina(() => playMeme(m, { gr: 1, lb: m.n })) };
 })();

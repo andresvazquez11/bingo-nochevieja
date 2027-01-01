@@ -12,7 +12,7 @@
     { id: "n_giro", p: "giro", q: ["ma"], c: "ma", n: "El giro de coleta de Mariló", fx: ["remolino", "golpe", "pop"], f: ["ma:@real_coleta@Que pego un giro de coleta y estoy tres días que no puedo mover el cuello."] },
     { id: "n_estrategia", p: "estrategia", q: ["ma"], c: "ma", n: "La estrategia de Mariló", fx: ["trompeta", "golpe", "pop"], f: ["ma:@real_atacar@Nos vamos a ir pa allá, nos vamos a ir pa acá, le vamos a atacar a estas, a estas sí, a estas no.", "ma:@real_asino@No, así no, no, así no, no, así no."] },
     { id: "n_planetas", p: "planetas", q: ["ma"], c: "ma", n: "El sistema solar de Mariló", fx: ["espacio", "pop"], f: ["ma:@real_planetas@Nosotros estamos muy orgullosos de nuestro sistema solar, ¿vale? Ay, cuando he visto el proyecto me he quedado loca."] },
-    { id: "n_lupa", p: "lupa", q: ["ma"], c: "ma", n: "Mariló busca el número con lupa", fx: ["lupa", "pop"], f: ["ma:@real_quenumero@¿Qué ¡piii, piii! número es ese?", "ma:@real_esenumero@¿Ese número qué es?", "ma:@real_gordo@Han estado todo el rato saliendo noventas, ochentas… o sea, números altos. Y ahora el gordo ya salió."] },
+    { id: "n_lupa", p: "lupa", q: ["ma"], c: "ma", n: "Mariló busca el número con lupa", fx: ["lupa", "pop"], f: ["ma:@real_quenumero@¿Qué ¡piii, piii! número es ese?", "ma:@real_esenumero@¿Ese número qué es?", "ma:@real_gordo@Han estado todo el rato saliendo, o sea, números altos. Y ahora el gordo ya salió."] },
     { id: "n_tienda", p: "tienda", q: ["ma"], c: "ma", n: "Las rebajas de Mariló", t: ["MODA FIESTA", "REBAJAS"], fx: ["perchas", "pop"], f: ["ma:@real_rebajas@Por eso nadie lo coge. Por eso está en rebajas.|ma:Anda, si esta lleva regalo dentro."] },
     { id: "n_hoguera", p: "hoguera", q: ["ma"], c: "ma", n: "A Mariló le arde", fx: ["fuego", "golpe", "pop"], f: ["ma:@real_arde@Que me arde, me arde, me arde."] },
     { id: "n_deberes", p: "correo", q: ["ma"], c: "ma", n: "Mariló no hace más deberes", t: ["DEBERES", "Para: Andrés"], fx: ["papel", "pop"], f: ["ma:@real_trabajos@Ya yo no voy a hacer más trabajos del colegio. Andrés, te los voy a derivar a ti.|ma:Mira, y este viene con sorpresa."] },
@@ -203,7 +203,7 @@
   // Monta las escenas de cada acto. DIB = escenas de las que se toma, por dibujo, cuántos salen, sonidos y rótulos
   function arma(OBRA, NARRA, OTRO, DIB, pn) { for (const a of OBRA) { const N = NARRA[a.id] || { g: [] }; a.ini = N.ini; a.fin = N.fin; a.e = a.e.map(([id, d, o], i) => { let x = CANTES.find(z => z.id === id);
     // "@dibujo" = una escena con ese dibujo y las voces del propio diálogo, sin tener que darla de alta en CANTES
-    if (id[0] === "@") { const p = id.slice(1), b = DIB.find(z => z.p === p) || {}, Q = [...new Set(d.split("|").map(l => l.slice(0, 2)))]; while (Q.length < (b.q || []).length) Q.push("*"); x = { id: a.id + "_" + p, p, c: Q[0], q: Q, fx: b.fx || FX[p] || (a.id === "maquina" ? FX6 : []), t: b.t, vid: b.vid, ritmo: b.ritmo }; }
+    if (id[0] === "@") { const p = id.slice(1), b = DIB.find(z => z.p === p) || {}, Q = [...new Set(d.split("|").map(l => l.slice(0, 2)))]; while (Q.length < (b.q || []).length) Q.push("*"); x = { id: a.id + "_" + p + (p === "vineta" ? i : ""), p, c: Q[0], q: Q, fx: b.fx || FX[p] || (a.id === "maquina" ? FX6 : []), t: b.t, vid: b.vid, ritmo: b.ritmo }; }
     const otro = (OTRO[a.id] || {})[i]; if (otro) x = { ...x, p: otro, fx: FX6, q: id[0] === "@" ? [...new Set(d.split("|").map(l => l.slice(0, 2)))] : x.q };
     const f = d.split("|").map(l => { const m = /^(\w\w)#(\w+)$/.exec(l); if (!m) return l; if (!TEXTOS[l]) throw new Error("falta el texto de " + l); return `${m[1]}:@real_${m[2]}@${TEXTOS[l]}`; }).join("|"); return { ...x, ...o, ...(pn ? { fx: "*" } : {}), f: [f], num: null, acto: a, i, g: N.g[i] || "", nar: [N.g[i], i ? "" : N.ini, i ? "" : N.fin].filter(Boolean) }; }); } }
   arma(OBRA, NARRA, OTRO, CANTES);
@@ -237,15 +237,28 @@
   const hay = PX ? { has: k => !/\/pn_/.test(k) || deX(k) } : new Set(raiz.NOCHE_AUDIOS || []), caras = () => enPanas && PANAS.listas ? PANAS.listas() : 0;
   const cara = q => { const c = hablaCara(q); return c && enPanas ? { ...c, u: PANAS.abierta(c.u) } : c; };   // en la web, las caras de los Panas van cifradas: la dirección es la ya descifrada
   // Va pidiendo un audio que va a hacer falta
-  const pide = (q, k) => { if (enPanas) { const p = PANAS.audio(q, k); if (p === "") return; if (p) return void p.catch(() => { }); } const a = new Audio(); a.preload = "auto"; a.src = `audio/${q}/${k}.mp3`; };
+  const pide = (q, k) => { if (enPanas) { const p = PANAS.audio(q, k); if (p === "") return; if (p) return void p.catch(() => { }); } const a = new Audio(); a.preload = "auto"; a.src = `audio/${q}/${claveNB(k)}.mp3`; };
   const puede = () => (!enPanas || !!PX) && !!raiz.Cantes && S.acc === "mix" && persModo !== "normal" && !matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const ROM = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV", "XVI", "XVII", "XVIII", "XIX", "XX", "XXI", "XXII", "XXIII", "XXIV"], K = "bingo.obra", lee = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }, pon = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } };
+  const ROM = Array.from({ length: 60 }, (_, i) => { let n = i + 1, r = ""; for (const [v, t] of [[50, "L"], [40, "XL"], [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]]) while (n >= v) { r += t; n -= v; } return r; }), K = "bingo.obra", lee = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }, pon = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } };
   let cortes = 0, voz = "", dibujo = "", ultima = "";
   /* O = por dónde va la obra: L = orden de los actos esta noche, a = acto, i = escena, c = bolas cantadas, e = toca entreacto, x = lo que ya ha salido. Se guarda para seguir igual si se recarga la página. */
   let O = null; const guarda = () => pon(K, O);
   // «Las campanadas» no van en la obra: son el fin de fiesta, tras el bingo (fiesta()). El segundo gimnasio, después del primero
-  function ordena(L) { L = L.filter(x => x !== FIN_OBRA); const g = L.indexOf("gimnasio"), f = L.indexOf("fuerte"); if (f >= 0 && f < g) { L[f] = "gimnasio"; L[g] = "fuerte"; } return L; }
-  function nueva() { const v = lee("bingo.obraVista", {}); O = { L: ordena(OBRA.map(a => [a.id, v[a.id] || 0, Math.random()]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(z => z[0])), a: 0, i: 0, c: 0, e: 0, x: [] }; guarda(); }   // primero, los actos que hace más tiempo que no se ven; entre los que nunca han salido, al azar
+  function ordena(L) { L = L.filter(x => x !== FIN_OBRA); const g = L.indexOf("gimnasio"), f = L.indexOf("fuerte"); if (f >= 0 && f < g && !lee("bingo.obraVista", {}).gimnasio) { L[f] = "gimnasio"; L[g] = "fuerte"; } return L; }
+  /* LA NOCHE, EN 5 PARTIDAS: cada partida tiene su guion (O.Q) y gasta una quinta parte de cada cosa, para que en cinco seguidas casi no se repita nada.
+     Cada pieza es una bola: a = escena de una historia, p = película, s = escena suelta, l = bola limpia (se canta con el tablero a la vista); x = lo que va después: ad (anuncio), me (meme), pa (alguien que cruza) */
+  const PARTIDAS = 5, cuota = (N, i) => Math.floor((i % PARTIDAS + 1) * N / PARTIDAS) - Math.floor((i % PARTIDAS) * N / PARTIDAS), baraja = L => L.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(z => z[1]);
+  const SUELTAS = () => { const D = new Set(OBRA.flatMap(a => a.e.map(x => x.p))); return CANTES.filter(x => !D.has(x.p) && puedeEsta(x)); };
+  function guion(L, i) {
+    const v = lee("bingo.obraVista", {}), A = L.filter(id => largo(id)), nA = Math.max(1, cuota(A.length, i)), H = A.slice(0, nA).map(id => Array.from({ length: largo(id) }, () => ({ k: "a" })));
+    const esc = H.reduce((t, h) => t + h.length, 0), nP = raiz.FX_CINE === false ? 0 : cuota(48 - (raiz.PANAS_SIN || []).length, i), nS = cuota(SUELTAS().length, i), ads = raiz.Publi ? cuota(Publi.ADS.length, i) : 0, mem = 6, pas = enPanas ? cuota(14, i) : 0;
+    const E = baraja([...Array(nP).fill("p"), ...Array(nS).fill("s")]), lim = Math.max(0, NB - esc - E.length), huecos = H.length + 1, P = Array.from({ length: huecos }, (_, g) => { const de = (N, g) => Math.floor((g + 1) * N / huecos) - Math.floor(g * N / huecos); return { e: E.splice(0, de(nP + nS, huecos - 1 - g)), l: de(lim, g) }; });
+    const Q = []; P.forEach((h, g) => { const T = h.e.length + h.l, G = Array.from({ length: T }, () => ({ k: "l" })); h.e.forEach((k, j) => G[Math.min(T - 1, Math.floor((j + .5) * T / h.e.length))].k = k); if (g && G[0] && G[0].k !== "l") { const z = G.findIndex(q => q.k === "l"); if (z > 0) [G[0], G[z]] = [G[z], G[0]]; } Q.push(G, H[g] || []); });
+    // anuncios, memes y paseos: detrás de bolas limpias, lo más separados posible
+    const F = Q.flat(), lib = F.map((q, j) => q.k === "l" && j > 2 && j < NB - 3 ? j : -1).filter(j => j >= 0), X = []; const M = baraja([...Array(mem).fill("me"), ...Array(pas).fill("pa")]); for (let a = 0, m = 0; a < ads || m < M.length;) { if (a < ads && a * (M.length + 1) <= m * ads) X.push("ad"), a++; else if (m < M.length) X.push(M[m++]); else X.push("ad"), a++; }
+    X.forEach((x, j) => { const w = Math.round((j + .5) * lib.length / X.length - .5), z = lib.slice(w).find(q => !F[q].x) ?? lib.find(q => !F[q].x); if (z !== undefined) F[z].x = x; }); return F;
+  }
+  function nueva() { const v = lee("bingo.obraVista", {}), num = lee("bingo.partidaNum", 0) || 0; pon("bingo.partidaNum", num + 1); const L = ordena(OBRA.map(a => [a.id, v[a.id] || 0, Math.random()]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(z => z[0])); O = { L, Q: guion(L, num), num, a: 0, i: 0, c: 0, e: 0, x: [] }; guarda(); }   // primero, los actos que hace más tiempo que no se ven; entre los que nunca han salido, al azar
   const acto = () => OBRA.find(a => a.id === O.L[O.a]);
   const puedeEsta = x => [x.c, ...x.q, trozos(x.f[0])[0].q].every(q => q === "*" || vOn(q)) && (!x.con || x.acto || x.con.every(vOn));
   const vale = (x, n) => Cantes.E[x.p] && puedeEsta(x) && hay.has(x.c + "/" + cantaK(x.c, n));
@@ -254,13 +267,22 @@
   const largo = id => { const a = OBRA.find(z => z.id === id), n = a ? a.e.filter(puedeEsta).length : 0; return n >= 3 ? n : 0; };
   const FIN_OBRA = PX ? "fin" : "campanadas"; const ENTRE = () => typeof RI !== "function" || RI().publi ? 2 : 1;   // bolas sin acto entre un acto y otro: ahí van andaluces, argentinos, anuncios y memes
   function toca() { while (O.a < O.L.length) {
-    if (O.i === 0) { const q = 90 - S.called.length, cabe = id => largo(id) <= q; if (!cabe(O.L[O.a])) { const j = O.L.findIndex((id, k) => k > O.a && largo(id) && cabe(id)); if (j > 0) O.L.splice(O.a, 0, O.L.splice(j, 1)[0]); else return null; } }
+    if (O.i === 0) { const q = NB - S.called.length, cabe = id => largo(id) <= q; if (!cabe(O.L[O.a])) { const w = lee("bingo.obraVista", {}), j = O.L.findIndex((id, k) => k > O.a && largo(id) && cabe(id) && (!w[id] || w[O.L[O.a]])); if (j > 0) O.L.splice(O.a, 0, O.L.splice(j, 1)[0]); else return null; } }
     const a = acto(); if (a && a.e.filter(puedeEsta).length >= 3) for (; O.i < a.e.length; O.i++) if (puedeEsta(a.e[O.i])) return a.e[O.i]; O.a++; O.i = 0; } return null; }
-  function tocaCante(c) { if (!puede()) return false; if (!O) O = lee(K, null); if (!O || !Array.isArray(O.L) || O.L.includes(FIN_OBRA) || O.L.some(id => !OBRA.some(a => a.id === id)) || c === 0 || c < O.c - 6) nueva(); O.c = c; const x = toca(), e = O.e || (c % 5 === 4 && !x); O.e = Math.max(0, (O.e || 0) - 1);
-    const libre = !!(e && c > 2 && raiz.fxCineLista && raiz.fxCineLista()); O.j = libre ? (O.j || 0) + 1 : 0; guarda(); return !libre; }
-  const entre = () => puede() && O ? O.j || 0 : 0;   // qué bola del entreacto es (1, 2…); 0 = no estamos en un entreacto
+  let toma = null;   // la pieza del guion que se está jugando
+  const gasta = () => { if (toma && O.Q[0] === toma) { O.Q.shift(); guarda(); } };
+  function tocaCante(c) { toma = null; if (!puede()) return false; if (!O) O = lee(K, null); if (!O || !Array.isArray(O.L) || !Array.isArray(O.Q) || O.nb !== undefined && O.nb !== NB || O.L.includes(FIN_OBRA) || O.L.some(id => !OBRA.some(a => a.id === id)) || (c === 0 && (O.c > 0 || O.x.length)) || c < O.c - 6) nueva(); O.nb = NB; O.c = c;
+    if (O.i > 0 && (!O.Q[0] || O.Q[0].k !== "a") && toca() && O.i > 0) O.Q.unshift({ k: "a" });   // una historia empezada siempre se acaba
+    while (O.Q.length > NB - c) { let z = O.Q.findIndex(q => q.k === "l" && !q.x); if (z < 0) z = O.Q.findIndex(q => q.k === "l"); if (z < 0) break; O.Q.splice(z, 1); }   // si el guion va por detrás de las bolas, se quitan bolas limpias
+    if (!O.Q.length) O.Q.push({ k: "l" }); toma = O.Q[0];
+    if (toma.k === "a") { if (toca()) { guarda(); return true; } while (O.Q[0] && O.Q[0].k === "a") O.Q.shift(); O.Q.unshift(toma = { k: "l" }); }
+    if (toma.k === "s") { guarda(); return true; }
+    if (toma.k === "p" && !(raiz.fxCineLista && raiz.fxCineLista())) { const z = O.Q.findIndex(q => q.k === "l"); if (z > 0) { O.Q.splice(0, 0, O.Q.splice(z, 1)[0]); toma = O.Q[0]; } else toma.k = "l"; }   // la película aún no está lista: se guarda para la bola siguiente
+    gasta(); return false; }
+  const viene = x => puede() && !!O && !!O.Q && O.Q.slice(0, 4).some(q => q.x === x);
+  const pieza = () => puede() && toma ? toma : null;   // qué le toca a esta bola (lo mira la página)
   // ¿Estamos en mitad de un acto?
-  const sigue = () => { if (!puede() || !O || O.e) return false; const x = toca(); return !!x && x.i > (x.acto.e.findIndex(puedeEsta)); };
+  const sigue = () => { if (!puede() || !O || !O.i) return false; const x = toca(); return !!x && x.i > (x.acto.e.findIndex(puedeEsta)); };
   let usadosObra = null; const enObra = (q, k) => { if (!puede()) return false; if (!usadosObra) { usadosObra = new Set(); for (const a of OBRA) for (const x of a.e) for (const l of trozos(x.f[0])) if (l.real) usadosObra.add(l.q + "/" + l.real); } return usadosObra.has(q + "/" + k); };
   const conLola = (x, n) => !!x.lola && vOn("lo") && hay.has("lo/" + clave(trozos(x.lola)[0])) && hay.has("lo/nv_n" + n);
   function elenco(Q) { const usa = new Set(Q.filter(q => q !== "*")), R = [], V = []; for (let q of Q) { if (q === "*") { q = Reparto.elige((PX ? PX.ROSTER.map(r => r[0]) : VOCES).filter(z => vOn(z) && !usa.has(z)), z => "cantecara/" + z); if (q) usa.add(q); } const c = q && cara(q); V.push(q); R.push(c ? c.u : ""); } return [R, V]; }
@@ -295,23 +317,25 @@
   async function cante(n, id, empieza, llega) { pend = null;
     if (!raiz.Cantes || (enPanas && !PX)) return false; if (id) { const x = CANTES.find(z => z.id === id); return x && vale(x, n) ? escena(x, n, empieza, llega) : false; }
     const N = CANTES.find(z => z.num && z.num[n] && vale(z, n)); if (N) return escena({ ...N, f: [N.num[n]] }, n, empieza, llega);   // el 47 tiene su propia frase: se cuela en mitad del acto
-    if (!O) nueva(); const x = toca();
+    if (!O) nueva(); let x = toma && toma.k === "s" ? null : toca(); if (x && !hay.has(x.c + "/" + cantaK(x.c, n))) { const c = [...x.q, ...VOCES].find(q => q !== "*" && vOn(q) && hay.has(q + "/" + cantaK(q, n))); if (c) x = { ...x, c }; }   // quien no tiene grabado ese número cede la bola
     if (x && vale(x, n)) {
-      const E = x.acto.e.filter(puedeEsta), j = E.indexOf(x), na = O.a;
-      const avanza = () => { if (pend !== avanza) return; pend = null; O.i++; O.x.push(x.id); if (j === E.length - 1) { O.e = ENTRE(); const v = lee("bingo.obraVista", {}); v[x.acto.id] = Date.now(); pon("bingo.obraVista", v); } O.c = S.called.length + 1; guarda(); if (E[j + 1]) prepara([E[j + 1].g, E[j + 1].f[0]]); };
+      const E = x.acto.e.filter(puedeEsta), j = E.findIndex(z => z.i === x.i), na = O.a;
+      const avanza = () => { if (pend !== avanza) return; pend = null; O.i++; O.x.push(x.id); gasta(); if (j === E.length - 1) { O.a++; O.i = 0; const v = lee("bingo.obraVista", {}); v[x.acto.id] = Date.now(); pon("bingo.obraVista", v); } O.c = S.called.length + 1; guarda(); if (E[j + 1]) prepara([E[j + 1].g, E[j + 1].f[0]]); };
       pend = avanza; if (j === 0 && conTeatro() && !await teatro("telon", x.acto, ["ACTO " + (ROM[na] || na + 1), x.acto.n])) return "corte";
       const r = await escena(x, n, () => { avanza(); if (empieza) empieza(); }, llega, [na, x.acto.n, j + 1, E.length]);
-      if (r === true && j === E.length - 1 && conTeatro() && S.called.length < 90) await teatro("saludo", x.acto, ["FIN DEL ACTO " + (ROM[na] || na + 1)]); return r;
+      if (r === true && j === E.length - 1 && conTeatro() && S.called.length < NB) await teatro("saludo", x.acto, ["FIN DEL ACTO " + (ROM[na] || na + 1)]); return r;
     }
     // Ya han salido todos los actos: escenas sueltas, primero las que no se han visto hoy
-    const V = CANTES.filter(z => vale(z, n)), P = V.filter(z => !O.x.includes(z.id) && z.p !== dibujo), Q = P.filter(z => z.c !== voz), L = Q.length ? Q : P.length ? P : V; if (!L.length) return false; const y = Reparto.elige(L, z => "cante/" + z.id);
-    const suelta = pend = () => { if (pend !== suelta) return; pend = null; O.x.push(y.id); guarda(); };
+    const SU = SUELTAS(), V0 = CANTES.filter(z => vale(z, n)), V1 = V0.filter(z => SU.includes(z)), V = V1.length ? V1 : V0, P = V.filter(z => !O.x.includes(z.id) && z.p !== dibujo), Q = P.filter(z => z.c !== voz), L = Q.length ? Q : P.length ? P : V; if (!L.length) return false; const y = Reparto.elige(L, z => "cante/" + z.id);
+    const suelta = pend = () => { if (pend !== suelta) return; pend = null; O.x.push(y.id); gasta(); guarda(); };
     return escena(y, n, () => { suelta(); if (empieza) empieza(); }, llega);
   }
-  const libre = c => { const L = Array.from({ length: 90 }, (_, i) => i + 1).filter(n => !S.called.includes(n) && hay.has(c + "/" + cantaK(c, n))); return L.length ? L[Math.floor(Math.random() * L.length)] : 47; };
+  const libre = c => { const L = Array.from({ length: NB }, (_, i) => i + 1).filter(n => !S.called.includes(n) && hay.has(c + "/" + cantaK(c, n))); return L.length ? L[Math.floor(Math.random() * L.length)] : 47; };
   const muestra = id => cante(libre((CANTES.find(z => z.id === id) || {}).c), id).then(r => r === true);
+  // Una sola escena de un acto (pruebas)
+  const una = (id, j) => { const a = OBRA.find(z => z.id === id), x = a && a.e[j]; return x ? escena(x, libre(x.c), null, null, [OBRA.indexOf(a), a.n, j + 1, a.e.length]) : null; };
   // Un acto entero, para verlo en «Vídeos» (no cuenta para la partida)
-  async function verActo(id) { if (id === FIN_OBRA) return PX ? remate(Math.floor(Math.random() * 9), 90) : fiesta(true); const a = OBRA.find(z => z.id === id), E = a.e.filter(puedeEsta), i = OBRA.indexOf(a); if (!E.length || !await teatro("telon", a, ["ACTO " + ROM[i], a.n])) return false; for (let j = 0; j < E.length; j++) { if (await escena(E[j], libre(E[j].c), null, null, [i, a.n, j + 1, E.length]) !== true) return false; await new Promise(r => setTimeout(r, 60)); } return teatro("saludo", a, ["FIN DEL ACTO " + ROM[i]]); }
+  async function verActo(id) { if (id === FIN_OBRA) return PX ? remate(Math.floor(Math.random() * 9), NB) : fiesta(true); const a = OBRA.find(z => z.id === id), E = a.e.filter(puedeEsta), i = OBRA.indexOf(a); if (!E.length || !await teatro("telon", a, ["ACTO " + ROM[i], a.n])) return false; for (let j = 0; j < E.length; j++) { if (await escena(E[j], libre(E[j].c), null, null, [i, a.n, j + 1, E.length]) !== true) return false; await new Promise(r => setTimeout(r, 60)); } return teatro("saludo", a, ["FIN DEL ACTO " + ROM[i]]); }
   // Remate corto (unos 20 s) tras el bingo, una vez por partida: una celebración sin bola y se pregunta si se echa otra. i = cuál, para verlo otra vez
   async function remate(i, n) { const ver = i !== undefined; if (!puede() && !ver) return false;
     if (!ver) { if (typeof RI === "function" && RI().fx !== 2) return false; if (!O) O = lee(K, null) || (nueva(), O); if (O.fin) return false; O.fin = 1; guarda(); i = lee("bingo.remate", 0); pon("bingo.remate", i + 1); n = S.called[S.called.length - 1]; const j = i; if (raiz.REVER) REVER.apunta("El bingo, celebrado", () => remate(j, n)); }
@@ -335,5 +359,5 @@
   }
   // Segundos entre bola y bola: con la obra en marcha, casi nada (el tiempo de Ajustes, 12 s, se queda en medio segundo; si lo suben, sube en proporción)
   const pausa = () => puede() && typeof RI === "function" && RI().fx === 2 ? S.interval / 24 : 99;
-  raiz.NOCHE = { panas: !!PX, cara, caras, pide, FIN: FIN_OBRA, INTRO, trozos, clave, hay, puede, fiesta, remate, cantaT, cantaK, salta, entre, pausa, misterio, CANTES, OBRA, tocaCante, cante, muestra, acto: verActo, sigue, enObra, estado: () => O, corta: () => { cortes++; if (raiz.Cantes && (!enPanas || PX)) raiz.Cantes.corta(); } };
+  raiz.NOCHE = { panas: !!PX, cara, caras, pide, FIN: FIN_OBRA, INTRO, trozos, clave, hay, puede, fiesta, remate, cantaT, cantaK, salta, entre: () => 0, pausa, misterio, CANTES, OBRA, SUELTAS, tocaCante, pieza, viene, guion: i => guion(OBRA.map(a => a.id).filter(x => x !== FIN_OBRA), i), cante, muestra, una, acto: verActo, sigue, enObra, estado: () => O, corta: () => { cortes++; if (raiz.Cantes && (!enPanas || PX)) raiz.Cantes.corta(); } };
 })(typeof window !== "undefined" ? window : globalThis);

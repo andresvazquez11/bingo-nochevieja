@@ -58,7 +58,7 @@ const RL_TRAMAS={
       "ol:Abuelo, he hecho carteles: se busca tapón, muy cariñoso.|pe:Qué artista. Se parece y todo.",
       "di:Ojo, que me llegó un chisme: lo vieron esta noche, y rodando.|be:¿Rodando? ¿Como una bola de bingo?",
       "bt:El bombo hace un ruido raro. ¡Clac, clac!|ad:Eso es normal. Creo. A ver, que no lo toque nadie.",
-      "da:He contado las bolas. Hay noventa, y una negra que no tiene número.|be:Pues que alguien cante bingo ya, que lo abrimos."],
+      "da:He contado las bolas. Hay ochenta, y una negra que no tiene número.|be:Pues que alguien cante bingo ya, que lo abrimos."],
     linea:"be:Línea. Un positivo. Y otro positivo para quien encuentre el tapón.|pe:Y yo le pongo un plato de papas.",
     resumen:"da:Resumen de la etapa: un tapón perdido, un abuelo a pie y muchos kilómetros por delante.",
     final:"bt:¡Lo he encontrado! ¡El tapón estaba dentro del bombo!|be:¿En el bombo? ¿Toda la noche dando vueltas?|pe:Con razón. Yo ya lo había tachado dos veces.|ma:Pues ponlo en el coche, Pepe, y mañana nos llevas a todos a por churros.",
@@ -68,23 +68,23 @@ const RL_TRAMAS={
       deporte:"da:Con esa energía busco yo el tapón, y no aparece.", casa:"ma:En esa casa seguro que hay un cajón lleno de tapones. En todas las casas hay un cajón." },
     meme:["be:Os reís mucho y buscáis poco.","pe:Muy gracioso. ¿Llevaba un tapón en la mano, o me lo ha parecido?"] },
 
-  bola91:{ n:"La bola noventa y una",
-    inicio:"ad:Che, tenemos un problema. Conté las bolas y hay noventa y una.|bn:Imposible. El bingo tiene noventa.|ad:Justamente. Una de estas no es nuestra.",
+  bola91:{ n:"La bola ochenta y una",
+    inicio:"ad:Che, tenemos un problema. Conté las bolas y hay ochenta y una.|bn:Imposible. El bingo tiene ochenta.|ad:Justamente. Una de estas no es nuestra.",
     caps:["bn:Una bola sin dueño puede colarse en cualquier película.|ma:Lo que me faltaba, una bola suelta por ahí y sin abrigo.",
       "bt:¡La he visto! Era brillante y se reía.|to:Eso era una aceituna, Berta.",
-      "di:Me contaron que la noventa y una trae un deseo. El que la ve, lo pide.|pe:Yo pido papas.",
+      "di:Me contaron que la ochenta y una trae un deseo. El que la ve, lo pide.|pe:Yo pido papas.",
       "da:La he seguido por el monte. Bajando es rapidísima.|be:Es una bola, David. Baja sola.",
       "bn:He puesto una trampa: una caja, un palo y un cartón de bingo.|ad:Ingeniería pura. Me saco el sombrero.",
       "ol:Le he hecho un dibujo, para que no se sienta sola.|ma:Ay, qué bonito. ¿Y si lo único que quería era jugar?",
       "pe:Ha pasado por la cocina. Me falta una papa.|to:Eso he sido yo, Pepe.",
       "bn:¡Está en el bombo! Cuando alguien cante bingo, saldrá a saludar.|ma:Pues que alguien cante ya, que quiero conocerla."],
-    linea:"di:Línea. ¿Y si la noventa y una le está soplando los números?|bn:Eso explicaría muchas cosas.",
-    resumen:"ad:Resumen: hay noventa y una bolas. Noventa están trabajando y una está de paseo.",
-    final:"bn:¡La tengo! Es la noventa y una. Y lleva algo escrito.|ma:¿Qué pone, Benicio?|bn:Pone: gracias por dejarme jugar con vosotros.|pe:Pues que se siente, que en esta mesa siempre cabe una más.",
-    pasa:{ mar:"bt:¡Ahí, ahí! ¡La noventa y una estaba flotando!|da:Eso era una boya.", bicho:"ma:Pobrecita mi bola, con ese bicho tan grande al lado.", robo:"di:Esa bola es una profesional. Entra, mira y se va sin dejar huella.",
+    linea:"di:Línea. ¿Y si la ochenta y una le está soplando los números?|bn:Eso explicaría muchas cosas.",
+    resumen:"ad:Resumen: hay ochenta y una bolas. Ochenta están trabajando y una está de paseo.",
+    final:"bn:¡La tengo! Es la ochenta y una. Y lleva algo escrito.|ma:¿Qué pone, Benicio?|bn:Pone: gracias por dejarme jugar con vosotros.|pe:Pues que se siente, que en esta mesa siempre cabe una más.",
+    pasa:{ mar:"bt:¡Ahí, ahí! ¡La ochenta y una estaba flotando!|da:Eso era una boya.", bicho:"ma:Pobrecita mi bola, con ese bicho tan grande al lado.", robo:"di:Esa bola es una profesional. Entra, mira y se va sin dejar huella.",
       fiesta:"to:Normal que no vuelva, si está de fiesta. Yo tampoco volvería.", tele:"be:Ahora sale hasta en la tele. Esta bola tiene más vida social que yo.", viaje:"bn:Según mis cálculos, esa bola ha viajado más que todos nosotros juntos.",
       magia:"ol:Yo creo que es una bola mágica. Las normales no se escapan.", deporte:"da:¿Habéis visto qué forma física? Esa bola entrena a diario.", casa:"pe:Esa bola se ha buscado piso. Y con lo que están los alquileres." },
-    meme:["bn:Al fondo, a la derecha, estaba la noventa y una. Lo juro.","ma:Ya está la bola haciendo el tonto otra vez."] },
+    meme:["bn:Al fondo, a la derecha, estaba la ochenta y una. Lo juro.","ma:Ya está la bola haciendo el tonto otra vez."] },
 
   chisme:{ n:"El chisme de Diana",
     inicio:"di:Buenas noches a todos. Tengo el chisme del año, y lo cuento cuando alguien cante bingo.|ma:¿Cómo que cuando canten bingo? ¡Dilo ahora!|di:Ah, no. Primero, las bolas.",
@@ -204,6 +204,7 @@ const RL_SUELTAS=["ma:Yo he venido a jugar, a cenar y a mandar. No necesariament
   "bt:¡Que no me hable nadie, que estoy concentrada!","bt:Si canto bingo, lo canto bailando.","bt:Yo ya me sé mi cartón de memoria.",
   "bn:Estoy haciendo una gráfica con las bolas. Va regular.","bn:Si el bombo tuviera luces, sería perfecto.","bn:Mi cartón va lento, pero es muy eficiente."];
 
+if(typeof conNB!=="undefined"&&NB===90){ const t90=o=>{ for(const k in o) typeof o[k]==="string"?o[k]=conNB(o[k]):o[k]&&typeof o[k]==="object"&&t90(o[k]); }; t90(RL_TRAMAS.bola91); t90(RL_TRAMAS.tapon); }   // con 90 bolas, la bola perdida es la noventa y una
 /* ---- lista de audios: [{acc,key,text}] ---- */
 const rlDial=(s,k)=>s.split("|").map((l,i)=>({q:l.slice(0,2),t:l.slice(3),k:"rl_"+k+"_"+i}));
 const rlSlug=n=>n.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"");

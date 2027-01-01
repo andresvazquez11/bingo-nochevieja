@@ -80,12 +80,12 @@
   }
   async function espera(k, C) {
     const DIR = C.dir, FOTOS = C.fotos, url = C.url || (r => r);
-    const d = document.createElement("div"); d.className = "ho-col"; d.innerHTML = `<div class="ho-cen"><span>${C.nom} ❤️</span><button type="button">¿Continuamos?</button></div>`; k.d.appendChild(d); document.body.classList.add("ho-esp"); const cen = d.firstChild, b = cen.querySelector("button");
+    const d = document.createElement("div"); d.className = "ho-col " + (C.clase || ""); d.innerHTML = `<div class="ho-cen">${C.html || `<span>${C.nom} ❤️</span>`}<button type="button">${C.boton || "¿Continuamos?"}</button></div>`; k.d.appendChild(d); document.body.classList.add("ho-esp"); const cen = d.firstChild, b = cen.querySelector("button");
     const m = new Audio(C.musica || DIR + "marco/musica.mp3"); m.loop = true; m.volume = 0; m.play().catch(nada); let vol = .5; const q = setInterval(() => { m.volume = li(m.volume + Math.max(-.03, Math.min(.012, vol - m.volume))); if (!vol && m.volume < .02) { m.pause(); clearInterval(q); } }, 60);
     k.al(() => { vol = 0; document.body.classList.remove("ho-esp"); });
     let on = true, cola = FOTOS.slice().sort(() => Math.random() - .5), ant = null, tm = 0; const pagina = async () => {
       const r = reparte(cola, innerWidth, innerHeight), p = document.createElement("div"); p.className = "ho-pag"; cola = cola.filter(f => !r.usadas.includes(f)); if (cola.length < 20) cola = cola.concat(FOTOS.filter(f => !cola.includes(f)).sort(() => Math.random() - .5));
-      const I = r.P.map(o => { const i = new Image(), u = DIR + "fotos/" + o.f + ".jpg"; i.ya = Promise.resolve(url(u)).then(z => { i.src = z; return i.decode(); }).catch(nada); i.alt = ""; i.style.cssText = `left:${o.x}px;top:${o.y}px;width:${o.w}px;height:${o.h}px`; p.appendChild(i); return i; }); await Promise.race([Promise.all(I.map(i => i.ya)), new Promise(z => setTimeout(z, 5000))]); if (!on) return;
+      const I = r.P.map(o => { const i = new Image(), u = C.ruta ? C.ruta(o.f) : DIR + "fotos/" + o.f + ".jpg"; i.ya = Promise.resolve(url(u)).then(z => { i.src = z; return i.decode(); }).catch(nada); i.alt = ""; i.style.cssText = `left:${o.x}px;top:${o.y}px;width:${o.w}px;height:${o.h}px`; p.appendChild(i); return i; }); await Promise.race([Promise.all(I.map(i => i.ya)), new Promise(z => setTimeout(z, 5000))]); if (!on) return;
       d.insertBefore(p, cen); void p.offsetWidth; p.classList.add("on"); if (ant) { const v = ant; v.classList.remove("on"); setTimeout(() => v.remove(), 1500); } ant = p; Object.assign(cen.style, { left: r.cen.x + "px", top: r.cen.y + "px", width: r.cen.w + "px", height: r.cen.h + "px" }); tm = setTimeout(pagina, 15000);
     };
     k.al(() => { on = false; clearTimeout(tm); }); await k.si(pagina()); d.classList.add("on");
@@ -111,7 +111,7 @@
     const BOLA = 40, visto = () => { const v = +lee(C.K) || 0; return Date.now() - v < 432e5 ? v : 0; }, olvida = () => { try { localStorage.removeItem(C.K); } catch (e) { } };
     async function auto() {
       const n = S.called.length; if (S[C.on] === false || !window.NOCHE || !NOCHE.puede() || !!(window.PANAS && PANAS.on) !== !!C.panas || n < BOLA - 12 || visto() || (C.puede && !C.puede())) return false;
-      if (n < BOLA) { C.prepara(); return false; } pon(C.K, Date.now()); pon("bingo.homenajePartida", firma()); const todo = () => ver(); if (window.REVER) REVER.apunta(C.titulo, todo); await INTRO.conSalto(todo); return true;
+      if (n < BOLA || (NOCHE.sigue() && n < NB - 20)) { C.prepara(); return false; } pon(C.K, Date.now()); pon("bingo.homenajePartida", firma()); const todo = () => ver(); if (window.REVER) REVER.apunta(C.titulo, todo); await INTRO.conSalto(todo); return true;
     }
     return { ver, auto, visto, olvida };
   }

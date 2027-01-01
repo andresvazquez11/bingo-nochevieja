@@ -144,7 +144,7 @@ body:has(>.cante.banda)>.pol.c-bl{bottom:25vh}
   }
 
   /* ---------- foto-puzzle en su columna: cada bola destapa una pieza; al completarse, la bola siguiente ya empieza otra ---------- */
-  const PIEZAS = 12, PNS = !!(window.PANAS && PANAS.on), POR = PNS ? 2 : 1, CICLO = PIEZAS / POR, ENT = Math.floor(90 / CICLO), RESTO = 90 - ENT * CICLO, TOTAL = ENT + (RESTO ? 1 : 0);      // Nochevieja: 1 pieza por bola, 8 fotos; Panas: 2 por bola, 15 fotos
+  const PIEZAS = 12, PNS = !!(window.PANAS && PANAS.on), POR = PNS ? 2 : 1, CICLO = PIEZAS / POR, ENT = Math.floor(NB / CICLO), RESTO = NB - ENT * CICLO, TOTAL = ENT + (RESTO ? 1 : 0);      // Nochevieja: 1 pieza por bola, 7 fotos; Panas: 2 por bola, 14 fotos
   // A la bola c: qué foto toca (i) y cuántas piezas lleva (k). La última de Nochevieja solo tiene 6 bolas: va a 2 piezas por bola para acabar entera
   const vaPor = c => { if (!c) return { i: 0, k: 0 }; const i = Math.floor((c - 1) / CICLO), b = (c - 1) % CICLO + 1; return { i, k: Math.min(PIEZAS, i < ENT ? b * POR : Math.ceil(b * PIEZAS / RESTO)) }; };
   let mz = null, lista = [], destapada = false;

@@ -33,7 +33,7 @@
     if (pos === 0) return; pos--; ve();
   }
   // Se sale: con seguir = true la partida continúa sola si estaba en marcha
-  function fuera(seguir) { if (!modo) return; modo = false; tok++; corta(); lastSay = antes; const s = $("say"); if (s) s.textContent = antes; render(); pinta(); if (seguir && seguia && S.called.length < 90) esp(500).then(() => { if (!modo && !running && !busy) startLoop(); }); }
+  function fuera(seguir) { if (!modo) return; modo = false; tok++; corta(); lastSay = antes; const s = $("say"); if (s) s.textContent = antes; render(); pinta(); if (seguir && seguia && S.called.length < NB) esp(500).then(() => { if (!modo && !running && !busy) startLoop(); }); }
   const continuar = () => fuera(true);
 
   window.REVER = { atras, continuar, fuera, viendo: () => modo, lista: () => L,

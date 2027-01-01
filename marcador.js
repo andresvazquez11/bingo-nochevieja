@@ -110,25 +110,15 @@ table.mc-card{border-collapse:collapse;margin:10px auto}
   function premiar(kind,nombreDado){
     const etiqueta=kind==="bingo"?"BINGO":"LÍNEA", pts=kind==="bingo"?D.pb:D.pl;
     if(nombreDado){ const k=norm(String(nombreDado).replace(/\(.*$/,"")); const hit=jugadores().find(n=>norm(n)===k); otorgar(kind,hit||String(nombreDado).replace(/\s*\(cartón.*$/,"").trim()); return Promise.resolve(true); }
-    cerrar();
-    const ov=document.createElement("div"); ov.className="mc-ov"; abierto=ov;
-    const picks=jugadores().map(n=>`<button class="mc-pick" data-n="${esc(n)}">${avatar(n)}<span>${esc(n)}</span></button>`).join("");
-    ov.innerHTML=`<div class="mc-box"><h2>¿Quién ha cantado ${etiqueta}?</h2><div class="mc-note">${enCurso()?`Suma ${pts} punto${pts>1?"s":""} a la tabla de la noche`:"🧪 Ahora es PRUEBA: no suma al campeonato"}</div><div class="mc-grid">${picks}</div>
-      <div class="mc-row2"><input id="mcOtro" placeholder="Otro nombre…" maxlength="24"><button data-a="otro">➕ Añadir</button></div>
-      <div class="mc-row2"><button data-a="nadie">✖ Nadie / no cuenta</button></div></div>`;
-    document.body.appendChild(ov);
-    ov.onclick=e=>{ const b=e.target.closest("button"); if(!b) { if(e.target===ov) cerrar(); return; }
-      if(b.dataset.n){ cerrar(); otorgar(kind,b.dataset.n); }
-      else if(b.dataset.a==="nadie"){ const f=veredicto; veredicto=null; cerrar(); if(f) f(false); }
-      else if(b.dataset.a==="otro"){ const v=$("mcOtro").value.trim(); if(v){ cerrar(); otorgar(kind,v); } } };
-    ov.querySelector("#mcOtro").onkeydown=e=>{ if(e.key==="Enter"){ const v=e.target.value.trim(); if(v){ cerrar(); otorgar(kind,v); } } };
-    return new Promise(r=>veredicto=r);
+    // Pantalla de control (control.js): caras, tablero y comprobador. Devuelve false si el canto no valía
+    cerrar(); if(kind==="bingo") Control.preparaFiesta();
+    return Control.pregunta(kind,enCurso()?`Suma ${pts} punto${pts>1?"s":""} al marcador de la noche`:"🧪 Prueba: no suma al campeonato").then(n=>{ if(!n) return false; otorgar(kind,n,kind==="bingo"); return n; });
   }
-  function otorgar(kind,nombre){
+  function otorgar(kind,nombre,sinAnimar){
     const antes=puesto(nombre), cuentaYa=enCurso();
     D.reg.push({n:nombre,k:kind,b:(S_().called||[]).length,t:Date.now()}); save();
     const ahora=puesto(nombre), T=tabla(), yo=T.find(x=>norm(x.n)===norm(nombre));
-    animar(kind,nombre,cuentaYa?yo:null,antes,ahora,T);
+    if(!sinAnimar) animar(kind,nombre,cuentaYa?yo:null,antes,ahora,T);
   }
 
   /* ---------- animación personalizada del ganador ---------- */
@@ -223,28 +213,28 @@ table.mc-card{border-collapse:collapse;margin:10px auto}
     i.click();
   }
   async function leer(image){
-    cerrar(); const ov=document.createElement("div"); ov.className="mc-ov"; abierto=ov;
-    ov.innerHTML=`<div class="mc-box"><h2>⏳ Leyendo el cartón…</h2><div class="mc-note" id="mcSeg">0 s</div></div>`; document.body.appendChild(ov);
+    const CT=window.Control&&Control.abierto(); let ov; if(CT) CT.espera("⏳ Leyendo el cartón…"); else { cerrar(); ov=document.createElement("div"); ov.className="mc-ov"; abierto=ov;
+    ov.innerHTML=`<div class="mc-box"><h2>⏳ Leyendo el cartón…</h2><div class="mc-note" id="mcSeg">0 s</div></div>`; document.body.appendChild(ov); }
     let seg=0; const tk=setInterval(()=>{ seg++; const e=$("mcSeg"); if(e) e.textContent=seg+" s"; },1000);
     const ctl=new AbortController(), to=setTimeout(()=>ctl.abort(),35000);
     try{
       const r=await fetch(ESCANER,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({image}),signal:ctl.signal}); const j=await r.json();
       if(!r.ok) throw new Error(j.error||"No se pudo leer");
       if(!j.cartones||!j.cartones.length){ mostrarFallo("No encontré ningún cartón. Prueba con más luz y el cartón entero dentro del rectángulo."); return; }
-      verdicto(j.cartones[0],j.cartones.length);
+      const ct=window.Control&&Control.abierto(); if(ct) ct.numeros(j.cartones[0].filas.flat()); else verdicto(j.cartones[0],j.cartones.length);
     }catch(e){ mostrarFallo(e.name==="AbortError"?"Tardó demasiado. Inténtalo otra vez.":(e.message&&e.message!=="Failed to fetch"?e.message:"No se pudo leer (hace falta internet). Usa el comprobador manual.")); }
     finally{ clearInterval(tk); clearTimeout(to); }
   }
-  function mostrarFallo(t){ cerrar(); const ov=document.createElement("div"); ov.className="mc-ov"; abierto=ov;
+  function mostrarFallo(t){ const ct=window.Control&&Control.abierto(); if(ct) return ct.aviso("⚠️ "+t); cerrar(); const ov=document.createElement("div"); ov.className="mc-ov"; abierto=ov;
     ov.innerHTML=`<div class="mc-box"><h2>⚠️ No pude leerlo</h2><div class="mc-note">${esc(t)}</div><div class="mc-row2"><button class="mc-btn gold" data-a="otra">📷 Probar otra vez</button><button class="mc-btn" data-a="x">Cerrar</button></div></div>`;
     document.body.appendChild(ov); ov.onclick=e=>{ const b=e.target.closest("button"); if(!b) return; cerrar(); if(b.dataset.a==="otra") escanear(); }; }
   function verdicto(c,total){
     cerrar(); const called=new Set(S_().called||[]);
-    const filas=c.filas.map(f=>f.map(n=>n>0&&n<=90?n:0)), nums=filas.flat().filter(Boolean);
+    const filas=c.filas.map(f=>f.map(n=>n>0&&n<=NB?n:0)), nums=filas.flat().filter(Boolean);
     const filaOk=filas.map(f=>{ const x=f.filter(Boolean); return x.length>0&&x.every(n=>called.has(n)); });
     const hits=nums.filter(n=>called.has(n)), falta=nums.filter(n=>!called.has(n));
     const bingo=nums.length>0&&falta.length===0, linea=filaOk.some(Boolean);
-    const dudoso=(c.avisos&&c.avisos.length)||nums.length!==15;
+    const dudoso=(c.avisos&&c.avisos.length)||(nums.length!==15&&NB===90);
     let v, kind=null;
     if(bingo){ v=`<div class="mc-veredicto" style="color:#7dffa8">✅ ¡BINGO REAL! Los ${nums.length} números han salido</div>`; kind="bingo"; }
     else if(linea){ const k=filaOk.map((x,i)=>x?i+1:0).filter(Boolean); v=`<div class="mc-veredicto" style="color:#7dffa8">✅ ¡LÍNEA REAL! (fila ${k.join(" y ")}) · ${hits.length}/${nums.length} números cantados</div>`; kind="linea"; }
@@ -253,14 +243,14 @@ table.mc-card{border-collapse:collapse;margin:10px auto}
     const av=(c.avisos||[]).map(a=>esc(a)).join(" · ");
     const ov=document.createElement("div"); ov.className="mc-ov"; abierto=ov;
     ov.innerHTML=`<div class="mc-box"><h2>🔍 Comprobación del cartón</h2>${v}${tabla}
-      ${dudoso?`<div class="mc-note" style="color:#ffd27a">⚠️ La lectura puede no ser perfecta (${nums.length} números leídos de 15${av?": "+av:""}). Verde = ha salido, rojo = no ha salido. Si algo no cuadra, compruébalo a mano.</div>`:'<div class="mc-note">Verde = ha salido · rojo = no ha salido</div>'}
+      ${dudoso?`<div class="mc-note" style="color:#ffd27a">⚠️ La lectura puede no ser perfecta (${nums.length} números leídos${av?": "+av:""}). Verde = ha salido, rojo = no ha salido. Si algo no cuadra, compruébalo a mano.</div>`:'<div class="mc-note">Verde = ha salido · rojo = no ha salido</div>'}
       ${total>1?`<div class="mc-note">Había ${total} cartones en la foto; aquí se muestra el primero.</div>`:""}
       <div class="mc-row2">${kind?`<button class="mc-btn gold" data-a="premio">🏆 Apuntar ${kind==="bingo"?"BINGO":"LÍNEA"} a un jugador</button>`:""}<button class="mc-btn" data-a="otra">📷 Otro cartón</button><button class="mc-btn" data-a="x">Cerrar</button></div></div>`;
     document.body.appendChild(ov);
     ov.onclick=e=>{ const b=e.target.closest("button"); if(!b) return; const a=b.dataset.a; cerrar(); if(a==="otra") escanear(); else if(a==="premio") premiar(kind); };
   }
 
-  window.Marcador={_leer:leer,premiar,abrir:abrirTabla,podio,escanear,tabla,datos:()=>D};
+  window.Marcador={_leer:leer,jugadores,avatar,detalle:n=>{ const y=tabla().find(x=>norm(x.n)===norm(n)); return enCurso()&&y?`Lleva ${y.p} punto${y.p!==1?"s":""}`:""; },premiar,abrir:abrirTabla,podio,escanear,tabla,datos:()=>D};
   document.addEventListener("DOMContentLoaded",()=>{ const b=$("btnMarcador"); if(b) b.onclick=abrirTabla; const c=$("btnCamCheck"); if(c) c.onclick=escanear; });
   if(document.readyState!=="loading"){ const b=$("btnMarcador"); if(b) b.onclick=abrirTabla; const c=$("btnCamCheck"); if(c) c.onclick=escanear; }
 })();

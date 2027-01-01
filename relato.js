@@ -5,7 +5,7 @@
    Cuando habla el relato, no hay además comentario suelto: sustituye, no alarga. El estado se guarda (bingo.relato): al recargar, la historia sigue donde estaba. */
 "use strict";
 const Relato = (() => {
-  const CAPS = [4, 10, 17, 24, 32, 40, 48, 57], RESUMEN = 28;          // a partir de qué bola toca cada capítulo
+  const CAPS = [4, 9, 15, 21, 28, 36, 43, 51].map(x => Math.round(x * NB / 80)), RESUMEN = Math.round(25 * NB / 80);          // a partir de qué bola toca cada capítulo
   let st = null, fuera = false;
   const lee = () => st || (st = store.get("relato", null)), guarda = () => store.set("relato", st);
   const activo = () => S.relOn && S.invOn && S.marilo && persModo !== "normal";
@@ -77,7 +77,7 @@ const Relato = (() => {
   function situacion(n) {        // algo que contar del propio número: cada tipo, como mucho dos veces por partida
     const A = S.called, a = A[A.length - 2], b = A[A.length - 3], d = x => Math.min(8, Math.floor(x / 10)), tipos = [];
     if (a !== undefined) { if (Math.abs(n - a) === 1) tipos.push("seguidos"); if (b !== undefined && d(n) === d(a) && d(a) === d(b)) tipos.push("decena"); if (n % 10 === a % 10) tipos.push("final"); }
-    if (n % 11 === 0) tipos.push("doble"); if (n < 6) tipos.push("bajito"); if (n > 86) tipos.push("mayor");
+    if (n % 11 === 0) tipos.push("doble"); if (n < 6) tipos.push("bajito"); if (n > NB - 4) tipos.push("mayor");
     const x = tipos.find(z => (st.h["b" + z] || 0) < 2); if (!x) return null;
     const L = varios(RL_BOLAS, x, "b_").filter(Boolean); if (!L.length) return null; st.h["b" + x] = (st.h["b" + x] || 0) + 1; guarda(); return elige(L);
   }
@@ -92,12 +92,12 @@ const Relato = (() => {
   async function canto(k) {
     const t = activo() && T(); if (!t || st.fin) return false; fuera = true;
     if (k === "linea") { if (st.h.linea || st.bingo) { fuera = false; return false; } st.h.linea = 1; guarda(); const L = dial(t.linea, st.id + "_lin"); if (L) await cuenta("lin", L, "¡LÍNEA!"); }
-    else { st.bingo = true; guarda(); await wait2(500); await cuenta("fin", dial(t.final, st.id + "_fin"), "DESENLACE"); st.fin = true; guarda(); }
+    else { st.bingo = true; guarda(); await wait2(500); const R = dial(t.resumen, st.id + "_res"); if (R) await cuenta("res", R, "LO QUE HA PASADO"); if (fuera) await cuenta("fin", dial(t.final, st.id + "_fin"), "DESENLACE"); st.fin = true; guarda(); }
     fuera = false; return true;
   }
   // Se sigue jugando mientras aún se contaba algo de la línea o el bingo: se corta
   // Algo que se cuenta después del final (el fin de fiesta): espera a que se cierren los premios y se corta igual que la historia si se sigue jugando
   async function tras2(f) { fuera = true; try { for (let i = 0; fuera && tapado() && i < 160; i++) await wait2(250); if (fuera) await f(); } finally { fuera = false; } }
   function calla() { if (fuera) { fuera = false; stopVoice(); } }
-  return { inicio, bola, tras, tras2, contando: () => fuera, canto, calla, activo, nueva, muestra, titulo: () => (T() || {}).n || "", estado: () => st };
+  return { porResolver: () => !!(activo() && T() && !st.fin), inicio, bola, tras, tras2, contando: () => fuera, canto, calla, activo, nueva, muestra, titulo: () => (T() || {}).n || "", estado: () => st };
 })();

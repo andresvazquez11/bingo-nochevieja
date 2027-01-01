@@ -111,7 +111,7 @@
   /* 4. Travolta: los números se esfuman, él los busca en el tablero vacío y vuelven de golpe */
   async function travolta(a, h) {
     const bd = $q("#board").getBoundingClientRect(), al = Math.min(bd.width * .5, bd.height), V = conVideo(h, ancha() && bd.width > 380 ? { css: { left: bd.left + "px", top: Math.max(10, bd.top + (bd.height - al) / 2 - 20) + "px", width: bd.width + "px" }, lb: h.f ? h.f.t : "" } : { gr: 1, lb: h.f ? h.f.t : "" });
-    const e = escena(a), C = celdas(), orden = C.map((c, i) => [c, Math.abs(i % 10 - 4.5) + Math.abs((i / 10 | 0) - 4)]), M = Math.max(...orden.map(o => o[1])); h.duck(true);
+    const e = escena(a), C = celdas(), orden = C.map((c, i) => [c, Math.abs(i % 10 - 4.5) + Math.abs((i / 10 | 0) - (FILAS - 1) / 2)]), M = Math.max(...orden.map(o => o[1])); h.duck(true);
     ruido(e, { d: 1.1, f: 2600, f2: 180, t: "bandpass", v: .3, q: 2 });
     orden.forEach(([c, k]) => e.anima(c, [{ transform: "none", opacity: 1 }, { transform: "scale(1.15)", opacity: 1, offset: .25 }, { transform: `translate(${az(-30, 30)}px,-24px) scale(0) rotate(${az(-240, 240)}deg)`, opacity: 0 }], { duration: 480, delay: (M - k) * 75, easing: "ease-in" }));
     await h.sleep(900); if (a.cortada) return true; await h.dice(h.c, h.f); if (a.cortada) return true;
@@ -320,9 +320,9 @@
 
   /* 13. El comecocos: recorre el tablero comiéndose los números, perseguido por dos fantasmas, y al final los escupe */
   async function comecocos(a, h) {
-    const e = escena(a), C = celdas(), P = C.map(c => centro(c)), s0 = Math.min(P[0].r.width, P[0].r.height), filas = 9, tf = .56, bd = $q("#board").getBoundingClientRect(), T = () => performance.now() / 1000; h.duck(true);
-    if (C.length < 90) return false; const ini = T() + .35, dur = filas * tf; let bur = 0;
-    const pos = t => { const u = lim(t, -1, dur + .5) / tf, f = lim(Math.floor(u), 0, 8), q = u - f, iz = P[f * 10].x, de = P[f * 10 + 9].x, m = s0 * .7, k = lim(q, -2, f === 8 ? 1 : 1), dir = f % 2 ? -1 : 1, x = dir > 0 ? iz - m + (de - iz + 2 * m) * k : de + m - (de - iz + 2 * m) * k; return { x, y: P[f * 10].y, dir }; };
+    const e = escena(a), C = celdas(), P = C.map(c => centro(c)), s0 = Math.min(P[0].r.width, P[0].r.height), filas = FILAS, tf = .56, bd = $q("#board").getBoundingClientRect(), T = () => performance.now() / 1000; h.duck(true);
+    if (C.length < NB) return false; const ini = T() + .35, dur = filas * tf; let bur = 0;
+    const pos = t => { const u = lim(t, -1, dur + .5) / tf, f = lim(Math.floor(u), 0, FILAS - 1), q = u - f, iz = P[f * 10].x, de = P[f * 10 + 9].x, m = s0 * .7, k = lim(q, -2, f === 8 ? 1 : 1), dir = f % 2 ? -1 : 1, x = dir > 0 ? iz - m + (de - iz + 2 * m) * k : de + m - (de - iz + 2 * m) * k; return { x, y: P[f * 10].y, dir }; };
     const com = C.map((c, i) => { const f = i / 10 | 0, k = f % 2 ? 9 - i % 10 : i % 10, iz = P[f * 10].x, de = P[f * 10 + 9].x, m = s0 * .7, q = (m + (de - iz) * k / 9) / (de - iz + 2 * m); return e.anima(c, [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(.2)" }], { duration: 90, delay: ((f + q) * tf + .35) * 1000 - 20 }); });
     sonido(e, dur + .3, t => { const u = t * 7 % 1; return cuad(t, 260 + 420 * Math.abs(u - .5) * 2) * (t > .3 ? 1 : 0); }, .13);
     const pac = (x, px, py, r, dir, b, ojo) => { x.save(); x.translate(px, py); x.scale(dir, 1); x.beginPath(); x.moveTo(-r * .1, 0); x.arc(0, 0, r, b, 6.2832 - b); x.closePath(); x.fillStyle = "#ffe11f"; x.shadowColor = "#ffb300"; x.shadowBlur = 22; x.fill(); x.shadowBlur = 0; x.beginPath(); x.arc(r * .12, -r * .52, r * .13, 0, 7); x.fillStyle = "#1a1208"; x.fill(); if (ojo) { x.beginPath(); x.arc(r * .1, r * .45, r * .2, 0, 7); x.fillStyle = "#ff9d5c88"; x.fill(); } x.restore(); };
@@ -488,9 +488,9 @@
     const { p, suena } = V.lanza(); await suena; if (a.cortada) return true; t0 = ahora(); 
     lienzo(e, "fxinfinito", (x, W, H) => {
       const t = ahora() - t0; let q = Math.min(1, t / dur); if (vuelve) q *= 1 - suave((ahora() - vuelve) / .7);
-      const k = suave(q * 2.2), X = b.left * (1 - k), Y = b.top * (1 - k) + 74 * k, AW = b.width + (W - b.width) * k, AH = b.height + (H - 74 - b.height) * k, n = Math.round(90 * Math.pow(MAX / 90, q)), c = q < .02 ? 10 : Math.max(10, Math.round(Math.sqrt(n * AW / AH))), f = Math.ceil(n / c), cw = AW / c, ch = AH / f, r = Math.min(cw, ch) * .43;
+      const k = suave(q * 2.2), X = b.left * (1 - k), Y = b.top * (1 - k) + 74 * k, AW = b.width + (W - b.width) * k, AH = b.height + (H - 74 - b.height) * k, n = Math.round(NB * Math.pow(MAX / NB, q)), c = q < .02 ? 10 : Math.max(10, Math.round(Math.sqrt(n * AW / AH))), f = Math.ceil(n / c), cw = AW / c, ch = AH / f, r = Math.min(cw, ch) * .43;
       x.fillStyle = "#241056"; x.fillRect(X - 14, Y - 14 - 60 * k, AW + 28, AH + 28 + 60 * k); x.textAlign = "center"; x.textBaseline = "middle"; x.font = `800 ${r * (n > 999 ? .72 : n > 99 ? .92 : 1.1)}px Fredoka,Nunito,Arial`;
-      for (let i = 0; i < n; i++) { const m = i + 1, px = X + (i % c + .5) * cw, py = Y + ((i / c | 0) + .5) * ch, o = on.has(m) || (m > 90 && m * 7919 % 5 < 2); if (o) { x.beginPath(); x.arc(px, py, r, 0, 7); x.fillStyle = m <= 90 ? CC[m] || "#e8453c" : PAL[m % 8]; x.fill(); x.beginPath(); x.arc(px, py, r * .7, 0, 7); x.fillStyle = "#fffdf6"; x.fill(); x.fillStyle = "#1a1208"; x.fillText(m, px, py + r * .06); } else { x.fillStyle = "#ffffff80"; x.fillText(m, px, py + r * .06); } }
+      for (let i = 0; i < n; i++) { const m = i + 1, px = X + (i % c + .5) * cw, py = Y + ((i / c | 0) + .5) * ch, o = on.has(m) || (m > NB && m * 7919 % 5 < 2); if (o) { x.beginPath(); x.arc(px, py, r, 0, 7); x.fillStyle = m <= NB ? CC[m] || "#e8453c" : PAL[m % 8]; x.fill(); x.beginPath(); x.arc(px, py, r * .7, 0, 7); x.fillStyle = "#fffdf6"; x.fill(); x.fillStyle = "#1a1208"; x.fillText(m, px, py + r * .06); } else { x.fillStyle = "#ffffff80"; x.fillText(m, px, py + r * .06); } }
       if (k > .3) { x.globalAlpha = (k - .3) / .7; x.font = `900 ${Math.min(44, W * .045)}px Fredoka,Arial`; x.fillStyle = "#ffd23f"; x.fillText(`${on.size} de ${n.toLocaleString("es-ES", { useGrouping: true })} bolas`, W / 2, 38); x.globalAlpha = 1; }
     });
     sonido(e, dur, t => { const f = 6 + 34 * t / dur, u = t * f % 1; return sen(t, 420 + 900 * t / dur) * Math.exp(-u * 9); }, .1);

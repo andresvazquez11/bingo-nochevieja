@@ -31,7 +31,7 @@
     [...(PN.SONIDOS || []), ...(PN.PASEOS || []), ...(PN.CANTES || [])].forEach(x => x.f.forEach(s => s.split("|").filter(l => l[3] !== "@").forEach(mete)));      // «ma:@clave@texto» = un audio suyo de verdad, que ya existe
     // La obra: historias por actos, narradores, presentación, remate y el vídeo de una familia («ma#robado» = un audio suyo de verdad)
     for (const a of PN.OBRA || []) for (const e of a.e) e[1].split("|").filter(l => l[2] === ":" && l[3] !== "@").forEach(mete); for (const N of Object.values(PN.NARRA || {})) [N.ini, ...N.g, N.fin].filter(Boolean).forEach(mete);
-    [...(PN.INTRO || []).map(x => x[1]), ...((PN.FIESTA || {}).otra || []), ...Object.values((PN.HISTORIA || {}).F || {}).map(f => f.join(":"))].forEach(mete);
+    [...(PN.INTRO || []).map(x => x[1]), ...((PN.FIESTA || {}).otra || []), ...Object.values((PN.HISTORIA || {}).F || {}).map(f => f.join(":")), ...(PN.REPASO || [])].forEach(mete);
     if (D.words) for (const q in PN.CANTA || {}) for (let n = 1; n <= 90; n++) mete(q + ":" + canto(PN.CANTA, q, n).replace("{w}", D.words(n)));
     const par = s => { mete(s); const l = trozos(s)[0]; return [l.q, l.t]; };
     for (const [g, L] of Object.entries(PN.FIJAS)) D.MIXP[g].push(...L.filter(con).map(par));
@@ -111,11 +111,13 @@
     for (let q of Q) { if (q === "*") { q = Reparto.elige(raiz.PN.ROSTER.map(r => r[0]).filter(z => vOn(z) && !usa.has(z)), z => "paseo/" + z); usa.add(q); } const c = q && hablaCara(q); let u = c ? c.u : ""; if (/^fotos\/panas\//.test(u)) try { u = await archivo(u); } catch (e) { u = ""; } R.push(u); }
     return R;
   }
-  /* ---- aquí hay muchas más fotos: más polaroids, más fotos-puzzle y una tira de cine cuatro veces por partida ---- */
-  const TIRAS = [19, 38, 56, 74]; let tHecha = 0, tUlt = 99;   // si toca en mitad de un acto, espera al entreacto
+  /* ---- aquí hay muchas más fotos: más polaroids, más fotos-puzzle y una tira de cine dos veces por partida ---- */
+  const TIRAS = [25, 60].map(x => Math.round(x * NB / 80)); let tHecha = 0, tUlt = 99;   // si toca en mitad de un acto, espera al entreacto
   async function tira(c) { if (c < tUlt) tHecha = TIRAS.filter(t => t < c - 9).at(-1) || 0; tUlt = c; const toca = TIRAS.filter(t => t <= c && t > tHecha).at(-1); if (toca) tHecha = toca; if (!on || !toca || !raiz.Fotos || !Fotos.tira) return false; await Promise.race([Fotos.tira(8, 11000), corteP]); Fotos.tiraCierra(); return true; }
   let cortes = 0; const corta = () => { cortes++; if (raiz.Paseos) raiz.Paseos.corta(); if (raiz.Cantes) raiz.Cantes.corta(); };      // pausa, línea o bingo: se quita lo que esté cruzando
   let sHechos = new Set(), sEn = null, sUlt = 99;
+  // El que pide el guion de la partida: el que lleve más tiempo sin salir
+  async function paseo() { const L = [...(raiz.PN.SONIDOS || []), ...(raiz.PN.PASEOS || [])]; for (let v = 0; v < 4; v++) { const x = Reparto.elige(L, z => "paseoid/" + z.id); if (!x) return false; if (await sonido(99, x.id)) { if (raiz.REVER) REVER.apunta(x.n, () => sonido(99, x.id)); return true; } } return false; }
   async function sonido(c, prueba, fija, ent) {
     const L = [...(raiz.PN.SONIDOS || []), ...(raiz.PN.PASEOS || [])]; if (!on || !L.length) return false;
     if (!prueba) { if (!sEn || c < sUlt) { sHechos = new Set(); sEn = L.map(x => x.b[0] + Math.floor(Math.random() * (x.b[1] - x.b[0] + 1))); } sUlt = c; }
@@ -145,7 +147,7 @@
     finally { suena.forEach(a => { let v = a.volume; const q = setInterval(() => { v -= .12; if (v <= 0) { a.pause(); clearInterval(q); } else a.volume = v; }, 40); }); }
     return cortes !== nc ? "corte" : r;
   }
-  const muestra = id => { const L = [...Array(90).keys()].map(i => i + 1).filter(n => { const x = raiz.PN.CANTES.find(z => z.id === id); return !S.called.includes(n) && grabado(x.c, textoN(x.c, n)); }); return cante(L.length ? L[Math.floor(Math.random() * L.length)] : 47, id).then(r => r === true); };
+  const muestra = id => { const L = [...Array(NB).keys()].map(i => i + 1).filter(n => { const x = raiz.PN.CANTES.find(z => z.id === id); return !S.called.includes(n) && grabado(x.c, textoN(x.c, n)); }); return cante(L.length ? L[Math.floor(Math.random() * L.length)] : 47, id).then(r => r === true); };
 
   /* ---- elegir bingo ---- */
   function elegir(falta) {
@@ -172,7 +174,7 @@
     clave: (q, t, k) => X ? X.clave(q, t, k) : k,
     // null = como siempre · "" = aún sin grabar (solo texto) · promesa = audio cifrado
     audio: (q, k) => !X || !/^pn_/.test(k || "") ? null : !audios.has(q + "/" + k) ? "" : paq ? archivo(`audio/${q}/${k}.mp3`) : null,
-    menciona, sonido, tira, corta, cante, tocaCante, muestra, cerrada: t => !!paq && /fotos\/panas\/|blob:/.test(t),      // no se manda a los móviles: no tienen la clave
+    menciona, sonido, paseo, tira, corta, cante, tocaCante, muestra, cerrada: t => !!paq && /fotos\/panas\/|blob:/.test(t),      // no se manda a los móviles: no tienen la clave
     lectura: t => 900 + t.length * 58 };
   if (on) {
     X = construye(raiz.PN, { MARILO, MIXP, MEMEX, GENERO, words }, { RL_TRAMAS, RL_PELIS, RL_BOLAS, RL_MEMES, RL_CHISTES, RL_SUELTAS, RL_NOMBRES, RL_QUIEN, catalogoRelato }, sinVoz = new Set(raiz.PN.ROSTER.map(r => r[0]).filter(q => ![...audios].some(a => a.startsWith(q + "/")))));
@@ -191,7 +193,9 @@
     if (raiz.PN.CARAS) { raiz.CARAS_ALL.push(...raiz.PN.CARAS.filter(c => !raiz.CARAS_ALL.some(z => z.u === c.u)).map(c => ({ u: c.u, g: c.g }))); const nom = lee("bingo.carasNom") || {}; let n = 0; raiz.PN.CARAS.forEach(c => { if (!nom[c.u]) { nom[c.u] = c.n; n = 1; } }); if (n) LS.setItem("bingo.carasNom", JSON.stringify(nom)); }
     if (paq) { const d = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, "src");      // las imágenes cifradas se abren solas al ponerlas
       Object.defineProperty(HTMLImageElement.prototype, "src", { configurable: true, enumerable: true, get() { return d.get.call(this); }, set(v) { const s = String(v); this._pn = s; if (!/^fotos\/panas\//.test(s)) return d.set.call(this, v);
-        archivo(s).then(u => { if (this._pn === s) d.set.call(this, u); }).catch(() => { if (this._pn === s) this.dispatchEvent(new Event("error")); }); } }); }
+        archivo(s).then(u => { if (this._pn === s) d.set.call(this, u); }).catch(() => { if (this._pn === s) this.dispatchEvent(new Event("error")); }); } });
+      // y también las que llegan ya escritas dentro de un trozo de página (caras de la pantalla de control, marcador…)
+      new MutationObserver(M => { for (const m of M) for (const n of m.addedNodes) if (n.nodeType === 1) for (const i of [...(n.matches("img") ? [n] : []), ...n.querySelectorAll("img")]) { const v = i.getAttribute("src"); if (v && /^fotos\/panas\//.test(v) && i._pn !== v) i.src = v; } }).observe(document.documentElement, { childList: true, subtree: true }); }
     carasFuera = () => { const nom = store.get("carasNom", {}), si = new Set(L.filter(r => vOn(r[0])).map(r => r[2])); return new Set((raiz.CARAS_ALL || []).filter(c => { const s = nom[c.u] ? slugAudio(nom[c.u]).replace("@", "") : ""; return !si.has(s); }).map(c => c.u)); }; };
   // Después de la página
   api.listo = () => {

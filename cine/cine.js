@@ -127,16 +127,16 @@ export function createCine(canvas, opts = {}) {
   }
   const ballGeo = new THREE.SphereGeometry(BR, low ? 24 : 48, low ? 16 : 32);
   const balls = []; let chosenN = 34, assignedAll = false;
-  for (let i = 0; i < 90; i++) {
+  for (let i = 0; i < NB; i++) {
     const mat = new THREE.MeshPhysicalMaterial({ roughness: 0.3, metalness: 0.0, clearcoat: 0.6, clearcoatRoughness: 0.2, specularIntensity: 0.4, emissive: 0xffffff, emissiveIntensity: 0 });
     const mesh = new THREE.Mesh(ballGeo, mat); mesh.castShadow = true; scene.add(mesh);
     balls.push({ n: 0, mesh, p: new THREE.Vector3(), v: new THREE.Vector3(), q: new THREE.Quaternion(), w: new THREE.Vector3(), mode: 0 });
   }
   const b0 = balls[0];
   function assign(n, all) {
-    chosenN = n; const rnd = mulberry(1234 + n), nums = []; for (let i = 1; i <= 90; i++) if (i !== n) nums.push(i); for (let i = nums.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [nums[i], nums[j]] = [nums[j], nums[i]]; }
+    chosenN = n; const rnd = mulberry(1234 + n), nums = []; for (let i = 1; i <= NB; i++) if (i !== n) nums.push(i); for (let i = nums.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [nums[i], nums[j]] = [nums[j], nums[i]]; }
     nums.unshift(n);
-    const lim = all ? 90 : 1; for (let i = 0; i < lim; i++) { balls[i].n = nums[i]; const m = balls[i].mesh.material; m.map = ballTex(nums[i]); m.emissiveMap = m.map; m.needsUpdate = true; }
+    const lim = all ? NB : 1; for (let i = 0; i < lim; i++) { balls[i].n = nums[i]; const m = balls[i].mesh.material; m.map = ballTex(nums[i]); m.emissiveMap = m.map; m.needsUpdate = true; }
     assignedAll = all;
   }
 

@@ -245,7 +245,7 @@ window.Reparto = (function () {
     if (cineP || cineSlow) return cineP;
     try {
       build(); const c = document.createElement("canvas"); c.className = "cinecv"; root.insertBefore(c, root.firstChild); cineCv = c;
-      cineP = import("./cine/cine.js?v=20261223d").then(m => { cineI = m.createCine(c, { width: innerWidth, height: innerHeight, bars: 0, pixelRatio: 1, number: 34 }); cineI.warm(cineCola); return cineI; })
+      cineP = import("./cine/cine.js?v=20270102b").then(m => { cineI = m.createCine(c, { width: innerWidth, height: innerHeight, bars: 0, pixelRatio: 1, number: 34 }); cineI.warm(cineCola); return cineI; })
         .catch(e => { cineP = null; cineI = null; if (cineCv) { cineCv.remove(); cineCv = null; } console.warn("[cine]", e); });
     } catch (e) { console.warn("[cine]", e); }
     return cineP;
@@ -343,7 +343,7 @@ window.Reparto = (function () {
     drum = []; const R = Math.min(W, H) * 0.3, br = R * 0.15, usados = new Set([n]);
     for (let i = 0; i < 16; i++) {
       const a = rnd(0, 6.283), d = rnd(0, R * 0.6);
-      drum.push({ x: Math.cos(a) * d, y: Math.sin(a) * d, vx: rnd(-4, 4), vy: rnd(-4, 4), n: i === 0 ? n : (() => { let k; do { k = 1 + Math.floor(Math.random() * 90); } while (usados.has(k)); usados.add(k); return k; })(), rot: rnd(0, 6), vr: rnd(-0.1, 0.1), mine: i === 0 });
+      drum.push({ x: Math.cos(a) * d, y: Math.sin(a) * d, vx: rnd(-4, 4), vy: rnd(-4, 4), n: i === 0 ? n : (() => { let k; do { k = 1 + Math.floor(Math.random() * NB); } while (usados.has(k)); usados.add(k); return k; })(), rot: rnd(0, 6), vr: rnd(-0.1, 0.1), mine: i === 0 });
     }
     drumOut = 0;
   }

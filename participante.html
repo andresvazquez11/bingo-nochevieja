@@ -71,7 +71,7 @@
   summary{cursor:pointer;color:var(--gold);font-weight:700}
   @media(max-width:480px){h1{font-size:15px;letter-spacing:.06em}.estrella{margin:0 .2em}}
 </style>
-<link rel="stylesheet" href="gala.css?v=20261210h">
+<link rel="stylesheet" href="gala.css?v=20270102b">
 <script>(function(){var q=(location.search.match(/[?&]estilo=(gala|fiesta)/)||[])[1],e;try{if(q)localStorage.setItem("estilo",q);e=localStorage.getItem("estilo")}catch(x){}e=q||e||"fiesta";window.ESTILO=e;document.documentElement.setAttribute("data-estilo",e);if(e==="fiesta")document.write('<link rel="stylesheet" href="fiesta.css?v=2">');window.cambiarEstilo=function(){try{localStorage.setItem("estilo",e==="fiesta"?"gala":"fiesta")}catch(x){}var u=location.pathname+location.search.replace(/[?&]estilo=[a-z]*/,"");location.href=u}})()</script>
 <link rel="preload" href="fonts/Cinzel.woff2" as="font" type="font/woff2" crossorigin>
 </head>
@@ -84,7 +84,7 @@
   <div class="nick" id="nick"></div>
   <div class="say" id="say"></div>
   <canvas id="hist" class="hist"></canvas>
-  <div class="note" id="count">0 / 90 bolas</div>
+  <div class="note" id="count"> </div>
 </div>
 
 <div class="card">
@@ -112,12 +112,12 @@
 <div class="card" id="marco" hidden></div>
 <div id="banner"><div id="bannerTxt"></div></div>
 
-<script src="datos.js?v=20261229p"></script>
-<script src="bolillero.js?v=20261222a"></script>
-<script src="bolahistorias.js?v=20261223a"></script>
+<script src="datos.js?v=20270102b"></script>
+<script src="bolillero.js?v=20270102b"></script>
+<script src="bolahistorias.js?v=20270102b"></script>
 <script>if(/[?&]b=panas/.test(location.search)){ window.PANAS_SIN=["uvas"]; document.title="Bingo Padres Panas · Participante"; const t=[...document.querySelector("h1").childNodes].find(n=>n.nodeType===3); if(t) t.textContent="Bingo Padres Panas"; }</script>
-<script src="efectos.js?v=20261228a"></script>
-<script src="fotos.js?v=20261228c"></script>
+<script src="efectos.js?v=20270102b"></script>
+<script src="fotos.js?v=20270102b"></script>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
@@ -154,9 +154,9 @@ function renderTabs(){
 }
 const hostId=(location.hash||"").slice(1);
 
-for(let n=1;n<=90;n++){const d=document.createElement("div");d.className="cell";d.id="c"+n;d.textContent=n;$("board").appendChild(d)}
+for(let n=1;n<=NB;n++){const d=document.createElement("div");d.className="cell";d.id="c"+n;d.textContent=n;$("board").appendChild(d)}
 $("mine").value=mine.join(", ");
-$("mine").oninput=()=>{ mine=[...new Set(($("mine").value.match(/\d+/g)||[]).map(Number).filter(n=>n>=1&&n<=90))]; saveMine(); draw(false); };
+$("mine").oninput=()=>{ mine=[...new Set(($("mine").value.match(/\d+/g)||[]).map(Number).filter(n=>n>=1&&n<=NB))]; saveMine(); draw(false); };
 
 let HIST={set(){}}; try{ HIST=Bolillero.history($("hist")); }catch(e){}
 const DEC_COLS=["#e53935","#fb8c00","#fdd835","#43a047","#00acc1","#1e88e5","#5e35b1","#d81b60","#6d4c41"];
@@ -173,14 +173,14 @@ function draw(pop){
   $("nick").textContent=last?cap(nick(acc,last)):"";
   if(pop){const b=$("ball");b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")}
   HIST.set(called,pop);
-  $("count").textContent=`${called.length} / 90 bolas`;
+  $("count").textContent=`${called.length} / ${NB} bolas`;
   renderTabs();
   { const full=cards.map((c,i)=>c.length&&c.every(n=>called.includes(n))?i+1:0).filter(Boolean); $("mineRes").textContent=full.length?`🎉 ¡Todos los números del cartón ${full.join(" y ")} han salido! ¡Canta bingo!`:"Los números de tus cartones se marcan solos al salir."; }
 }
 
 let prevLen=0, gotFirst=false;
 function onMsg(m){
-  if(m.t==="state"){
+  if(m.t==="state"){ if(m.nb&&m.nb!==NB&&sessionStorage.getItem("nbYa")!==String(m.nb)){ try{ sessionStorage.setItem("nbYa",m.nb); localStorage.setItem("bingo.nb",m.nb); }catch(e){} location.reload(); return; }
     const grew=m.called.length>prevLen; prevLen=m.called.length;
     called=m.called; acc=m.acc; $("say").textContent=m.say||"";
     draw(grew);
@@ -272,7 +272,7 @@ function connect(){
 (function(){
   const g=$("tapGrid");
   // Cuadrícula en orden de lectura: 1 2 3 … 10 / 11 … 20 (de izquierda a derecha, como el tablero)
-  for(let n=1;n<=90;n++){
+  for(let n=1;n<=NB;n++){
     const s=document.createElement("span"); s.textContent=n; s.dataset.n=n;
     s.onclick=()=>{ mine=mine.includes(n)?mine.filter(x=>x!==n):[...mine,n]; saveMine(); $("mine").value=mine.join(" "); syncTap(); draw(false); };
     g.appendChild(s); }

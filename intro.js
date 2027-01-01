@@ -55,7 +55,7 @@
     let ant = [];
     for (const e of G) { if (!D[e.d]) continue; ant.forEach(q => { if (!e.l.some(l => l.q === q)) atras(q); }); const quita = await D[e.d](e.l); if (quita) quita(); ant = e.l.length ? [e.l[e.l.length - 1].q] : []; }
     // Todos a una, y se abre el tablero
-    ant.forEach(atras); await k.esp(420); const V = Object.values(A); V.forEach(a => { a.salta = 40; a.br = [160, -160]; }); k.son("todos_bingo", 1); for (let i = 0; i < 26; i++) vuela(k, bola(1 + Math.floor(Math.random() * 90), COL[i % 6], 46), cx + az(-200, 200), 860, az(-900, 900), az(-1500, -900), az(1400, 2100), 1200);
+    ant.forEach(atras); await k.esp(420); const V = Object.values(A); V.forEach(a => { a.salta = 40; a.br = [160, -160]; }); k.son("todos_bingo", 1); for (let i = 0; i < 26; i++) vuela(k, bola(1 + Math.floor(Math.random() * NB), COL[i % 6], 46), cx + az(-200, 200), 860, az(-900, 900), az(-1500, -900), az(1400, 2100), 1200);
     for (let i = 0; i < 4; i++) { chispas(k, az(200, W - 200), az(220, 420), COL[i], 20, 260); await k.esp(330); }
     await k.anima(700, q => { const y = 1000 * q * q; fondo.style.opacity = 1 - q; marco.style.opacity = 1 - q; LE.forEach(a => a.y = 108 - 320 * q); V.forEach(a => a.y = 716 + y); }, u => u);
   };
